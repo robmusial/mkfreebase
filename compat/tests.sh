@@ -66,3 +66,10 @@ check MKFB_HAVE_UNDELETE link '#include <unistd.h>
 int main(void) { return undelete("/"); }'
 check MKFB_HAVE_CFMAKESANE link '#include <termios.h>
 int main(void) { struct termios t; cfmakesane(&t); return 0; }'
+check MKFB_HAVE_PIPE2 link '#include <unistd.h>
+int main(void) { int p[2]; return pipe2(p, 0); }'
+check MKFB_HAVE_STRVERSCMP link '#define _GNU_SOURCE 1
+#include <string.h>
+int main(void) { return strverscmp("a", "b"); }'
+check MKFB_HAVE_OPENSSL compile '#include <openssl/bn.h>
+int x;'

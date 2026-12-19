@@ -204,8 +204,12 @@ fill(struct statfs *sf, const struct mnt *m, const struct statvfs *sv)
 }
 
 /*
- * The mount that holds a file: among the mounts of its device, the one
- * with the longest mount point that is a prefix of the file's path.
+ * The mount that holds a file: the one whose mount point is the longest
+ * prefix of the file's path, the last of those in the table if several
+ * (a later mount hides an earlier one on the same point).  The device
+ * numbers cannot decide it: on btrfs, st_dev names the subvolume, not
+ * the device in the mount table.  Without a path, the last mount of
+ * the file's device.
  */
 static const struct mnt *
 find_mount(const struct mnt *m, int n, dev_t dev, const char *path)
@@ -215,17 +219,19 @@ find_mount(const struct mnt *m, int n, dev_t dev, const char *path)
 	int i;
 
 	for (i = 0; i < n; i++) {
-		if (m[i].dev != dev)
-			continue;
-		len = strlen(m[i].on);
-		if (path != NULL && strncmp(path, m[i].on, len) == 0 &&
-		    (path[len] == '/' || path[len] == '\0' || len == 1)) {
-			if (best == NULL || len >= bestlen) {
+		if (path == NULL) {
+			if (m[i].dev == dev)
 				best = &m[i];
-				bestlen = len;
-			}
-		} else if (best == NULL)
+			continue;
+		}
+		len = strlen(m[i].on);
+		if (strncmp(path, m[i].on, len) != 0 ||
+		    (path[len] != '/' && path[len] != '\0' && len != 1))
+			continue;
+		if (best == NULL || len >= bestlen) {
 			best = &m[i];
+			bestlen = len;
+		}
 	}
 	return (best);
 }

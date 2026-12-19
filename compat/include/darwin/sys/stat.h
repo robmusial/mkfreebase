@@ -40,4 +40,11 @@
 #define	st_birthtimensec	st_birthtimespec.tv_nsec
 #endif
 
+/* FreeBSD's archive flag; macOS has none, and the bit is unused. */
+#ifndef UF_ARCHIVE
+#define	UF_ARCHIVE	0x00000800
+#endif
+
+int	chflagsat(int, const char *, unsigned long, int);
+
 #endif /* !_MKFB_SYS_STAT_H_ */

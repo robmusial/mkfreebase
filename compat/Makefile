@@ -32,17 +32,21 @@
 
 LIB=		mkfb
 SRCS=		mkfb.c
-SRCS+=		acl.c beneath.c cfmakesane.c chflags.c conf.c copy_file_range.c cpuset.c \
+SRCS+=		acl.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_file_range.c cpuset.c \
 		devname.c getosreldate.c iswrune.c kqueue.c langinfo.c \
 		loginclass.c lpathconf.c mac.c nextwctype.c passwd.c procctl.c \
 		qsort_b.c setutxdb.c signal.c statfs.c sysctl.c undelete.c utmpx.c \
-		dirent.c
+		darwin_sysctl.c dirent.c pipe2.c strftime.c
 
 # From FreeBSD's C library and libutil, unchanged, where the host
 # lacks them.
 .PATH:		${SRCTOP}/lib/libc/gen ${SRCTOP}/lib/libutil
 .if ${.MAKE.OS} == "Linux"
 SRCS+=		getbsize.c
+.endif
+.PATH:		${SRCTOP}/lib/libc/string
+.if ${.MAKE.OS} == "Darwin"
+SRCS+=		strverscmp.c
 .endif
 SRCS+=		_secure_path.c humanize_number.c login_cap.c login_class.c
 

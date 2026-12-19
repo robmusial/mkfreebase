@@ -37,6 +37,7 @@
 #define	_MKFB_SYS_CONF_H_
 
 #include <sys/ioctl.h>
+#include <sys/filio.h>	/* FreeBSD's cross-build one defines FIODTYPE */
 
 #define	D_TAPE		0x0001
 #define	D_DISK		0x0002

@@ -246,6 +246,7 @@ MKFB_FREEBSD_MK=$src/share/mk
 MKFB_STAGE=$stage
 MKFB_ROOT=$root
 MKFB_TARGET=$target
+MKFB_HOSTCONF=$stage/src.conf.host
 PATH=$tooldir/bin:${PATH}
 ENV
 	[ -z "${CC:-}" ] || echo "CC=$CC"
@@ -350,6 +351,15 @@ op_tools()
 		run cp "$("$wrapper" -C "$src/usr.sbin/nmtree" -V '${.OBJDIR}')/mtree" \
 		    "$tooldir/bin/mtree" || die "cannot copy FreeBSD's mtree"
 	fi
+	if [ ! -x "$tooldir/bin/yacc" ]; then
+		# FreeBSD's byacc, for programs with grammars (expr and
+		# others); the host's yacc may be missing or need more
+		# (on macOS it is bison and needs Xcode).
+		note "FreeBSD's yacc(1) for the build"
+		mk usr.bin/yacc -j "$jobs" all
+		run cp "$("$wrapper" -C "$src/usr.bin/yacc" -V '${.OBJDIR}')/yacc" \
+		    "$tooldir/bin/yacc" || die "cannot copy FreeBSD's yacc"
+	fi
 	mtree_dirs BSD.usr.dist "$stage/usr"
 	mtree_dirs BSD.include.dist "$stage/usr/include"
 }
@@ -379,6 +389,14 @@ op_stage_base()
 	note "stage: feature tests"
 	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
 	    die "feature tests failed"
+	# Build options that follow from the feature tests: FreeBSD's own
+	# options for a system without the component.
+	{
+		echo "# Written by build.sh from the feature tests."
+		grep -q '^#define MKFB_HAVE_OPENSSL ' \
+		    "$stage/usr/include/mkfb_config.h" ||
+		    echo "WITHOUT_OPENSSL="
+	} > "$stage/src.conf.host"
 	note "stage: the compatibility library (libmkfb)"
 	# compat/ is outside the FreeBSD tree, so FreeBSD's share/mk does
 	# not give it an object directory of its own; name one.
@@ -484,7 +502,7 @@ op_build()
 
 op_install()
 {
-	local g=$1 d dest args
+	local g=$1 d dest args results
 	dest=$destdir$root
 	[ "$root" != / ] || [ -n "$destdir" ] || [ "$(id -u)" = 0 ] ||
 	    die "installing to / needs root"
@@ -497,7 +515,13 @@ op_install()
 	note "installing group $g below $dest"
 	mtree_dirs BSD.root.dist "$dest"
 	mtree_dirs BSD.usr.dist "$dest/usr"
-	for d in $(group_dirs "$g" | grep -v '^lib/'); do
+	results=$objdir/logs/$g/results
+	[ -f "$results" ] || die "group $g is not built (build.sh build=$g)"
+	if grep -q '^FAILED' "$results"; then
+		note "not installed, not built:" \
+		    $(sed -n 's/^FAILED //p' "$results")
+	fi
+	for d in $(sed -n 's/^ok //p' "$results"); do
 		# shellcheck disable=SC2086
 		if [ -n "$metalog" ]; then
 			mk "$d" DESTDIR="$dest" -DNO_ROOT METALOG="$dest/METALOG" \

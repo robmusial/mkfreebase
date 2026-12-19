@@ -66,6 +66,9 @@ ssize_t	copy_file_range(int, off_t *, int, off_t *, size_t, unsigned int);
 #define	_PC_MIN_HOLE_SIZE	0x4d4b0003
 #endif
 
+#ifndef MKFB_HAVE_PIPE2
+int	pipe2(int [2], int);
+#endif
 #ifndef MKFB_HAVE_UNDELETE
 int	undelete(const char *);
 #endif

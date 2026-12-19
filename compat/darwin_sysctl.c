@@ -1,0 +1,103 @@
+/*-
+ * Copyright (c) 2026 Rob Musial
+ * Author: Rob Musial <rob@musials.net>
+ * SPDX-License-Identifier: BSD-2-Clause
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * sysctlbyname(3) on macOS with FreeBSD's vfs.conflist (see
+ * compat/include/darwin/sys/sysctl.h): the file system types of the
+ * mounted file systems, those not stored locally flagged
+ * VFCF_NETWORK.  Every other name goes to macOS.
+ */
+#ifdef __APPLE__
+
+#include <sys/param.h>
+#include <sys/mount.h>
+#include <sys/sysctl.h>
+
+#include <errno.h>
+#include <stdlib.h>
+#include <string.h>
+
+#undef sysctlbyname
+
+static int
+conflist(void *oldp, size_t *oldlenp)
+{
+	struct statfs *mnt;
+	struct xvfsconf *vfc = oldp;
+	size_t n = 0, max, i;
+	int count, j, seen;
+
+	if ((count = getmntinfo(&mnt, MNT_NOWAIT)) <= 0)
+		return (-1);
+	max = oldp == NULL ? (size_t)count : *oldlenp / sizeof(*vfc);
+	for (j = 0; j < count; j++) {
+		seen = 0;
+		for (i = 0; oldp != NULL && i < n; i++)
+			if (strcmp(vfc[i].vfc_name, mnt[j].f_fstypename) == 0)
+				seen = 1;
+		if (seen)
+			continue;
+		if (n == max)
+			break;
+		if (oldp != NULL) {
+			memset(&vfc[n], 0, sizeof(vfc[n]));
+			(void)strlcpy(vfc[n].vfc_name, mnt[j].f_fstypename,
+			    sizeof(vfc[n].vfc_name));
+			vfc[n].vfc_typenum = (int)mnt[j].f_type;
+			if ((mnt[j].f_flags & MNT_LOCAL) == 0)
+				vfc[n].vfc_flags |= VFCF_NETWORK;
+		}
+		n++;
+	}
+	*oldlenp = n * sizeof(*vfc);
+	return (0);
+}
+
+int
+mkfb_sysctlbyname(const char *name, void *oldp, size_t *oldlenp,
+    void *newp, size_t newlen)
+{
+	if (strcmp(name, "vfs.conflist") == 0) {
+		if (newp != NULL || newlen != 0) {
+			errno = EPERM;
+			return (-1);
+		}
+		return (conflist(oldp, oldlenp));
+	}
+	return (sysctlbyname(name, oldp, oldlenp, newp, newlen));
+}
+
+int
+fhstat(const fhandle_t *fhp, struct stat *sb)
+{
+	(void)fhp;
+	(void)sb;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+#endif /* __APPLE__ */
