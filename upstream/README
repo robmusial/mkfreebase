@@ -1,0 +1,39 @@
+Upstream sources
+
+FreeBSD is the only upstream.  Its source tree is the git submodule
+upstream/freebsd, pinned to a release tag:
+
+Release                 Source
+-------                 ------
+15.2.0                  tag release/15.2.0 of
+                        https://github.com/freebsd/freebsd-src (the
+                        mirror of https://git.FreeBSD.org/src.git),
+                        commit
+                        188a89823921121b43c933fdee8060a1775d8dab.
+                        Pinned 2026-12-19.
+
+After cloning this repository, fetch the submodule with
+
+	git submodule update --init --depth 1
+
+With "--depth 1" only the pinned commit is fetched, about 450 MB of
+git objects and 1.7 GB of files.  Without it git fetches FreeBSD's
+whole history, several gigabytes; that is only worth it for running
+git log and git blame inside the tree.
+
+Do not edit or commit anything inside upstream/freebsd.  Portability
+work goes in the compatibility library and the build infrastructure,
+and the rare patch to a FreeBSD file goes in the project's patch set.
+
+The tree is FreeBSD's whole source tree, so it also holds code that
+mkfreebase does not build, such as the kernel (sys/) and the
+toolchain (contrib/llvm-project).
+
+To move to a new release, or to a patch level of the current one
+(patch levels have tags such as release/15.2.0-p1):
+
+	git -C upstream/freebsd fetch --depth 1 origin tag release/<version>
+	git -C upstream/freebsd checkout release/<version>
+	git add upstream/freebsd
+
+Then record the release and its commit in the table above.
