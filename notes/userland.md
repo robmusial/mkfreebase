@@ -50,31 +50,39 @@ to review by hand.
 
 | class     | dirs | default build | builds alone on Linux |
 |-----------|-----:|--------------:|-----------------------|
-| portable  |  195 |           188 | 110 ok, 6 scripts     |
+| portable  |  212 |           205 | 111 ok, 6 scripts     |
 | import    |   40 |            35 | 11 ok, 2 scripts      |
-| kernel    |  388 |           380 | 16 ok, 14 scripts     |
+| kernel    |  371 |           363 | 15 ok, 14 scripts     |
 | toolchain |   19 |            13 | 3 ok, 1 script        |
 
-Of the 188 portable directories in the default build, 114 build alone
+Of the 205 portable directories in the default build, 115 build alone
 on Linux today with FreeBSD's bootstrap environment and no change.
-The causes of the 79 portable failures are listed in
-`notes/freebsd-cross-build.md`, section 5.
+The causes of the portable failures are listed in
+`notes/freebsd-cross-build.md`, section 5 (counted there before the
+reclassification below).
 
-The judgements that are least clear. The owner decided on
-2026-12-19 to leave these out for now and revisit them later:
+The owner's rule for the portable class (2026-12-19): include as
+much as possible, without pulling in the toolchain or anything
+already ruled out (the imports left out, the CDDL code).
 
-- classed kernel although they are ordinary commands elsewhere: `ps`,
-  `pkill` and `pgrep`, `top`, `w`, `killall`, `vmstat`, `netstat`,
-  `sockstat`, `limits`, `su`, `login`, `passwd`, `at`, `mail`. They
-  read FreeBSD's kernel or account state directly; a port would be a
-  rewrite of their data layer.
-- classed portable although they need kernel-specific code paths:
-  `nproc` (`cpuset_getaffinity`), `timeout` (`procctl` reaper),
-  `pwait` (kqueue process events), `tail` (kqueue), `uuidgen`
-  (`uuidgen(2)`), `mv` (`sys/acl.h`), `stty` (termios constants).
-  Each has a host equivalent.
-- `bin/getfacl` and `bin/setfacl` are classed kernel (FreeBSD's ACL
-  system calls and NFSv4 ACLs), `bin/chflags` too (BSD file flags).
+The 17 programs below were first judged unclear. The owner decided
+on 2026-12-19 to class them portable; each needs a host
+implementation of the kernel interfaces it uses.
+
+- ordinary commands elsewhere that read FreeBSD's kernel or account
+  state directly: `ps`, `pkill` and `pgrep`, `top`, `w`, `killall`,
+  `vmstat`, `netstat`, `sockstat`, `limits`, `su`, `login`,
+  `passwd`, `at`, `mail`. Their data layer (libkvm, process sysctls,
+  `master.passwd`) needs a host implementation; `su`, `login` and
+  `passwd` work only when installed by root;
+- `bin/getfacl` and `bin/setfacl` (FreeBSD's ACL system calls and
+  NFSv4 ACLs) and `bin/chflags` (BSD file flags).
+
+Classed portable from the start, although they need kernel-specific
+code paths, each with a host equivalent: `nproc`
+(`cpuset_getaffinity`), `timeout` (`procctl` reaper), `pwait`
+(kqueue process events), `tail` (kqueue), `uuidgen` (`uuidgen(2)`),
+`mv` (`sys/acl.h`), `stty` (termios constants).
 
 ## Imports
 

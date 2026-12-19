@@ -2,3 +2,7 @@
 # fetched by scripts/fetch-reference.sh and are not tracked.
 /reference/*
 !/reference/README
+
+# Build output: one object directory per host and target,
+# obj/<host>-<target>.
+/obj/

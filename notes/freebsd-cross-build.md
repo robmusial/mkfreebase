@@ -232,8 +232,10 @@ runs while `prec` is still -1 (`usr.bin/jot/jot.c:193-196`) and
 builds the format `%.-1f`, which the C standard leaves undefined;
 FreeBSD's libc ignores the negative precision and glibc prints the
 conversion as text. This is a bug in FreeBSD's source that FreeBSD's
-libc hides; a small patch, and later a report to FreeBSD when the
-owner decides to send one.
+libc hides. Under the owner's rule (behave as FreeBSD does,
+2026-12-19) it is fixed so that `jot` behaves as on FreeBSD: in the
+compatibility library if that can be done cleanly, otherwise with a
+small, recorded patch. A report to FreeBSD waits for the owner.
 
 ## 6. Conclusions for the build design
 

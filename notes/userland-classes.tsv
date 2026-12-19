@@ -1,5 +1,5 @@
 bin/cat	portable	
-bin/chflags	kernel	BSD file flags (chflags(2))
+bin/chflags	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/chio	kernel	SCSI media changer ioctls
 bin/chmod	portable	
 bin/cp	portable	
@@ -13,7 +13,7 @@ bin/echo	portable
 bin/ed	portable	
 bin/expr	portable	
 bin/freebsd-version	kernel	reports the FreeBSD kernel and userland version
-bin/getfacl	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/getfacl	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/hostname	portable	
 bin/kenv	kernel	kernel environment
 bin/kill	portable	
@@ -23,15 +23,15 @@ bin/mkdir	portable
 bin/mv	portable	
 bin/nproc	portable	
 bin/pax	portable	
-bin/pkill	kernel	process table through libkvm and sysctl
-bin/ps	kernel	process table through libkvm and sysctl
+bin/pkill	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
+bin/ps	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/pwait	portable	
 bin/pwd	portable	
 bin/realpath	portable	
 bin/rm	portable	
 bin/rmail	kernel	sendmail import, mail system
 bin/rmdir	portable	
-bin/setfacl	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/setfacl	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/sh	portable	
 bin/sleep	portable	
 bin/stty	portable	
@@ -128,7 +128,7 @@ usr.bin/alias	portable
 usr.bin/apply	portable	
 usr.bin/ar	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/asa	portable	
-usr.bin/at	kernel	needs the system's atrun and cron
+usr.bin/at	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/awk	import	contrib/one-true-awk 8.5k lines Lucent; include (decided 2026-12-19)
 usr.bin/backlight	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/banner	portable	
@@ -222,7 +222,7 @@ usr.bin/iscsictl	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/join	portable	
 usr.bin/jot	portable	
 usr.bin/kdump	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/killall	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/killall	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/ktrace	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/ktrdump	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/kyua	kernel	test runner; roadmap step 9 decides its use
@@ -235,14 +235,14 @@ usr.bin/leave	portable
 usr.bin/less	import	contrib/less 37k lines Less License (2-clause); include (decided 2026-12-19)
 usr.bin/lessecho	import	contrib/less 37k lines Less License (2-clause); include (decided 2026-12-19)
 usr.bin/lex	import	contrib/flex 15k lines BSD-style; include (decided 2026-12-19)
-usr.bin/limits	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/limits	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/locale	portable	
 usr.bin/localedef	portable	
 usr.bin/locate	portable	
 usr.bin/lock	kernel	FreeBSD account database or privilege change, needs root
 usr.bin/lockf	portable	
 usr.bin/logger	portable	
-usr.bin/login	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/login	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/logins	portable	
 usr.bin/logname	portable	
 usr.bin/look	portable	
@@ -250,7 +250,7 @@ usr.bin/lorder	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/lsvfs	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/lzmainfo	import	contrib/xz 52k lines 0BSD (tools and liblzma); include (decided 2026-12-19), needed by FreeBSD's own programs that link liblzma
 usr.bin/m4	portable	
-usr.bin/mail	kernel	FreeBSD mail system (sendmail)
+usr.bin/mail	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/man	portable	
 usr.bin/mandoc	import	contrib/mandoc 50k lines ISC; FreeBSD's man needs it; include (decided 2026-12-19)
 usr.bin/mdo	kernel	reads or controls FreeBSD kernel state or devices
@@ -273,7 +273,7 @@ usr.bin/mt	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/nc	import	contrib/netcat 2k lines BSD; include (decided 2026-12-19)
 usr.bin/ncal	portable	
 usr.bin/ncurses	import	contrib/ncurses 89k lines MIT-style; large, own releases, every host has it; exclude (decided 2026-12-19)
-usr.bin/netstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/netstat	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/newgrp	kernel	FreeBSD account database or privilege change, needs root
 usr.bin/nfsstat	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/nice	portable	
@@ -284,7 +284,7 @@ usr.bin/number	portable
 usr.bin/ofed	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/pagesize	portable	
 usr.bin/pamtest	kernel	FreeBSD PAM (not built by default)
-usr.bin/passwd	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/passwd	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/paste	portable	
 usr.bin/patch	portable	
 usr.bin/pathchk	portable	
@@ -324,7 +324,7 @@ usr.bin/seq	portable
 usr.bin/showmount	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/size	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/smbutil	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/sockstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/sockstat	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/soelim	portable	
 usr.bin/sort	portable	
 usr.bin/split	portable	
@@ -332,7 +332,7 @@ usr.bin/ssh-copy-id	portable
 usr.bin/stat	portable	
 usr.bin/stdbuf	portable	
 usr.bin/strings	toolchain	compiler, linker, binutils or ELF tool
-usr.bin/su	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/su	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/systat	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/tabs	portable	
 usr.bin/tail	portable	
@@ -344,7 +344,7 @@ usr.bin/telnet	import	contrib/telnet 16k lines BSD-3-Clause; include, in a later
 usr.bin/tftp	portable	
 usr.bin/time	portable	
 usr.bin/tip	portable	
-usr.bin/top	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/top	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/touch	portable	
 usr.bin/tr	portable	
 usr.bin/true	portable	
@@ -368,9 +368,9 @@ usr.bin/vacation	kernel	FreeBSD mail system (sendmail)
 usr.bin/vgrind	portable	
 usr.bin/vi	import	contrib/nvi 51k lines BSD-3-Clause; the standard FreeBSD vi; include (decided 2026-12-19)
 usr.bin/vis	import	contrib/vis and contrib/unvis, under 1k lines BSD; include (decided 2026-12-19)
-usr.bin/vmstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/vmstat	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/vtfontcvt	portable	
-usr.bin/w	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/w	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/wall	kernel	rwhod, utmpx or tty services of a multi-user host
 usr.bin/wc	portable	
 usr.bin/wg	kernel	reads or controls FreeBSD kernel state or devices

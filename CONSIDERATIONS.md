@@ -172,9 +172,14 @@ As the owner stated them on 2026-12-19:
   sources, the model for the build entry point, are not in git; a
   script fetches and verifies them (`reference/README`).
 - **Bug for bug compatible with FreeBSD's release** (the owner,
-  2026-12-19, after the model of CentOS and RHEL). A bug in FreeBSD's
-  sources is shipped as it is, not fixed in the project's patch set.
-  Reporting bugs to FreeBSD stays the owner's decision.
+  2026-12-19, after the model of CentOS and RHEL): every program
+  behaves as it does on FreeBSD, bugs included. A bug that shows on
+  FreeBSD is shipped as it is. A bug that FreeBSD's libc or kernel
+  hides but a host exposes (`jot`, `notes/freebsd-cross-build.md`,
+  section 5) is fixed so that the program behaves as on FreeBSD: in
+  the compatibility library where possible, otherwise with a small,
+  recorded patch. Reporting bugs to FreeBSD stays the owner's
+  decision.
 - **Imports decided on 2026-12-19:** bmake, byacc, flex, less, nvi,
   ee, mandoc, libxo, file, tnftp, netcat, bzip2, xz, unifdef, vis and
   unvis, and ts are included; bsddialog and telnet are included in a
@@ -192,9 +197,29 @@ As the owner stated them on 2026-12-19:
   compiles and links small tests with the target compiler (the
   owner, 2026-12-19), in place of FreeBSD's `grep` of the host's
   headers. No autoconf.
-- **Unclear classifications are left out for now** (the owner,
-  2026-12-19): `ps`, `pkill`, `top`, `w`, `su` and the others listed
-  in `notes/userland.md`, to be revisited later.
+- **Include as much of the userland as possible** (the owner,
+  2026-12-19), without the toolchain and without anything already
+  ruled out. The programs first judged unclear (`ps`, `pkill`, `top`,
+  `w`, `su`, `getfacl` and the others in `notes/userland.md`) are
+  classed portable.
+- **Installs without root** (the owner, 2026-12-19): by default,
+  files are installed with the ownership of the user who runs the
+  install (FreeBSD's `INSTALL_AS_USER`) and no METALOG. An option
+  (`-U`, as in NetBSD's `build.sh`) also writes a METALOG with the
+  ownership and modes FreeBSD would use, for packagers (FreeBSD's
+  `NO_ROOT`). Run as root, files get FreeBSD's real ownership;
+  FreeBSD's group `wheel` is mapped to group 0 on Linux, which has
+  no `wheel` group.
+- **The entry point's interface** (the owner, 2026-12-19):
+  - targets are named by the compiler's target triple
+    (`x86_64-linux-gnu`, `aarch64-apple-darwin`), with short aliases
+    in a table (`linux-amd64`, `darwin-arm64`), as NetBSD's
+    `build.sh` has aliases; the host is the default target;
+  - options use NetBSD's letters where the meaning is the same
+    (`-m`, `-a`, `-M`, `-D`, `-T`, `-U`, `-u`, `-j`, `-n`, `-V`,
+    `-Z`), parsed with `getopts`, and `-p` for the install root;
+  - the default object directory is `obj/<host>-<target>` in the
+    checkout, ignored by git; `-M` puts it anywhere else.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -328,24 +353,8 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-For the owner (2026-12-19; the other questions of that day are
-decided, see "Decisions"):
-
-1. **Installs without root:** how file ownership is handled; the
-   owner asked for options.
-2. **Target names, option letters and the default object
-   directory** of the entry point; the owner asked for options.
-3. **Bugs that the host's libc exposes.** `jot 3` works on FreeBSD,
-   whose libc ignores a negative precision, but prints `%.0-1f` on
-   glibc (`notes/freebsd-cross-build.md`, section 5). Shipping the
-   source bug unchanged makes the program behave differently from
-   FreeBSD's. Whether such a case is fixed (in the compatibility
-   library or by a patch) so that the behaviour matches FreeBSD's.
-4. **Programs classed portable that need kernel-specific code
-   paths** (`tail`, `mv`, `stty`, `timeout`, `nproc`, `pwait`,
-   `uuidgen`; `notes/userland.md`, "Classes"): whether "leave the
-   unclear ones out for now" includes them. `tail`, `mv`, `stty`,
-   `timeout` and `nproc` are in the coreutils-like set.
+For the owner: none at present (all questions of 2026-12-19 are
+decided, see "Decisions").
 
 ## Prior art to study
 
@@ -570,9 +579,10 @@ Run on the Fedora workstation; details in `notes/`.
   `-l` and `-u`). mkfreebase must build without it, and so must build
   FreeBSD's libraries (libutil, libxo, libcasper and others) for the
   host.
-- **Of the 642 program directories**, 195 are classed portable, 40
-  imports, 388 kernel and 19 toolchain. Of the 188 portable ones in
-  FreeBSD's default build, 114 build alone on Linux today with no
+- **Of the 642 program directories**, 212 are classed portable, 40
+  imports, 371 kernel and 19 toolchain (after the owner's
+  reclassification of 2026-12-19). Of the 205 portable ones in
+  FreeBSD's default build, 115 build alone on Linux today with no
   change. The failures come from a short list of missing items:
   `SIGINFO`, `st_birthtim`, `d_namlen`, `sun_len`, `D_MD_ORDER`,
   `SIZE_T_MAX`, kqueue, libxo, libedit, libcasper as a library and

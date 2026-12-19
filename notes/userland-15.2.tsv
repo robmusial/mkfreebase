@@ -1,6 +1,6 @@
 dir	default	prog	progs	scripts	libadd	import	spdx_gpl_cddl	kernel_headers	build	cause	class	note
 bin/cat	yes	cat						libcasper sys/capsicum	ok		portable	
-bin/chflags	yes	chflags							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	kernel	BSD file flags (chflags(2))
+bin/chflags	yes	chflags							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/chio	yes	chio							fail	missing header: sys/chio.h	kernel	SCSI media changer ioctls
 bin/chmod	yes	chmod							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
 bin/cp	yes	cp						sys/acl	fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
@@ -14,7 +14,7 @@ bin/echo	yes	echo							ok		portable
 bin/ed	yes	ed						sys/ioctl	ok		portable	
 bin/expr	yes	expr							ok		portable	
 bin/freebsd-version	yes			freebsd-version					script		kernel	reports the FreeBSD kernel and userland version
-bin/getfacl	yes	getfacl						sys/acl	fail	missing header: sys/acl.h	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/getfacl	yes	getfacl						sys/acl	fail	missing header: sys/acl.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/hostname	yes	hostname							ok		portable	
 bin/kenv	yes	kenv						sys/sysctl	fail	missing header: kenv.h	kernel	kernel environment
 bin/kill	yes	kill							fail	'SIG2STR_MAX' undeclared (first use in this function)	portable	
@@ -24,15 +24,15 @@ bin/mkdir	yes	mkdir							ok		portable
 bin/mv	yes	mv						sys/acl	fail	missing header: sys/acl.h	portable	
 bin/nproc	yes	nproc						sys/cpuset	fail	missing header: sys/cpuset.h	portable	
 bin/pax	yes	pax						sys/ioctl	fail	'D_MD_ORDER' undeclared (first use in this function)	portable	
-bin/pkill	yes	pkill			kvm jail			jail kvm sys/sysctl sys/user	fail	missing header: sys/proc.h	kernel	process table through libkvm and sysctl
-bin/ps	yes	ps			m kvm jail xo			jail kvm libxo/xo sys/ioctl sys/jail sys/mac sys/sysctl sys/user sys/vmmeter	fail	unknown type name 'segsz_t'	kernel	process table through libkvm and sysctl
+bin/pkill	yes	pkill			kvm jail			jail kvm sys/sysctl sys/user	fail	missing header: sys/proc.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
+bin/ps	yes	ps			m kvm jail xo			jail kvm libxo/xo sys/ioctl sys/jail sys/mac sys/sysctl sys/user sys/vmmeter	fail	unknown type name 'segsz_t'	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/pwait	yes	pwait						sys/event sys/sysctl	fail	missing header: sys/event.h	portable	
 bin/pwd	yes	pwd							ok		portable	
 bin/realpath	yes	realpath							ok		portable	
 bin/rm	yes	rm							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
 bin/rmail	yes	rmail			sm	contrib/sendmail			fail	missing library: sm	kernel	sendmail import, mail system
 bin/rmdir	yes	rmdir							ok		portable	
-bin/setfacl	yes	setfacl						sys/acl	fail	missing header: sys/acl.h	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/setfacl	yes	setfacl						sys/acl	fail	missing header: sys/acl.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 bin/sh	yes	sh			edit			sys/ioctl	fail	missing header: histedit.h	portable	
 bin/sleep	yes	sleep							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
 bin/stty	yes	stty						sys/ioctl	fail	'VDSUSP' undeclared here (not in a function); did you mean 'VSUSP'?	portable	
@@ -146,7 +146,7 @@ usr.bin/alias	yes			generic.sh					script		portable
 usr.bin/apply	yes	apply			sbuf				fail	missing library: sbuf	portable	
 usr.bin/ar	no	ar			archive elf				fail	missing header: archive.h	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/asa	yes	asa							ok		portable	
-usr.bin/at	yes	at							ok		kernel	needs the system's atrun and cron
+usr.bin/at	yes	at							ok		portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/awk	yes	awk			m	contrib/one-true-awk			ok		import	contrib/one-true-awk 8.5k lines Lucent; include (decided 2026-12-19)
 usr.bin/backlight	yes	backlight						sys/capsicum sys/ioctl	fail	missing header: sys/backlight.h	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/banner	yes	banner							ok		portable	
@@ -240,7 +240,7 @@ usr.bin/iscsictl	yes	iscsictl			iscsiutil util xo			cam/ata/ata_all cam/cam cam/
 usr.bin/join	yes	join							ok		portable	
 usr.bin/jot	yes	jot						sys/capsicum	ok		portable	
 usr.bin/kdump	yes	kdump			sysdecode casper cap_grp cap_pwd			libcasper sys/capsicum sys/event sys/ioctl sys/ktrace sys/umtx	fail	missing header: sys/_bitset.h	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/killall	yes	killall			jail			jail sys/jail sys/sysctl sys/user	fail	missing header: sys/jail.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/killall	yes	killall			jail			jail sys/jail sys/sysctl sys/user	fail	missing header: sys/jail.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/ktrace	yes	ktrace						sys/ktrace	fail	missing header: sys/ktrace.h	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/ktrdump	yes	ktrdump			kvm			kvm sys/capsicum	fail	missing header: sys/ktr.h	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/kyua	yes	kyuakyua			lutok sqlite3 util jail	contrib/kyua contrib/lutok			fail	'::unmount' has not been declared; did you mean 'utils::fs::unmount'?	kernel	test runner; roadmap step 9 decides its use
@@ -253,14 +253,14 @@ usr.bin/leave	yes	leave							ok		portable
 usr.bin/less	yes	less		lesspipe.sh zless.sh less-osc8-open.sh	tinfow	contrib/less			fail	missing library: tinfow	import	contrib/less 37k lines Less License (2-clause); include (decided 2026-12-19)
 usr.bin/lessecho	yes	lessecho							ok		import	contrib/less 37k lines Less License (2-clause); include (decided 2026-12-19)
 usr.bin/lex	yes	lex				contrib/flex			ok		import	contrib/flex 15k lines BSD-style; include (decided 2026-12-19)
-usr.bin/limits	yes	limits			util			sys/sysctl sys/user	fail	missing header: login_cap.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/limits	yes	limits			util			sys/sysctl sys/user	fail	missing header: login_cap.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/locale	yes	locale			sbuf				fail	'D_MD_ORDER' undeclared here (not in a function)	portable	
 usr.bin/localedef	yes	localedef							ok		portable	
 usr.bin/locate	yes								ok		portable	
 usr.bin/lock	yes	lock			pam				fail		kernel	FreeBSD account database or privilege change, needs root
 usr.bin/lockf	yes	lockf							fail	'O_EXLOCK' undeclared (first use in this function); did you mean 'F_EXLCK'?	portable	
 usr.bin/logger	yes	logger			casper cap_syslog			libcasper sys/capsicum	fail	missing header: casper/cap_syslog.h	portable	
-usr.bin/login	yes	login			util pam bsm				fail		kernel	FreeBSD account database or privilege change, needs root
+usr.bin/login	yes	login			util pam bsm				fail		portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/logins	yes	logins							fail	'struct passwd' has no member named 'pw_change'	portable	
 usr.bin/logname	yes	logname							ok		portable	
 usr.bin/look	yes	look							fail	'SIZE_T_MAX' undeclared (first use in this function); did you mean 'SIZE_MAX'?	portable	
@@ -268,7 +268,7 @@ usr.bin/lorder	yes			lorder.sh					script		toolchain	compiler, linker, binutils 
 usr.bin/lsvfs	yes	lsvfs						sys/sysctl	fail	'VFCF_STATIC' undeclared here (not in a function)	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/lzmainfo	yes	lzmainfo			lzma	contrib/xz			fail	missing header: lzma.h	import	contrib/xz 52k lines 0BSD (tools and liblzma); include (decided 2026-12-19), needed by FreeBSD's own programs that link liblzma
 usr.bin/m4	yes	m4			m openbsd				fail	missing library: openbsd	portable	
-usr.bin/mail	yes	mail							fail	expected ')' before '_PATH_LOCALBASE'	kernel	FreeBSD mail system (sendmail)
+usr.bin/mail	yes	mail							fail	expected ')' before '_PATH_LOCALBASE'	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/man	yes			man.sh					script		portable	
 usr.bin/mandoc	yes	mandoc			openbsd z	contrib/mandoc			fail		import	contrib/mandoc 50k lines ISC; FreeBSD's man needs it; include (decided 2026-12-19)
 usr.bin/mdo	yes	mdo						sys/ucred	fail	'PAGE_SIZE' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
@@ -291,7 +291,7 @@ usr.bin/mt	yes	mt			mt			cam/cam cam/cam_ccb cam/cam_periph cam/scsi/scsi_all ca
 usr.bin/nc	yes	nc			ipsec sbuf stats	contrib/netcat			fail	missing header: sys/arb.h	import	contrib/netcat 2k lines BSD; include (decided 2026-12-19)
 usr.bin/ncal	yes	ncal			calendar tinfow				fail	missing header: calendar.h	portable	
 usr.bin/ncurses	yes		tic tput infocmp toe tabs clear tset		tinfow				fail	missing header: ncurses_def.h	import	contrib/ncurses 89k lines MIT-style; large, own releases, every host has it; exclude (decided 2026-12-19)
-usr.bin/netstat	yes	netstat			kvm memstat xo util netgraph jail			jail kvm libxo/xo net/if_dl net/if_types net/pfvar net/route netinet/icmp_var netinet/igmp_var netinet/in_var netinet/ip_var netinet/pim_var netinet/tcp_var netinet/udp_var sys/ioctl sys/jail sys/linker sys/sysctl sys/user	fail	missing header: sys/protosw.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/netstat	yes	netstat			kvm memstat xo util netgraph jail			jail kvm libxo/xo net/if_dl net/if_types net/pfvar net/route netinet/icmp_var netinet/igmp_var netinet/in_var netinet/ip_var netinet/pim_var netinet/tcp_var netinet/udp_var sys/ioctl sys/jail sys/linker sys/sysctl sys/user	fail	missing header: sys/protosw.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/newgrp	yes	newgrp			crypt util				fail	missing header: login_cap.h	kernel	FreeBSD account database or privilege change, needs root
 usr.bin/nfsstat	yes	nfsstat			devstat xo			devstat libxo/xo sys/module sys/sysctl	fail	missing header: nfs/nfssvc.h	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/nice	yes	nice							ok		portable	
@@ -302,7 +302,7 @@ usr.bin/number	yes	number							ok		portable
 usr.bin/ofed	yes					contrib/ofed			fail	missing header: infiniband/endian.h	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/pagesize	yes			pagesize.sh					script		portable	
 usr.bin/pamtest	no	pamtest			pam	contrib/openpam			fail		kernel	FreeBSD PAM (not built by default)
-usr.bin/passwd	yes	passwd			pam				fail		kernel	FreeBSD account database or privilege change, needs root
+usr.bin/passwd	yes	passwd			pam				fail		portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/paste	yes	paste							ok		portable	
 usr.bin/patch	yes	patch							fail	'struct dirent' has no member named 'd_namlen'; did you mean 'd_name'?	portable	
 usr.bin/pathchk	yes	pathchk							ok		portable	
@@ -342,7 +342,7 @@ usr.bin/seq	yes	seq			m				ok		portable
 usr.bin/showmount	yes	showmount							fail	missing header: rpc/rpc.h	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/size	no	size			elftc elf casper cap_fileargs	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/smbutil	yes	smbutil			smb	contrib/smbfs			fail	missing header: netsmb/smb.h	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/sockstat	yes	sockstat			jail xo casper cap_net cap_netdb cap_pwd cap_sysctl			jail libcasper libxo/xo net/route netinet/tcp_var sys/jail sys/sysctl sys/user	fail	missing header: sys/jail.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/sockstat	yes	sockstat			jail xo casper cap_net cap_netdb cap_pwd cap_sysctl			jail libcasper libxo/xo net/route netinet/tcp_var sys/jail sys/sysctl sys/user	fail	missing header: sys/jail.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/soelim	yes	soelim							ok		portable	
 usr.bin/sort	yes	sort			md			sys/sysctl	ok		portable	
 usr.bin/split	yes	split			util				ok		portable	
@@ -350,7 +350,7 @@ usr.bin/ssh-copy-id	yes			ssh-copy-id.sh					script		portable
 usr.bin/stat	yes	stat							fail	'SPECNAMELEN' undeclared (first use in this function)	portable	
 usr.bin/stdbuf	yes	stdbuf							ok		portable	
 usr.bin/strings	yes	strings			elftc elf casper cap_fileargs	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
-usr.bin/su	yes	su			util pam bsm				fail		kernel	FreeBSD account database or privilege change, needs root
+usr.bin/su	yes	su			util pam bsm				fail		portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/systat	yes	systat			tinfow ncursesw m devstat kvm util procstat			devstat kvm libprocstat net/route netinet/icmp_var netinet/ip_var netinet/tcp_var netinet/udp_var sys/ioctl sys/sysctl sys/user sys/vmmeter	fail	missing header: kvm.h	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/tabs	no	tabs			tinfow				fail	missing header: sys/tty.h	portable	
 usr.bin/tail	yes	tail			util casper cap_fileargs			libcasper sys/capsicum sys/event	fail	missing header: sys/event.h	portable	
@@ -362,7 +362,7 @@ usr.bin/telnet	yes	telnet			telnet tinfow ipsec mp crypto ipsec pam	contrib/teln
 usr.bin/tftp	yes	tftp			edit			sys/sysctl	fail	missing header: histedit.h	portable	
 usr.bin/time	yes	time						sys/sysctl	fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
 usr.bin/tip	yes							sys/ioctl	fail	implicit declaration of function 'time' [-Wimplicit-function-declaration]	portable	
-usr.bin/top	yes	top			tinfow m kvm jail util sbuf			jail kvm sys/cpuset sys/ioctl sys/sysctl sys/user	fail	'sys_siglist' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/top	yes	top			tinfow m kvm jail util sbuf			jail kvm sys/cpuset sys/ioctl sys/sysctl sys/user	fail	'sys_siglist' undeclared (first use in this function)	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/touch	yes	touch							ok		portable	
 usr.bin/tr	yes	tr						sys/capsicum	fail	implicit declaration of function 'nextwctype'; did you mean 'iswctype'? [-Wimplicit-function-	portable	
 usr.bin/true	yes	true							ok		portable	
@@ -386,9 +386,9 @@ usr.bin/vacation	yes	vacation			smdb smutil sm	contrib/sendmail			fail	missing l
 usr.bin/vgrind	no	vfontedpr		vgrind.sh					fail	*** [vgrindefs.src.db] Error code 1	portable	
 usr.bin/vi	yes	nvi			util tinfow ncursesw	contrib/nvi			fail	'struct dirent' has no member named 'd_namlen'; did you mean 'd_name'?	import	contrib/nvi 51k lines BSD-3-Clause; the standard FreeBSD vi; include (decided 2026-12-19)
 usr.bin/vis	yes	vis				contrib/vis			ok		import	contrib/vis and contrib/unvis, under 1k lines BSD; include (decided 2026-12-19)
-usr.bin/vmstat	yes	vmstat			devstat kvm memstat xo util			devstat kvm libxo/xo sys/ioctl sys/sysctl sys/user sys/vmmeter	fail	missing header: sys/proc.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/vmstat	yes	vmstat			devstat kvm memstat xo util			devstat kvm libxo/xo sys/ioctl sys/sysctl sys/user sys/vmmeter	fail	missing header: sys/proc.h	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/vtfontcvt	yes	vtfontcvt				contrib/opensolaris			ok		portable	
-usr.bin/w	yes	w			kvm sbuf xo util			kvm libxo/xo sys/ioctl sys/sysctl sys/user	fail	unknown type name 'segsz_t'	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/w	yes	w			kvm sbuf xo util			kvm libxo/xo sys/ioctl sys/sysctl sys/user	fail	unknown type name 'segsz_t'	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces
 usr.bin/wall	yes	wall							fail	'O_SEARCH' undeclared (first use in this function)	kernel	rwhod, utmpx or tty services of a multi-user host
 usr.bin/wc	yes	wc			xo casper cap_fileargs			libcasper libxo/xo sys/capsicum	fail	missing header: libxo/xo.h	portable	
 usr.bin/wg	yes	wg			nv	contrib/wireguard-tools			fail	missing header: ipc-linux.h	kernel	reads or controls FreeBSD kernel state or devices

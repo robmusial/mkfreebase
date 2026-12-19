@@ -8,11 +8,12 @@ facts the steps confirm.
 ## Current state (2026-12-19)
 
 - Planning. Nothing of the project's own builds yet; FreeBSD's
-  bootstrap stages and 114 of the portable programs build on Fedora
+  bootstrap stages and 115 of the portable programs build on Fedora
   with FreeBSD's own tools (step 2).
 - Done: Phase 0 (steps 1 to 5).
-- Next: Phase 1, starting with step 6, once the open questions in
-  `CONSIDERATIONS.md` are answered.
+- Next: Phase 1, starting with step 6. The owner answered the
+  questions for it on 2026-12-19 (see "Decisions" in
+  `CONSIDERATIONS.md`).
 
 ## First milestone
 
