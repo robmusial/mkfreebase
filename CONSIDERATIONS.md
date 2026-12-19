@@ -3,7 +3,15 @@
 Goals, decisions and the reasons for them, the options that were
 turned down, open questions, and facts with a note of whether they
 were checked. Update this file when a fact is confirmed or a decision
-changes.
+changes. Longer study notes and data are in `notes/`:
+
+- `notes/freebsd-cross-build.md`: FreeBSD's support for building on
+  other hosts (roadmap step 2);
+- `notes/netbsd-build-sh.md`: NetBSD's `build.sh` as the model
+  (step 3);
+- `notes/userland.md`, `notes/userland-classes.tsv` and
+  `notes/userland-15.2.tsv`: the classification of the userland
+  (step 4), made with `scripts/survey-userland.sh`.
 
 ## Goals
 
@@ -247,6 +255,14 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
   mkfreebase would then remain a separate downstream project, and
   anything offered to FreeBSD would have to be written by a person.
   The owner accepted this risk on 2026-12-19 ("switch now").
+- **The owner's decision for roadmap step 5 (2026-12-19):** the
+  developer survey is good enough for now. In it, 82% of the 140
+  respondents would accept AI-assisted code in some form (35% with
+  disclosure, 25% with stricter review, 22% like any other code).
+  The owner is not sending anything to FreeBSD yet, so step 5 is
+  done without an adopted policy. Before anything is offered to
+  FreeBSD, the policy FreeBSD has adopted by then must be read and
+  followed.
 - **What the project does meanwhile:** it marks every LLM-assisted
   commit, records the provenance of every import, and sends nothing
   to FreeBSD unless the owner asks. The project's history before
@@ -288,7 +304,35 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-For the owner: none at present.
+For the owner, at the start of Phase 1 (2026-12-19):
+
+1. **Imports.** The recommendations in `notes/userland.md`
+   ("Imports"), one decision each: include bmake, byacc, flex, less,
+   nvi, ee, mandoc, libxo, file, tnftp, netcat, bzip2, xz, unifdef,
+   vis and unvis, ts; include bsddialog and telnet in later groups;
+   exclude tcsh, ldns (drill, host), ncurses and the zstd command.
+2. **The classification.** The judgements listed as least clear in
+   `notes/userland.md` ("Classes"), for example `ps`, `pkill`, `top`
+   and `su` classed kernel.
+3. **Shell features of the entry point:** POSIX sh only, or POSIX sh
+   with `local` as NetBSD's `build.sh` requires
+   (`notes/netbsd-build-sh.md`, section 4).
+4. **Installs without root:** files owned by the user with a METALOG
+   only on request, or always `-DNO_ROOT` with a METALOG.
+5. **Feature tests for the compatibility library:** a sh script,
+   bmake rules, or a checked-in autoconf `configure`. FreeBSD's
+   `grep` of the host's headers does not work for cross builds.
+6. **Target names** on the command line (`linux-amd64`, the
+   compiler triple, or both), **option letters** (NetBSD's where the
+   meaning is the same?), and the **default object directory** (in the
+   checkout and ignored by git, next to it, or under `$HOME/.cache`).
+7. **Libraries the hosts also have** (ncurses, libedit, OpenSSL,
+   liblzma, zlib, bzip2, libm, libcrypt): link the host's, or build
+   FreeBSD's copy, per library.
+8. **Bugs found in FreeBSD's sources** (so far `jot`, see
+   `notes/freebsd-cross-build.md`, section 5): patch them in the
+   project's patch set now, and report them to FreeBSD when the
+   owner decides to.
 
 ## Prior art to study
 
@@ -490,6 +534,50 @@ patch levels have tags of their own (`release/15.0.0-p1`). On
 so 15.2 had no patch level yet; `releng/15.1` was at
 `15.1-RELEASE-p8` (`BRANCH` in `sys/conf/newvers.sh`).
 
+## Results of roadmap steps 2 to 4 (2026-12-19)
+
+Run on the Fedora workstation; details in `notes/`.
+
+- **FreeBSD's bootstrap stages run on Fedora.** `tools/build/make.py`
+  with the targets `_worldtmp`, `_legacy` and `_bootstrap-tools`, one
+  after another, succeeds in about half a minute with 32 jobs and
+  builds 56 programs from FreeBSD's sources (awk, sed, grep, sort,
+  cut, xargs, install, m4, lex, yacc, mtree, bmake and others). The
+  targets must not be given together with `-j`.
+- **One program builds outside `buildworld`** with its own unchanged
+  Makefile when bmake is run with `-m tools/build/mk -m share/mk` and
+  the bootstrap environment (`notes/freebsd-cross-build.md`,
+  section 4). `tools/build/mk/bsd.prog.mk` wraps FreeBSD's own
+  `share/mk/bsd.prog.mk` and adds libegacy and the cross-build
+  headers. This answers the question of how FreeBSD's `share/mk`
+  builds for a host that is not FreeBSD: through that wrapper
+  directory, without wrapper Makefiles.
+- **`BOOTSTRAPPING` changes programs.** 18 program Makefiles build a
+  reduced program when it is set (the bootstrap `cat` accepts only
+  `-l` and `-u`). mkfreebase must build without it, and so must build
+  FreeBSD's libraries (libutil, libxo, libcasper and others) for the
+  host.
+- **Of the 642 program directories**, 195 are classed portable, 40
+  imports, 388 kernel and 19 toolchain. Of the 188 portable ones in
+  FreeBSD's default build, 114 build alone on Linux today with no
+  change. The failures come from a short list of missing items:
+  `SIGINFO`, `st_birthtim`, `d_namlen`, `sun_len`, `D_MD_ORDER`,
+  `SIZE_T_MAX`, kqueue, libxo, libedit, libcasper as a library and
+  others (`notes/freebsd-cross-build.md`, section 5).
+- **A portability bug in FreeBSD's sources:** `jot` builds the format
+  `%.-1f` before it sets the default precision
+  (`usr.bin/jot/jot.c:193-196`); glibc prints it as text.
+- **NetBSD's model:** take the single POSIX sh entry point, its shell
+  check, the clean environment, the bmake bootstrap from source, the
+  `bmake-<target>` wrapper script, `MAKEOBJDIRPREFIX` and the read-back
+  of final paths; adapt target names, compiler selection, `-U`; leave
+  the toolchain build, `tools/Makefile.host` and the `nb` prefix
+  (`notes/netbsd-build-sh.md`, section 2). For the compatibility
+  library, FreeBSD's approach (shadow headers with `#include_next`,
+  no change to the programs) fits the project's rules better than
+  libnbcompat's (`#include "nbtool_config.h"` in every program), but
+  its `grep` of the host's headers should become real compile tests.
+
 ## Confirmed from the NetBSD 11.1 sources (2026-12-19)
 
 Checked against `reference/netbsd/11.1/src`. Only what bears on the
@@ -532,12 +620,13 @@ build infrastructure is kept here.
 
 ## From memory; check before relying on it
 
-- Whether FreeBSD's `share/mk` can build one program for a host that
-  is not FreeBSD outside of `buildworld`, and what the
-  `bootstrap-tools` stage sets to make that work. Roadmap step 2.
 - Whether `libegacy` and the cross-build headers, written for the
-  bootstrap tools, cover what the full programs need at run time on
-  each host. Roadmap steps 2 and 13.
+  bootstrap tools, give the full programs FreeBSD's behaviour at run
+  time on each host. Building is covered (see "Results of roadmap
+  steps 2 to 4"); run-time behaviour is not, and `jot` already shows
+  a difference. Roadmap step 13.
+- That everything said about building on Linux also holds on macOS:
+  the survey was run on Fedora only. Roadmap steps 10 to 12.
 - Whether FreeBSD's test scripts find the program under test through
   `PATH`, so that they can run against a build in another prefix, and
   whether they run under the current ATF and Kyua releases outside

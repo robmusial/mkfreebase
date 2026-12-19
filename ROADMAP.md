@@ -7,9 +7,13 @@ facts the steps confirm.
 
 ## Current state (2026-12-19)
 
-- Planning. Nothing builds yet.
-- Done: step 1.
-- Next: step 2, then steps 3 and 4. Step 5 is waiting on FreeBSD.
+- Planning. Nothing of the project's own builds yet; FreeBSD's
+  bootstrap stages and 114 of the portable programs build on Fedora
+  with FreeBSD's own tools (step 2).
+- Done: Phase 0 (steps 1 to 5), except the import decisions of
+  step 4, which wait for the owner.
+- Next: the owner's review of the open questions in
+  `CONSIDERATIONS.md`, then Phase 1, starting with step 6.
 
 ## First milestone
 
@@ -44,12 +48,16 @@ on it.
    Done when: the notes say which programs already build on Linux and
    macOS, how one program is built outside of `buildworld`, and what
    the compatibility code covers and lacks.
+   Done 2026-12-19: `notes/freebsd-cross-build.md`. Run on Fedora;
+   macOS from the sources and FreeBSD's CI only, to be run in steps
+   10 to 12.
 3. **Study NetBSD's model** in `reference/netbsd/11.1/src`:
    `build.sh`, `tools/`, `tools/Makefile.host`, the `HOST_*`
    variables and `tools/compat` (libnbcompat).
    Done when: the notes say which parts of that design mkfreebase
    takes over for its entry point and which it leaves (building a
    toolchain, wrapper Makefiles).
+   Done 2026-12-19: `notes/netbsd-build-sh.md`.
 4. **Classify the userland.** For every program directory in `bin/`,
    `sbin/`, `usr.bin/` and `usr.sbin/`, and for the programs under
    `gnu/` and `cddl/`, record one of: portable; bound to FreeBSD's
@@ -60,12 +68,20 @@ on it.
    libcasper and others).
    Done when: every program directory has a class, and each import
    has a recorded decision.
+   Classes done 2026-12-19: `notes/userland.md`,
+   `notes/userland-classes.tsv`, `notes/userland-15.2.tsv`, made with
+   `scripts/survey-userland.sh`. The import decisions are
+   recommendations until the owner decides each one.
 5. **Follow FreeBSD's policy on LLM-assisted contributions.** The AI
    working group's final reports were expected in the fourth quarter
    of 2026. Read each status report and the committer's guide for
    it.
    Done when: the adopted policy is recorded in `CONSIDERATIONS.md`
    and the rules in `CLAUDE.md` follow it.
+   Done 2026-12-19 by the owner's decision: FreeBSD has no adopted
+   policy yet, the developer survey is enough for now, and nothing is
+   sent to FreeBSD yet. Read the adopted policy before anything is
+   offered to FreeBSD (step 30).
 
 ## Phase 1: decisions before code
 

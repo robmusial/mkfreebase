@@ -82,9 +82,11 @@ The owner hopes that FreeBSD developers will come to use the project
 and contribute to it, so the work has to stay acceptable to them.
 
 - FreeBSD had no adopted policy on LLM-assisted contributions on
-  2026-12-19; a working group was drafting one. See "FreeBSD and
-  LLM-assisted work" in `CONSIDERATIONS.md` and roadmap step 5, and
-  check the current state before relying on either.
+  2026-12-19; a working group was drafting one. The owner closed
+  roadmap step 5 on that date: the developer survey is enough while
+  nothing is sent to FreeBSD. See "FreeBSD and LLM-assisted work" in
+  `CONSIDERATIONS.md`, and read FreeBSD's adopted policy before
+  anything is offered to FreeBSD.
 - Every commit made with LLM assistance carries a `Co-Authored-By`
   trailer that names the model. Never remove or rewrite these
   trailers; they are the project's record of what was LLM-assisted.
@@ -135,7 +137,8 @@ and contribute to it, so the work has to stay acceptable to them.
   checkout on a case-insensitive file system is safe.
 - Project knowledge belongs in the repository: rules in this file,
   decisions and confirmed facts in `CONSIDERATIONS.md`, steps and
-  their state in `ROADMAP.md`. Claude's memory directory stays on one
+  their state in `ROADMAP.md`, longer study notes and data in
+  `notes/`. Claude's memory directory stays on one
   machine; a fresh clone must be enough to continue the work.
 
 ## Checking facts
