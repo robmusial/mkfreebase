@@ -1,0 +1,579 @@
+# Considerations
+
+Goals, decisions and the reasons for them, the options that were
+turned down, open questions, and facts with a note of whether they
+were checked. Update this file when a fact is confirmed or a decision
+changes.
+
+## Goals
+
+As the owner stated them on 2026-12-19:
+
+- The FreeBSD userland, on multiple operating systems, on multiple
+  CPU architectures, packaged like the GNU tools.
+- A cross-build and portability infrastructure like the one NetBSD
+  has (`build.sh`), made for FreeBSD's sources.
+- As little as possible is modified.
+- The toolchain (LLVM, clang, binutils) is not touched: it is tied to
+  the system, while the project is aimed at installs without root
+  ("for now, there is wiggle room"), and its upstreams already
+  provide packages.
+- Later, as a nice-to-have: extend FreeBSD's ports to be more like
+  pkgsrc, that is, usable on other systems.
+- The owner hopes that the upstream will like the project and help
+  with it, or at least that its developers contribute informally.
+
+## Decisions (2026-12-19)
+
+- **Upstream is FreeBSD, and only FreeBSD.** One upstream covers the
+  whole userland, including the tools NetBSD has only as GPL code
+  (diff, diff3). FreeBSD is working on a policy for LLM-assisted
+  contributions, while NetBSD's rules exclude them (see "FreeBSD and
+  LLM-assisted work"). FreeBSD's userland also has the most features
+  of the BSDs. The costs: its tools depend on more FreeBSD-only
+  interfaces (libxo, Capsicum and libcasper, libutil; counted under
+  "Confirmed from the FreeBSD 15.2.0 sources"), and its support for
+  building on other hosts covers only the bootstrap tools of a
+  FreeBSD build, so the infrastructure for building the userland
+  *for* other systems has to be made.
+- **Goal: the same behaviour everywhere.** Every command takes the
+  same options and behaves the same on every system. The standard is
+  FreeBSD's program; its options are whatever that program has.
+  Being like GNU, or unlike it, is not a goal either way.
+- **Not a replacement for FreeBSD.** The project makes FreeBSD's
+  userland available elsewhere. It should stay in a state FreeBSD's
+  developers could work with: FreeBSD's style, clear provenance of
+  every import, and LLM assistance disclosed.
+- **Follow FreeBSD's releases only.** The project starts on the
+  newest release, 15.2-RELEASE (tag `release/15.2.0`), and moves to
+  the next one when it is out, in 2027. FreeBSD makes a release on
+  each stable branch about every six months (see the confirmed
+  facts). The release's patch levels are followed as well
+  (`15.2-RELEASE-p1` and later, the security and errata fixes on the
+  `releng/15.2` branch), since they are fixes to the same release.
+  The sources are used unmodified; the project's own patch set stays
+  as small as possible, and its size is the measure of each move to
+  a new release.
+- **Change as little as possible: the build uses FreeBSD's own
+  `share/mk`.** FreeBSD's per-program Makefiles (`PROG=`, `SRCS=`,
+  `LIBADD=`) build unchanged under bmake, with FreeBSD's `share/mk`
+  as it is. The owner finds it the cleaner base and wants as little
+  modified as possible. What the project adds goes in files of its
+  own; how they hook into `share/mk` is part of roadmap step 6.
+- **The build infrastructure is modelled on NetBSD's `build.sh`:**
+  one entry point that bootstraps bmake, builds the compatibility
+  library, and builds the programs for the host or for another
+  system or CPU. The starting material is FreeBSD's own support for
+  building on Linux and macOS (`tools/build/make.py`,
+  `tools/build/`, `tools/build/cross-build/`). The design is roadmap
+  step 6.
+- **No compiler is built or shipped.** Native builds use the host's C
+  compiler. Cross builds use a cross compiler that is already
+  installed, for example `clang --target=...`. NetBSD's `build.sh`
+  builds its own cross compiler; mkfreebase does not copy that part.
+- **The compatibility library is the counterpart of gnulib.** It
+  starts from what FreeBSD's cross-build support already has
+  (`libegacy` and the headers in `tools/build/cross-build/include`),
+  with NetBSD's libnbcompat as a second model. The programs stay
+  unaware of host differences.
+- **Scope: FreeBSD's own code, and small permissive imports.**
+  FreeBSD's own code in `bin/`, `sbin/`, `usr.bin/`, `usr.sbin/` and
+  the parts of `lib/` they need is ported. From `contrib/`, a
+  permissive import is included only if it provides a standard
+  FreeBSD userland command and is small enough to build with the
+  project's build infrastructure (awk from `contrib/one-true-awk`, bc
+  from `contrib/bc`, and the like); each candidate is listed and
+  decided one at a time. These are the versions a FreeBSD system
+  runs. GNU diff3 (`contrib/diff`), which 15.2 builds by default, is
+  included on the same terms for now (see "Licenses" below). Large
+  projects with their own portable releases (OpenSSH, libarchive and
+  others) stay with their upstreams.
+- **The toolchain is out of scope:** LLVM, clang, lld, lldb and the
+  binutils replacements (LLVM's or elftoolchain's).
+- **First targets: Fedora Linux on x86_64 and macOS on aarch64**
+  (Apple Silicon), the owner's two machines. No other target is
+  added until those two work. Candidates after that: Linux with
+  musl, FreeBSD itself (where the native build is the control for
+  the others), Android, other CPU architectures, the other BSDs.
+  Windows comes last: GNU reaches Windows mostly through Cygwin or
+  MSYS2, and the Cygwin DLL is LGPL, so a permissive Windows port
+  would have to be native (mingw-w64), which is far more work.
+- **Installation: without root or with it, in FreeBSD's layout.**
+  Everything goes below one install root. The default is
+  `$HOME/.local/mkfb`; any other directory, or the root of the
+  system, can be chosen, the way GNU's tools can be installed either
+  way. Inside the install root the layout is FreeBSD's wherever
+  possible (`bin/`, `sbin/`, `usr/`, `etc/`). Man pages follow the
+  same rule. The project is aimed at installs without root for
+  now; programs that are bound to FreeBSD's kernel, or that only
+  root can use, are not a priority (roadmap step 4 classifies them).
+  The details are under "Install layout and versioning" below.
+- **Versions follow FreeBSD's -RELEASE,** patch level included, so
+  that there is no confusion about which FreeBSD release a package
+  is.
+- **Licenses: match FreeBSD's release.** The aim is a userland under
+  permissive licenses, and the project's own code is BSD 2-clause.
+  For 15.2, though, the project matches what FreeBSD 15.2-RELEASE
+  has (the owner's decision): where FreeBSD's default build has GPL
+  code, it is built as FreeBSD builds it (GNU diff3; `MK_GNU_DIFF`
+  defaults to `yes`); where FreeBSD's base lacks a tool, it stays
+  missing. Programs are not swapped for license reasons, so
+  FreeBSD's `WITHOUT_GNU_DIFF` switch, which would build the
+  BSD-licensed `usr.bin/diff3`, is not used. The GPL code is cleaned
+  up when the project moves to the next release in 2027. Until
+  then, a release that contains GPL code carries the GPL's text in
+  its notices file.
+- **Licenses with an advertising clause are accepted** (the Caldera
+  license on `usr.bin/diff/diffreg.c` and `usr.bin/diff3/diff3.c`,
+  and files tagged BSD-4-Clause). They are permissive, and their
+  terms are followed:
+  - the notices in the source files stay unchanged, which using the
+    sources unmodified already ensures;
+  - every release includes a notices file with the license texts and
+    the acknowledgements they require, and installs it with the
+    programs, so that binary packages made from a release carry it;
+  - the project's announcements and documentation that mention such a
+    program carry its acknowledgement (for diff and diff3: "This
+    product includes software developed or owned by Caldera
+    International, Inc.");
+  - the names of the copyright holders are not used to endorse
+    mkfreebase.
+
+  The owner accepted the Caldera license, and the same for the
+  BSD-4-Clause files, on 2026-12-19.
+- **What FreeBSD's base does not have is left to the host,** for
+  example rcs, cvs, texinfo, groff and the gettext tools.
+- **Ports come last, as a nice-to-have:** extend FreeBSD's ports so
+  that they work on other systems, the way pkgsrc does. Nothing is
+  designed, and nothing is started before the build infrastructure
+  and the base groups (coreutils and the rest) are done.
+- **Packages are grouped the way GNU's are** (a coreutils equivalent,
+  a findutils equivalent, and so on), not one package per program.
+- **Distribution:** versioned source releases. Homebrew, Termux,
+  pkgsrc and distributions can package them; the project does not
+  need to build binaries for each system.
+- **Name: mkfreebase.** "FreeBSD" stays out of the name and of any
+  logo, being a trademark of the FreeBSD Foundation; describing the
+  source ("the FreeBSD userland, portable") is fine.
+- **License: BSD 2-clause** for the project's own code. Imported code
+  keeps its notices unchanged.
+- **FreeBSD's sources are a git submodule,** `upstream/freebsd`,
+  pinned to the release tag; `upstream/README` records the release
+  and its commit. The repository uses SHA-1 object names, as
+  FreeBSD's does, so that the submodule is possible. NetBSD's
+  sources, the model for the build entry point, are not in git; a
+  script fetches and verifies them (`reference/README`).
+- **LLM-assisted commits stay marked.** Every commit made with LLM
+  assistance carries a `Co-Authored-By` trailer naming the model.
+  See "FreeBSD and LLM-assisted work".
+
+## Install layout and versioning
+
+The owner asked for a recommendation and answered it on 2026-12-19
+with two choices: the default install root is `$HOME/.local/mkfb`,
+and FreeBSD's patch levels are followed. Points 3, 4 and 6 are
+Claude's design notes for roadmap steps 6 and 8.
+
+1. **One setting, the install root.** Everything is installed below
+   it exactly where FreeBSD's Makefiles put it: `bin/`, `sbin/`,
+   `usr/bin/`, `usr/sbin/`, `usr/libexec/`, `usr/lib/`,
+   `usr/share/man/`, `etc/`. This is what FreeBSD's `DESTDIR` does,
+   so no Makefile and no `share/mk` file changes (see "Installing"
+   under the confirmed facts).
+2. **Which root.** The default is `$HOME/.local/mkfb`, which gives
+   `$HOME/.local/mkfb/bin`, `sbin`, `usr/bin`, `usr/sbin`,
+   `usr/share/man` and `etc` below it. Any other directory works the
+   same way. The root of the system (`/`) is possible for a system
+   built on mkfreebase, but it replaces the host's own tools, so the
+   build should refuse it unless it is asked for explicitly.
+3. **Without root,** files are installed with the ownership of the
+   user who runs the build. FreeBSD's `share/mk` has the option
+   `INSTALL_AS_USER` for this.
+4. **The user's environment:** `PATH` gets `<root>/bin`,
+   `<root>/sbin`, `<root>/usr/bin` and `<root>/usr/sbin`; `MANPATH`
+   gets `<root>/usr/share/man`.
+5. **Man pages:** FreeBSD's mdoc pages, installed where and how
+   FreeBSD installs them (`usr/share/man/man1` and so on, compressed
+   with gzip unless `MK_MANCOMPRESS` is `no`). The host's `man` reads
+   them through `MANPATH`.
+6. **The cost of this layout:** paths compiled into the programs
+   name the real root, not the install root. `bin/mv/mv.c`, for
+   one, runs `_PATH_CP` and `_PATH_RM` (`/bin/cp`, `/bin/rm`) to
+   move a directory to another file system; with an install root
+   other than `/` that would run the host's `cp` and `rm`. Such
+   paths have to be redirected to the install root: in the
+   compatibility headers where the source uses a `_PATH_*` constant,
+   with a patch where it uses a literal string. Part of roadmap
+   step 6.
+7. **Versions:** a package made from FreeBSD 15.2-RELEASE has the
+   version 15.2, and one made from a patch level carries the patch
+   level (`15.2-RELEASE-p1` and so on). One detail is open: the
+   suffix for a second mkfreebase release on the same FreeBSD
+   version (recommended: the form FreeBSD's ports use for a port
+   revision, `15.2_1`).
+
+## FreeBSD and LLM-assisted work
+
+Checked on 2026-12-19. Roadmap step 5 follows this up.
+
+- **NetBSD** forbids it. Its commit guidelines
+  (`https://www.netbsd.org/developers/commit-guidelines.html`) say:
+  "Code generated by a large language model or similar technology,
+  such as GitHub/Microsoft's Copilot, OpenAI's ChatGPT, or
+  Facebook/Meta's Code Llama, is presumed to be tainted code, and
+  must not be committed without prior written approval by core."
+- **FreeBSD has no adopted policy.** Its status report for the third
+  quarter of 2026
+  (`https://www.freebsd.org/status/report-2026-07-2026-09/`) says:
+  - an AI working group is drafting a policy, with final reports
+    expected in the fourth quarter of 2026;
+  - in a developer survey with 140 responses, 88% wanted a policy
+    (49% a formal one, 39% light guidance);
+  - on AI-assisted code, 35% would accept it with disclosure, 25%
+    with stricter review, 22% would treat it like any other code,
+    and 16% would reject it;
+  - the safeguards asked for were human review (78%), disclosure
+    (69%), documentation of provenance or licensing (47%) and
+    testing (39%);
+  - meanwhile an NFS server "created via generative AI" is kept out
+    of the tree as an unofficial port.
+- A draft from 2025 (`https://reviews.freebsd.org/D50650`) would have
+  forbidden LLM-generated material in FreeBSD.
+- **The risk:** the adopted policy may reject LLM-generated code.
+  mkfreebase would then remain a separate downstream project, and
+  anything offered to FreeBSD would have to be written by a person.
+  The owner accepted this risk on 2026-12-19 ("switch now").
+- **What the project does meanwhile:** it marks every LLM-assisted
+  commit, records the provenance of every import, and sends nothing
+  to FreeBSD unless the owner asks. The project's history before
+  2026-12-19 is in its former repository (`mkmene` on the owner's
+  GitHub account, SHA-256, last commit `939aedf4cb`). Every commit
+  there after the initial one carries the trailer; the initial
+  commit (`914d855e61`) has none.
+
+## Turned down
+
+- **NetBSD as the upstream.** This was the plan until 2026-12-19,
+  with FreeBSD's versions filling in where NetBSD has only GPL code.
+  It was dropped for three reasons: under NetBSD's rule on
+  LLM-generated code (above), nothing made here with LLM assistance
+  could enter NetBSD's tree without written approval by its core
+  group; the GPL gaps needed a second upstream; and the owner hopes
+  for the upstream's goodwill. What NetBSD does better: its build
+  infrastructure is designed for other hosts (`build.sh` builds
+  NetBSD's tools on Linux and macOS on top of libnbcompat), and its
+  major releases are years apart. `build.sh` stays the model for the
+  entry point. The NetBSD-based plan, with its map of NetBSD's GPL
+  code, is in the former repository (see above).
+- **A separate, portable set of make files** around FreeBSD's
+  Makefiles, as pkgsrc's bootstrap-mk-files is, or wrapper Makefiles
+  as in NetBSD's `tools/Makefile.host`. The owner chose FreeBSD's
+  own `share/mk`.
+- **Rewriting the Makefiles for another build system** (meson,
+  autoconf). It would mean maintaining a second build description
+  for every program.
+- **Building a cross compiler,** as NetBSD's `build.sh` does. It
+  would mean building LLVM or GCC inside the project, which the
+  toolchain decision rules out.
+- **Committing the source trees as plain files.** The former
+  repository did that, because a SHA-256 repository cannot hold a
+  SHA-1 submodule. It made a checkout 5 GB.
+- **OpenBSD as the upstream.** The cleanest code and a proven porting
+  model (OpenSSH portable, OpenNTPD), but the fewest features, and
+  its tools use `pledge` and `unveil` throughout.
+
+## Open questions
+
+For the owner:
+
+1. **The version suffix** for a second mkfreebase release on the
+   same FreeBSD version (roadmap step 8). A recommendation is under
+   "Install layout and versioning".
+
+## Prior art to study
+
+- **FreeBSD's own cross-build support** (`tools/build/` in the
+  FreeBSD tree): builds the bootstrap tools of a FreeBSD build on
+  Linux and macOS. The closest starting point; details under the
+  confirmed facts.
+- **NetBSD's `build.sh`, `tools/` and libnbcompat**
+  (`reference/netbsd/11.1/src`): the model for the entry point, and
+  an example of building unchanged Makefiles for a foreign host.
+- **chimerautils** (Chimera Linux): FreeBSD's userland ported to
+  Linux with meson builds, refreshed from FreeBSD releases. Linux
+  only. It shows which FreeBSD programs port with what changes, and
+  the cost of a second build description.
+- **pkgsrc:** `pkgtools/libnbcompat` (libnbcompat-20251029),
+  `textproc/nbsed` (nbsed-20240312) and `devel/nbpatch`
+  (nbpatch-20151107) are NetBSD base code packaged portably, and
+  `pkgtools/bootstrap-mk-files` (20250601) is a portable `share/mk`
+  with per-system files (`Linux.sys.mk`, `Darwin.bsd.lib.mk` and
+  others). Versions as of the `pkgsrc-2026Q3` branch
+  (`https://github.com/NetBSD/pkgsrc`); pkgsrc is not in this
+  repository. mkcath ships nbsed from pkgsrc.
+- **lobase:** OpenBSD's userland ported to Linux.
+- **OpenBSD's portable projects:** upstream code untouched, plus a
+  compatibility layer and build glue.
+
+## Confirmed from the FreeBSD 15.2.0 sources (2026-12-19)
+
+Checked against `upstream/freebsd` at tag `release/15.2.0`.
+
+### Layout and licenses
+
+- Program directories: 42 in `bin/`, 85 in `sbin/`, 273 in
+  `usr.bin/` and 229 in `usr.sbin/`, each count including one
+  `tests` directory. The Makefile of every program is there, also
+  when its sources are in `contrib/` (`usr.bin/gh-bc` builds
+  `contrib/bc`).
+- Most program Makefiles name their libraries with `LIBADD`
+  (308 Makefiles) and not `LDADD` (9).
+- `gnu/` holds only Makefiles for `dialog` and `libdialog`
+  (`MK_DIALOG`, default `no`) and GNU `diff3` (`MK_GNU_DIFF`, default
+  `yes`), whose sources are in `contrib/dialog` and `contrib/diff`.
+  `usr.bin/Makefile` builds FreeBSD's own `usr.bin/diff3` only when
+  `MK_GNU_DIFF` is `no`. `usr.bin/diff` is always FreeBSD's own.
+- `cddl/` holds the CDDL code: zfs, zpool, dtrace, the CTF tools and
+  others (`MK_CDDL` and `MK_ZFS` default `yes`).
+- `contrib/` directories whose top-level license file contains GPL
+  text: `dialog`, `diff`, `pam-krb5` and `xz`. For the last two the
+  GPL covers only part of the code or is one of two offered licenses;
+  roadmap step 4 checks them file by file.
+- No file in `bin/`, `sbin/`, `usr.bin/` or `usr.sbin/` has a GPL or
+  CDDL SPDX tag. The tags there: BSD-2-Clause on 1283 files,
+  BSD-3-Clause on 723, BSD-4-Clause on 126, and a few others (ISC,
+  Beerware, Apache-2.0 WITH LLVM-exception, Caldera-no-preamble).
+  Most of the BSD-4-Clause files are in system programs (makefs,
+  the yp and rpc daemons, lpr, ifconfig and others); among the
+  general tools they are in indent, pr, diff, uname and asa.
+- `usr.bin/diff/diffreg.c` is tagged BSD-4-Clause and
+  `usr.bin/diff3/diff3.c` is tagged
+  `Caldera-no-preamble AND BSD-3-Clause`; both carry the Caldera
+  license with its advertising clause. `usr.bin/diff` also links
+  FreeBSD's internal `lib/libdiff` (from `contrib/libdiff`, ISC).
+- Imports that provide standard commands, with their licenses: awk is
+  `contrib/one-true-awk` (Lucent license); bc is Gavin D. Howard's in
+  `contrib/bc` (BSD 2-clause); less is `contrib/less` (the two-clause
+  "Less License"); mandoc is `contrib/mandoc`; libxo is
+  `contrib/libxo` (Juniper Networks, BSD 2-clause, with its own
+  `configure.ac`).
+- The toolchain is `contrib/llvm-project` (clang, lld, lldb).
+  `MK_LLVM_BINUTILS` defaults to `yes`, so `ar`, `nm`, `objcopy`,
+  `size`, `strings` and the others are LLVM's; elftoolchain
+  (`contrib/elftoolchain`) provides them otherwise.
+- Other large imports: libarchive (`contrib/libarchive`, 3.8.11;
+  bsdtar and bsdcpio), OpenSSH (`crypto/openssh`).
+- Style documents: `share/man/man9/style.9` and
+  `share/man/man5/style.Makefile.5`. The copyright header in
+  `style.9` puts the copyright lines before the
+  `SPDX-License-Identifier` line.
+
+### Dependence on FreeBSD-only libraries
+
+- Among the program Makefiles in `bin/`, `sbin/`, `usr.bin/` and
+  `usr.sbin/`, 120 use libutil, 24 libxo, 21 libcasper, 18 libjail,
+  18 libsbuf and 17 libkvm. The sources of 68 program directories
+  call Capsicum functions.
+- In the coreutils-like programs: `df`, `du` and `wc` link libxo;
+  `head`, `tail`, `wc` and `md5` link libcasper and
+  `libcap_fileargs`; `dd`, `df`, `du`, `env`, `head`, `ls`, `split`,
+  `tail` and `truncate` link libutil; `sort`, `xinstall` and `md5`
+  link libmd. `cat`, `chmod`, `cp`, `ln`, `mkdir`, `mv`, `rm`,
+  `echo`, `cut`, `tr`, `uniq` and others name no library in their
+  Makefile. That does not mean they use no FreeBSD-only interface:
+  `bin/cat/cat.c` uses Capsicum and libcasper types and functions
+  (`fileargs_t`, `cap_channel_t`). For such code `libegacy` has
+  `capsicum_stubs.c`.
+
+### Building on other hosts
+
+- `tools/build/make.py` "makes it easier to build on non-FreeBSD
+  systems by bootstrapping bmake and inferring required compiler
+  variables" (its header). It builds bmake from `contrib/bmake`
+  (version 20251111) and then runs FreeBSD's normal build targets.
+  Options: `--host-bindir`, `--host-compiler-type`, `--cross-bindir`,
+  `--cross-compiler-type`, `--cross-toolchain`,
+  `--bootstrap-toolchain`, `--clean`, `--debug`. Its purpose is to
+  build FreeBSD (`buildworld`, `buildkernel`) on a Linux or macOS
+  host with a cross compiler, not to build programs that run on that
+  host for their own sake.
+- `Makefile.inc1` sets `CROSSBUILD_HOST` to the host's system name
+  when the host is not FreeBSD. The stages `legacy` and
+  `bootstrap-tools` then build the tools the build itself needs, to
+  run on the host.
+- `tools/build/Makefile` builds the compatibility library `libegacy`.
+  On a host that is not FreeBSD it adds, among others, `getopt.c`,
+  `getopt_long.c`, `getcap.c`, `err.c`, `stringlist.c`, `setmode.c`,
+  `strtonum.c`, `merge.c`, `heapsort.c`, `reallocf.c`, `rpmatch.c`,
+  `strmode.c`, `strlcpy.c`, `strlcat.c`, `fgetln_fallback.c`,
+  `closefrom.c`, `progname.c`, `strtofflags.c`, `arc4random.c`,
+  `expand_number.c`, `fparseln.c`, `fake_sysctl.c` and
+  `capsicum_stubs.c`.
+- `tools/build/cross-build/include` has compatibility headers in
+  three sets: `common` (27 files), `linux` (35) and `mac` (12).
+- Tools FreeBSD builds from its own sources on such a host include
+  cat, m4, lex, yacc, mtree, makefs, mkimg, crunchgen, crunchide,
+  zic, strfile, vtfontcvt, kldxref, etdump, kbdcontrol and
+  gensnmptree. For basename, chmod, cp, ln, ls, mkdir, mv, rm, sh
+  and others it links to the host's own programs
+  (`_host_tools_to_symlink`). So only a small part of the userland
+  is known to build on Linux and macOS today.
+- FreeBSD tests this in CI: the workflow
+  `.github/workflows/cross-bootstrap-tools.yml` runs on ubuntu-22.04,
+  ubuntu-24.04 and macos-latest.
+- `share/mk` has, besides `bsd.prog.mk`, `bsd.lib.mk` and
+  `bsd.own.mk`, the files that tie a build to the source tree
+  (`src.sys.mk`, `src.opts.mk`, `src.libnames.mk`, `src.init.mk`).
+  A reduced set for bootstrapping is in `tools/build/mk`
+  (`bsd.prog.mk`, `bsd.lib.mk`, `Makefile.boot`).
+
+### Installing
+
+- Each program directory gets its install directory from the
+  `Makefile.inc` above it: `BINDIR?= /bin` in `bin/`, `/sbin` in
+  `sbin/`, `/usr/bin` in `usr.bin/` and `/usr/sbin` in `usr.sbin/`.
+- `share/mk/bsd.own.mk` sets the others, all with `?=`:
+  `LIBDIR_BASE` (`/usr/lib`), `LIBEXECDIR` (`/usr/libexec`),
+  `SHAREDIR` (`/usr/share`), `MANDIR` (`${SHAREDIR}/man/man`),
+  `CONFDIR` (`/etc`), and the owners `BINOWN` (`root`) and `BINGRP`
+  (`wheel`).
+- `bsd.prog.mk` installs a program to
+  `${DESTDIR}${BINDIR}/${PROGNAME}`.
+- The option `INSTALL_AS_USER` (`WITH_INSTALL_AS_USER`) makes "install
+  targets succeed for non-root users by installing files with owner
+  and group attributes set to that of the user running the make
+  command"; `DESTDIR` must then point to a directory the user can
+  write to. `NO_ROOT` is a second mechanism, which records ownership
+  in a metalog.
+- Man pages are compressed with `COMPRESS_CMD` (`gzip -cn`, extension
+  `.gz`) unless `MK_MANCOMPRESS` is `no`.
+- On Fedora 44 the host's `man` (man-db 2.13.1 with groff-base
+  1.23.0) formats FreeBSD's mdoc pages, also when they are compressed
+  with gzip and found through `MANPATH` in a `usr/share/man/man1`
+  directory. Checked with `bin/cat/cat.1` on 2026-12-19.
+- Places where `share/mk` reads optional files of the builder:
+  `sys.mk` includes `local.sys.env.mk` and `local.sys.mk` if they
+  exist, and `bsd.init.mk` includes `local.init.mk`. FreeBSD's tree
+  has files of those names for its own build.
+- `bin/mv/mv.c` runs `_PATH_CP` and `_PATH_RM`;
+  `usr.bin/xinstall/xinstall.c` and `usr.bin/who/who.c` also use
+  fixed paths.
+
+### Tests
+
+- Tests sit next to the sources, in a `tests` directory of the
+  program: 143 of the 625 program directories have one. Among the
+  coreutils-like programs, cat, chmod, cp, date, dd, echo, ln, ls,
+  mkdir, mv, pwd, rm, rmdir, sleep, test, expr, basename, cut,
+  dirname, du, env, head, join, printf, seq, sort, split, stat, tail,
+  tee, touch, tr, uniq, wc, xinstall, mktemp, yes, truncate, fold,
+  comm, csplit, tsort, pr, hexdump and chown have tests; df, stty,
+  sync, id, nl, paste, who, true, false, uname, tty, nohup, nice,
+  mkfifo, fmt, expand, cksum, logname, pathchk and users have none.
+- Kinds of test programs in those directories, by Makefile variable:
+  `ATF_TESTS_SH` 122, `TAP_TESTS_SH` 47, `NETBSD_ATF_TESTS_SH` 18
+  (tests taken from `contrib/netbsd-tests`), `ATF_TESTS_C` 8,
+  `PLAIN_TESTS_SH` 4.
+- ATF and Kyua are imports: `contrib/atf` and `contrib/kyua` (Kyua
+  0.14).
+
+### Releases
+
+From `https://www.freebsd.org/releases/` (2026-12-19): 15.2 was
+released on December 15, 2026 and is supported until September 30,
+2027; 15.1 on June 16, 2026 (until March 31, 2027); 14.5 on September
+8, 2026; 14.4 on March 10, 2026. Each stable branch gets a release
+about every six months, and a release is supported for about nine
+months. Release tags in git have the form `release/15.2.0`, and
+patch levels have tags of their own (`release/15.0.0-p1`). On
+2026-12-19 the `releng/15.2` branch was still at the release commit,
+so 15.2 had no patch level yet; `releng/15.1` was at
+`15.1-RELEASE-p8` (`BRANCH` in `sys/conf/newvers.sh`).
+
+## Confirmed from the NetBSD 11.1 sources (2026-12-19)
+
+Checked against `reference/netbsd/11.1/src`. Only what bears on the
+build infrastructure is kept here.
+
+- **`build.sh` host tools:** `build.sh` first builds nbmake with
+  `tools/make/configure`. Then `tools/Makefile` builds, among others,
+  `host-mkdep`, `compat` (libnbcompat), `binstall` (installed as
+  `${MACHINE_GNU_PLATFORM}-install`), `date`, `mktemp`, `sed`, `cat`,
+  `gzip`, `join`, `m4`, `tsort`, `what`, `yacc`, `awk`, `lex`,
+  `grep`, `pax`, `cksum`, `mtree`, `hexdump`, `stat`, `mknod`,
+  `pwd_mkdb`, `zic` and the toolchain. Tool names take the prefix
+  `_TOOL_PREFIX` (`nb`): `nbsed`, `nbmtree`, `nbcat`.
+- **How `tools/` builds an unchanged NetBSD program:** each
+  `tools/<name>/Makefile` sets `HOSTPROGNAME` and `HOST_SRCDIR` (for
+  example `bin/cat`) and includes `tools/Makefile.host`. That file
+  sets `.CURDIR` to the program's directory, includes the program's
+  own Makefile, switches `.CURDIR` back and builds with
+  `bsd.hostprog.mk`. `bsd.prog.mk` is wrapped in `.ifndef HOSTPROG`,
+  so the program's `.include <bsd.prog.mk>` adds nothing. The host
+  compiler and tools come from `share/mk/bsd.host.mk` (`HOST_CC`,
+  `HOST_CFLAGS`, `HOST_CPPFLAGS`, `HOST_LDFLAGS`, `HOST_AR`,
+  `HOST_SH` and others).
+- **libnbcompat in `tools/compat`** is an autoconf project
+  (`configure.ac`) that generates `nbtool_config.h` and `defs.mk`.
+  `defs.mk` adds `-DHAVE_NBTOOL_CONFIG_H=1 -D_FILE_OFFSET_BITS=64` and
+  the compat include directories to `HOST_CPPFLAGS`, and
+  `-lnbcompat` to `LDADD`. NetBSD's sources test
+  `HAVE_NBTOOL_CONFIG_H` to include it (`bin/cat/cat.c`,
+  `usr.bin/stat/stat.c`). The library is mostly NetBSD's own
+  `lib/libc` sources (fts, glob, regex, vis, md5, sha2, getopt_long,
+  strlcpy, strtonum, reallocarray, err and warn, and others).
+- **The release source sets** are at
+  `https://cdn.netbsd.org/pub/NetBSD/NetBSD-<release>/source/sets/`
+  (`src`, `gnusrc`, `sharesrc`, `syssrc`, `xsrc`), each a `.tgz`
+  with `MD5` and `SHA512` files. The git mirror
+  `https://github.com/NetBSD/src` has release branches and no tags,
+  so an exact release comes from the sets (or from CVS, tag
+  `netbsd-11-1-RELEASE`).
+
+## From memory; check before relying on it
+
+- Whether FreeBSD's `share/mk` can build one program for a host that
+  is not FreeBSD outside of `buildworld`, and what the
+  `bootstrap-tools` stage sets to make that work. Roadmap step 2.
+- Whether `libegacy` and the cross-build headers, written for the
+  bootstrap tools, cover what the full programs need at run time on
+  each host. Roadmap steps 2 and 13.
+- Whether FreeBSD's test scripts find the program under test through
+  `PATH`, so that they can run against a build in another prefix, and
+  whether they run under the current ATF and Kyua releases outside
+  FreeBSD. Kyua and ATF are now developed under FreeBSD's GitHub
+  organisation (`https://github.com/freebsd/kyua`,
+  `https://github.com/freebsd/atf`). Roadmap step 9.
+- That the ports framework assumes FreeBSD (`OPSYS` and `OSVERSION`
+  checks, base libraries, FreeBSD tool behaviour), has no bootstrap
+  for other systems, and that DragonFly BSD needs a translation layer
+  for it (DeltaPorts). Roadmap step 31.
+- That macOS's userland is derived from FreeBSD's, so that FreeBSD's
+  programs behave much like the ones macOS users know.
+- The descriptions of chimerautils and lobase under "Prior art".
+- That the University of California withdrew the advertising clause
+  of its 4-clause license in 1999, so that for files whose only
+  copyright holder is the Regents the clause no longer applies even
+  where the text still shows it. The notices file (roadmap step 18)
+  needs this checked per file.
+- That macOS's `man` formats FreeBSD's mdoc pages (it is said to use
+  mandoc). Fedora's does; see "Installing". Roadmap step 19.
+
+## Name availability (checked 2026-12-19)
+
+`mkfreebase` was free as a GitHub user or organization name and as a
+repository name, on PyPI, crates.io, npm, Homebrew, Repology and
+Codeberg. Domain names were not checked. The bare word "freebase" is
+in use elsewhere: Google's former Freebase database, and packages
+named `freebase` on PyPI and npm. Check again before registering
+anything.
+
+## Relation to mkcath
+
+mkcath (`~/src/github.com/robmusial/mkcath`) sets up a permissive
+userland without root on Linux, the BSDs and macOS, using pkgsrc for
+bmake, less, bsdtar, nbsed, BWK awk and Gavin Howard's bc, and uutils
+for coreutils and findutils. If mkfreebase's coreutils group works,
+it may replace uutils, nbsed and BWK awk there. mkcath's main case is
+machines without root, so mkfreebase should install into a home
+directory without root from the start.

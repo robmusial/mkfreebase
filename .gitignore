@@ -1,0 +1,4 @@
+# The NetBSD reference sources and the tarballs they come from are
+# fetched by scripts/fetch-reference.sh and are not tracked.
+/reference/*
+!/reference/README

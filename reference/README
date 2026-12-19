@@ -1,0 +1,30 @@
+Reference sources
+
+NetBSD is not an upstream of mkfreebase.  Its sources are kept at
+hand because NetBSD's build.sh is the model for mkfreebase's build
+entry point: build.sh, tools/ (tools/Makefile.host, tools/compat) and
+share/mk build NetBSD's own programs on Linux, macOS and other hosts.
+
+Nothing in this directory except this file is tracked by git.  Fetch
+the tree with
+
+	scripts/fetch-reference.sh
+
+Tree                    Source
+----                    ------
+netbsd/11.1/src         NetBSD 11.1 release source sets src, gnusrc,
+                        sharesrc and syssrc from
+                        https://cdn.netbsd.org/pub/NetBSD/NetBSD-11.1/source/sets/
+                        (CVS tag netbsd-11-1-RELEASE), checked
+                        against the SHA512 sums in distinfo; CVS/
+                        directories removed.  191,134 files, 3.3 GB.
+distfiles/              the release tarballs the tree is extracted
+                        from, 650 MB.
+netbsd/history/         optional blobless clone of the netbsd-11
+                        branch of https://github.com/NetBSD/src, for
+                        git log and blame; make it with
+                        scripts/fetch-reference.sh netbsd-history.
+
+NetBSD's own code is under BSD licenses; anything taken from it into
+mkfreebase keeps its copyright notices.  gnusrc (external/gpl2 and
+external/gpl3) is GPL code; nothing is taken from it.

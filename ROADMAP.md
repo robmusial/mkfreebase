@@ -1,0 +1,204 @@
+# Roadmap
+
+The steps from planning to the first release and after it, in order.
+Each step ends with a condition that says when it is done.
+`CONSIDERATIONS.md` records the decisions, the open questions and the
+facts the steps confirm.
+
+## Current state (2026-12-19)
+
+- Planning. Nothing builds yet.
+- Done: step 1.
+- Next: step 2, then steps 3 and 4. Step 5 is waiting on FreeBSD.
+- Open for the owner: the version suffix for the project's own
+  revisions (step 8).
+
+## First milestone
+
+Build the coreutils-equivalent group from an unmodified FreeBSD
+release, with FreeBSD's own Makefiles and `share/mk` under bmake, on
+the two first targets:
+
+- Fedora Linux on x86_64;
+- macOS on aarch64 (Apple Silicon).
+
+FreeBSD's own tests for those programs should pass. If that works
+with a small patch set, the approach holds and the rest is volume. If
+the patch set is large, that shows before hundreds of programs depend
+on it.
+
+## Phase 0: sources and facts
+
+1. **Get the sources.** FreeBSD's newest release as the git submodule
+   `upstream/freebsd`, and NetBSD's release sources, the model for
+   the build entry point, fetched into `reference/` by a script.
+   Done when: the submodule is pinned to the release tag, with the
+   origin of both trees recorded in `upstream/README` and
+   `reference/README`. Done 2026-12-19 (FreeBSD 15.2.0, NetBSD
+   11.1).
+2. **Study FreeBSD's support for building on other hosts:**
+   `tools/build/make.py`, `tools/build/Makefile` (`libegacy`),
+   `tools/build/cross-build/`, the `legacy` and `bootstrap-tools`
+   stages of `Makefile.inc1`, and the `share/mk` files a program
+   build goes through (`bsd.prog.mk`, `src.sys.mk`, `src.opts.mk`,
+   `src.libnames.mk`). Run it on the Fedora workstation as far as the
+   bootstrap tools.
+   Done when: the notes say which programs already build on Linux and
+   macOS, how one program is built outside of `buildworld`, and what
+   the compatibility code covers and lacks.
+3. **Study NetBSD's model** in `reference/netbsd/11.1/src`:
+   `build.sh`, `tools/`, `tools/Makefile.host`, the `HOST_*`
+   variables and `tools/compat` (libnbcompat).
+   Done when: the notes say which parts of that design mkfreebase
+   takes over for its entry point and which it leaves (building a
+   toolchain, wrapper Makefiles).
+4. **Classify the userland.** For every program directory in `bin/`,
+   `sbin/`, `usr.bin/` and `usr.sbin/`, and for the programs under
+   `gnu/` and `cddl/`, record one of: portable; bound to FreeBSD's
+   kernel or to root; toolchain; an import from `contrib/` (with its
+   size, decided under the rule for small imports). Record the
+   license where it is not a permissive one (GPL, CDDL), and the
+   FreeBSD-only libraries each program needs (libutil, libxo,
+   libcasper and others).
+   Done when: every program directory has a class, and each import
+   has a recorded decision.
+5. **Follow FreeBSD's policy on LLM-assisted contributions.** The AI
+   working group's final reports were expected in the fourth quarter
+   of 2026. Read each status report and the committer's guide for
+   it.
+   Done when: the adopted policy is recorded in `CONSIDERATIONS.md`
+   and the rules in `CLAUDE.md` follow it.
+
+## Phase 1: decisions before code
+
+6. **Design the build infrastructure** on FreeBSD's own `share/mk`:
+   the entry point (in the role of NetBSD's `build.sh`); how the
+   project's additions hook into `share/mk` without changing
+   FreeBSD's files; native builds with the host's compiler, and cross
+   builds with an installed cross compiler; where the compatibility
+   library starts (`libegacy` and the cross-build headers); how
+   paths compiled into the programs follow the install root.
+   Done when: the design and its reasons are in `CONSIDERATIONS.md`.
+7. **Package groups:** which programs form the coreutils equivalent,
+   then the other groups.
+   Done when: the coreutils group's program list is fixed.
+8. **Install layout and versioning.** Decided: one install root, by
+   default `$HOME/.local/mkfb`, with FreeBSD's layout inside;
+   versions follow FreeBSD's -RELEASE and its patch levels. See
+   "Install layout and versioning" in `CONSIDERATIONS.md`.
+   Done when: the version suffix for the project's own revisions is
+   decided, and the layout is part of the build design (step 6).
+9. **Test strategy:** how FreeBSD's tests (the `tests` directory of
+   each program; ATF, TAP and plain tests run by Kyua) run on
+   another host against the built programs.
+   Done when: one FreeBSD test program runs on Fedora against a
+   binary built there.
+
+## Phase 2: build environment
+
+10. **Test hosts:** the Fedora workstation (x86_64) and the MacBook
+    (`robs-m5`, aarch64).
+    Done when: each host has a C compiler and the checkout with its
+    submodule.
+11. **bmake on both hosts:** built from FreeBSD's `contrib/bmake` as
+    `tools/build/make.py` does it, or the host's or pkgsrc's bmake.
+    Choose one and document the bootstrap.
+    Done when: the same bmake version runs on both hosts.
+
+## Phase 3: the portable build
+
+12. **First program:** build `bin/echo` from the unmodified FreeBSD
+    Makefile on both hosts.
+    Done when: `echo` builds and installs below `$HOME/.local/mkfb`
+    on both hosts.
+13. **Compatibility library:** start from what step 6 chose; add
+    functions and headers only as programs need them; keep a record
+    of each host difference it covers.
+    Done when: `cat`, `ls` and `cp` build unchanged on both hosts.
+14. **Patch set:** a directory of small, recorded patches against
+    FreeBSD files, each with the reason nothing else worked, and a
+    script that applies and checks them.
+    Done when: the patch set applies cleanly to the pinned release.
+
+## Phase 4: first milestone
+
+15. **Build the coreutils group** on both hosts.
+16. **Run FreeBSD's tests** for those programs on each host; record
+    failures by cause (test assumes FreeBSD, real behaviour
+    difference, compatibility bug). Some programs of the group have
+    no tests (df, stty, id, nl, paste, who, uname, cksum and others;
+    see `CONSIDERATIONS.md`); decide how those are checked against
+    FreeBSD's behaviour, for example by comparing their output with a
+    FreeBSD system's.
+17. **Review the result:** size of the patch set and of the
+    compatibility library, and the list of failures. If the patch set
+    is large, revise the approach before adding more programs.
+    Done when: the review is written down and the decision to
+    continue is recorded.
+
+## Phase 5: first release
+
+18. **Release tarball:** the layout of a source release (the FreeBSD
+    sources it needs, build infrastructure, compatibility library,
+    patches), a script that produces it, and a test that builds from
+    the tarball alone. Include a notices file, installed with the
+    programs, with the license texts and acknowledgements the
+    imported code requires (see "Licenses with an advertising clause
+    are accepted" in `CONSIDERATIONS.md`), and the GPL's text while a
+    release contains GPL code.
+19. **Man pages:** install FreeBSD's mdoc pages in FreeBSD's layout;
+    check that the host's `man` reads them on both targets.
+20. **Signing and checksums:** SHA512 sums and a GnuPG signature made
+    with the hardware token.
+21. **Publish** the first coreutils release.
+
+## Phase 6: more groups
+
+22. Add groups one at a time, each with its tests: a findutils
+    equivalent (`find`, `xargs`), text tools (`grep`, `sed`, `sort`,
+    `diff`, `diff3` as FreeBSD's release builds it, and awk if
+    step 4 includes it), archivers
+    (`gzip`, `pax`), and the rest of `usr.bin/` and `usr.sbin/` that
+    makes sense off FreeBSD.
+
+## Phase 7: more targets
+
+Not before the two first targets work.
+
+23. **Cross builds:** build the programs for another system or CPU
+    with a cross compiler that is already installed.
+    Done when: `cat`, `ls` and `cp` built on x86_64 Linux run on
+    aarch64 Linux.
+24. **More systems and CPU architectures,** one at a time: Linux with
+    musl, FreeBSD itself as the control, Android (bionic; Termux as
+    the first packager), the other BSDs.
+25. **Windows** through mingw-w64, after the others are stable.
+
+## Phase 8: maintenance
+
+26. **Following FreeBSD:** a written procedure for moving the
+    submodule to a patch level and to a new -RELEASE, with the
+    patch-set size before and after as the measure of each move. With
+    the first new release, in 2027, the GPL code left in the base of
+    15.2 is cleaned up.
+27. **Continuous integration** on the supported hosts, using free
+    software services or self-hosted runners.
+28. **Packaging:** help Homebrew, Termux, pkgsrc and distributions
+    package the releases.
+29. **mkcath:** replace uutils, nbsed and BWK awk there where
+    mkfreebase's groups cover them (awk if step 4 includes FreeBSD's
+    awk).
+30. **Working with FreeBSD:** report the portability problems found
+    in FreeBSD's sources and offer fixes, under FreeBSD's rules for
+    contributions (step 5), when the owner decides to.
+
+## Phase 9: ports
+
+A later nice-to-have. Not before the build infrastructure and the
+base groups are done.
+
+31. **Extend FreeBSD's ports to other systems,** the way pkgsrc
+    works: what the ports framework assumes about FreeBSD, and what
+    it would take to build ports with mkfreebase's userland on
+    another host.
+    Done when: the owner has decided whether and how to go on.
