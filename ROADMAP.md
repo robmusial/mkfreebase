@@ -10,10 +10,9 @@ facts the steps confirm.
 - Planning. Nothing of the project's own builds yet; FreeBSD's
   bootstrap stages and 114 of the portable programs build on Fedora
   with FreeBSD's own tools (step 2).
-- Done: Phase 0 (steps 1 to 5), except the import decisions of
-  step 4, which wait for the owner.
-- Next: the owner's review of the open questions in
-  `CONSIDERATIONS.md`, then Phase 1, starting with step 6.
+- Done: Phase 0 (steps 1 to 5).
+- Next: Phase 1, starting with step 6, once the open questions in
+  `CONSIDERATIONS.md` are answered.
 
 ## First milestone
 
@@ -70,8 +69,8 @@ on it.
    has a recorded decision.
    Classes done 2026-12-19: `notes/userland.md`,
    `notes/userland-classes.tsv`, `notes/userland-15.2.tsv`, made with
-   `scripts/survey-userland.sh`. The import decisions are
-   recommendations until the owner decides each one.
+   `scripts/survey-userland.sh`. Import decisions made by the owner
+   on 2026-12-19.
 5. **Follow FreeBSD's policy on LLM-assisted contributions.** The AI
    working group's final reports were expected in the fourth quarter
    of 2026. Read each status report and the committer's guide for

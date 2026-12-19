@@ -171,6 +171,30 @@ As the owner stated them on 2026-12-19:
   FreeBSD's does, so that the submodule is possible. NetBSD's
   sources, the model for the build entry point, are not in git; a
   script fetches and verifies them (`reference/README`).
+- **Bug for bug compatible with FreeBSD's release** (the owner,
+  2026-12-19, after the model of CentOS and RHEL). A bug in FreeBSD's
+  sources is shipped as it is, not fixed in the project's patch set.
+  Reporting bugs to FreeBSD stays the owner's decision.
+- **Imports decided on 2026-12-19:** bmake, byacc, flex, less, nvi,
+  ee, mandoc, libxo, file, tnftp, netcat, bzip2, xz, unifdef, vis and
+  unvis, and ts are included; bsddialog and telnet are included in a
+  later group; tcsh, ldns (drill, host), ncurses and the zstd command
+  are left out. The list with sizes and licenses is in
+  `notes/userland.md`.
+- **Libraries the hosts also have** (ncurses, libedit, OpenSSL,
+  liblzma, zlib, bzip2, libm, libcrypt and others) are linked from the
+  host for now (the owner, 2026-12-19). A library is revisited if a
+  program does not work correctly with the host's copy.
+- **The entry point is a POSIX sh script that may use `local`**, as
+  NetBSD's `build.sh` does (the owner, 2026-12-19). It checks its
+  shell at start and re-runs itself under another shell when needed.
+- **The compatibility library's feature tests are a sh script** that
+  compiles and links small tests with the target compiler (the
+  owner, 2026-12-19), in place of FreeBSD's `grep` of the host's
+  headers. No autoconf.
+- **Unclear classifications are left out for now** (the owner,
+  2026-12-19): `ps`, `pkill`, `top`, `w`, `su` and the others listed
+  in `notes/userland.md`, to be revisited later.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -304,35 +328,24 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-For the owner, at the start of Phase 1 (2026-12-19):
+For the owner (2026-12-19; the other questions of that day are
+decided, see "Decisions"):
 
-1. **Imports.** The recommendations in `notes/userland.md`
-   ("Imports"), one decision each: include bmake, byacc, flex, less,
-   nvi, ee, mandoc, libxo, file, tnftp, netcat, bzip2, xz, unifdef,
-   vis and unvis, ts; include bsddialog and telnet in later groups;
-   exclude tcsh, ldns (drill, host), ncurses and the zstd command.
-2. **The classification.** The judgements listed as least clear in
-   `notes/userland.md` ("Classes"), for example `ps`, `pkill`, `top`
-   and `su` classed kernel.
-3. **Shell features of the entry point:** POSIX sh only, or POSIX sh
-   with `local` as NetBSD's `build.sh` requires
-   (`notes/netbsd-build-sh.md`, section 4).
-4. **Installs without root:** files owned by the user with a METALOG
-   only on request, or always `-DNO_ROOT` with a METALOG.
-5. **Feature tests for the compatibility library:** a sh script,
-   bmake rules, or a checked-in autoconf `configure`. FreeBSD's
-   `grep` of the host's headers does not work for cross builds.
-6. **Target names** on the command line (`linux-amd64`, the
-   compiler triple, or both), **option letters** (NetBSD's where the
-   meaning is the same?), and the **default object directory** (in the
-   checkout and ignored by git, next to it, or under `$HOME/.cache`).
-7. **Libraries the hosts also have** (ncurses, libedit, OpenSSL,
-   liblzma, zlib, bzip2, libm, libcrypt): link the host's, or build
-   FreeBSD's copy, per library.
-8. **Bugs found in FreeBSD's sources** (so far `jot`, see
-   `notes/freebsd-cross-build.md`, section 5): patch them in the
-   project's patch set now, and report them to FreeBSD when the
-   owner decides to.
+1. **Installs without root:** how file ownership is handled; the
+   owner asked for options.
+2. **Target names, option letters and the default object
+   directory** of the entry point; the owner asked for options.
+3. **Bugs that the host's libc exposes.** `jot 3` works on FreeBSD,
+   whose libc ignores a negative precision, but prints `%.0-1f` on
+   glibc (`notes/freebsd-cross-build.md`, section 5). Shipping the
+   source bug unchanged makes the program behave differently from
+   FreeBSD's. Whether such a case is fixed (in the compatibility
+   library or by a patch) so that the behaviour matches FreeBSD's.
+4. **Programs classed portable that need kernel-specific code
+   paths** (`tail`, `mv`, `stty`, `timeout`, `nproc`, `pwait`,
+   `uuidgen`; `notes/userland.md`, "Classes"): whether "leave the
+   unclear ones out for now" includes them. `tail`, `mv`, `stty`,
+   `timeout` and `nproc` are in the coreutils-like set.
 
 ## Prior art to study
 

@@ -4,7 +4,7 @@ bin/chio	kernel	SCSI media changer ioctls
 bin/chmod	portable	
 bin/cp	portable	
 bin/cpuset	kernel	FreeBSD cpuset(2) and domains
-bin/csh	import	contrib/tcsh 60k lines BSD-3-Clause; own portable releases; recommend: exclude, host packages tcsh
+bin/csh	import	contrib/tcsh 60k lines BSD-3-Clause; own portable releases; exclude (decided 2026-12-19), host packages tcsh
 bin/date	portable	
 bin/dd	portable	
 bin/df	portable	
@@ -129,7 +129,7 @@ usr.bin/apply	portable
 usr.bin/ar	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/asa	portable	
 usr.bin/at	kernel	needs the system's atrun and cron
-usr.bin/awk	import	contrib/one-true-awk 8.5k lines Lucent; recommend: include
+usr.bin/awk	import	contrib/one-true-awk 8.5k lines Lucent; include (decided 2026-12-19)
 usr.bin/backlight	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/banner	portable	
 usr.bin/basename	portable	
@@ -137,13 +137,13 @@ usr.bin/beep	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/biff	portable	
 usr.bin/bintrans	portable	
 usr.bin/bluetooth	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/bmake	import	contrib/bmake 32k lines BSD-3-Clause; the build tool itself; recommend: include
+usr.bin/bmake	import	contrib/bmake 32k lines BSD-3-Clause; the build tool itself; include (decided 2026-12-19)
 usr.bin/brandelf	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/bsdcat	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
-usr.bin/bsddialog	import	contrib/bsddialog 9.7k lines BSD-2-Clause; recommend: include, later group
+usr.bin/bsddialog	import	contrib/bsddialog 9.7k lines BSD-2-Clause; include, in a later group (decided 2026-12-19)
 usr.bin/bsdiff	portable	
-usr.bin/bzip2	import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); recommend: include
-usr.bin/bzip2recover	import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); recommend: include
+usr.bin/bzip2	import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); include (decided 2026-12-19)
+usr.bin/bzip2recover	import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); include (decided 2026-12-19)
 usr.bin/c89	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/c99	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/caesar	portable	
@@ -171,10 +171,10 @@ usr.bin/diff	portable
 usr.bin/diff3	portable	
 usr.bin/dirname	portable	
 usr.bin/dpv	portable	
-usr.bin/drill	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; recommend: exclude
+usr.bin/drill	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; exclude (decided 2026-12-19)
 usr.bin/dtc	portable	
 usr.bin/du	portable	
-usr.bin/ee	import	contrib/ee 9.4k lines BSD-2-Clause; recommend: include
+usr.bin/ee	import	contrib/ee 9.4k lines BSD-2-Clause; include (decided 2026-12-19)
 usr.bin/elfcopy	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/elfctl	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/elfdump	toolchain	compiler, linker, binutils or ELF tool
@@ -185,7 +185,7 @@ usr.bin/expand	portable
 usr.bin/factor	portable	
 usr.bin/false	portable	
 usr.bin/fetch	portable	
-usr.bin/file	import	contrib/file 23k lines BSD-2-Clause (libmagic); recommend: include
+usr.bin/file	import	contrib/file 23k lines BSD-2-Clause (libmagic); include (decided 2026-12-19)
 usr.bin/file2c	portable	
 usr.bin/find	portable	
 usr.bin/finger	portable	
@@ -195,7 +195,7 @@ usr.bin/fortune	portable
 usr.bin/from	portable	
 usr.bin/fstat	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/fsync	portable	
-usr.bin/ftp	import	contrib/tnftp 12k lines BSD-2-Clause; recommend: include
+usr.bin/ftp	import	contrib/tnftp 12k lines BSD-2-Clause; include (decided 2026-12-19)
 usr.bin/gcore	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/gencat	portable	
 usr.bin/genl	kernel	reads or controls FreeBSD kernel state or devices
@@ -203,7 +203,7 @@ usr.bin/getaddrinfo	portable
 usr.bin/getconf	portable	
 usr.bin/getent	portable	
 usr.bin/getopt	portable	
-usr.bin/gh-bc	import	contrib/bc 34k lines BSD-2-Clause (bc and dc); recommend: include
+usr.bin/gh-bc	import	contrib/bc 34k lines BSD-2-Clause (bc and dc); include (decided 2026-12-19)
 usr.bin/gprof	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/grdc	portable	
 usr.bin/grep	portable	
@@ -211,7 +211,7 @@ usr.bin/gzip	portable
 usr.bin/head	portable	
 usr.bin/hesinfo	kernel	RPC, NIS or Hesiod system services
 usr.bin/hexdump	portable	
-usr.bin/host	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; recommend: exclude
+usr.bin/host	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; exclude (decided 2026-12-19)
 usr.bin/iconv	portable	
 usr.bin/id	portable	
 usr.bin/ident	portable	
@@ -232,9 +232,9 @@ usr.bin/lastcomm	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/ldd	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/ldd32	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/leave	portable	
-usr.bin/less	import	contrib/less 37k lines Less License (2-clause); recommend: include
-usr.bin/lessecho	import	contrib/less 37k lines Less License (2-clause); recommend: include
-usr.bin/lex	import	contrib/flex 15k lines BSD-style; recommend: include
+usr.bin/less	import	contrib/less 37k lines Less License (2-clause); include (decided 2026-12-19)
+usr.bin/lessecho	import	contrib/less 37k lines Less License (2-clause); include (decided 2026-12-19)
+usr.bin/lex	import	contrib/flex 15k lines BSD-style; include (decided 2026-12-19)
 usr.bin/limits	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/locale	portable	
 usr.bin/localedef	portable	
@@ -248,11 +248,11 @@ usr.bin/logname	portable
 usr.bin/look	portable	
 usr.bin/lorder	toolchain	compiler, linker, binutils or ELF tool
 usr.bin/lsvfs	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/lzmainfo	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
+usr.bin/lzmainfo	import	contrib/xz 52k lines 0BSD (tools and liblzma); include (decided 2026-12-19), needed by FreeBSD's own programs that link liblzma
 usr.bin/m4	portable	
 usr.bin/mail	kernel	FreeBSD mail system (sendmail)
 usr.bin/man	portable	
-usr.bin/mandoc	import	contrib/mandoc 50k lines ISC; FreeBSD's man needs it; recommend: include
+usr.bin/mandoc	import	contrib/mandoc 50k lines ISC; FreeBSD's man needs it; include (decided 2026-12-19)
 usr.bin/mdo	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/mesg	portable	
 usr.bin/mididump	kernel	FreeBSD MIDI devices
@@ -270,9 +270,9 @@ usr.bin/mkuzip	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/morse	portable	
 usr.bin/msgs	portable	
 usr.bin/mt	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/nc	import	contrib/netcat 2k lines BSD; recommend: include
+usr.bin/nc	import	contrib/netcat 2k lines BSD; include (decided 2026-12-19)
 usr.bin/ncal	portable	
-usr.bin/ncurses	import	contrib/ncurses 89k lines MIT-style; large, own releases, every host has it; recommend: exclude
+usr.bin/ncurses	import	contrib/ncurses 89k lines MIT-style; large, own releases, every host has it; exclude (decided 2026-12-19)
 usr.bin/netstat	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/newgrp	kernel	FreeBSD account database or privilege change, needs root
 usr.bin/nfsstat	kernel	reads or controls FreeBSD kernel state or devices
@@ -340,7 +340,7 @@ usr.bin/talk	kernel	rwhod, utmpx or tty services of a multi-user host
 usr.bin/tar	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
 usr.bin/tcopy	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/tee	portable	
-usr.bin/telnet	import	contrib/telnet 16k lines BSD-3-Clause; recommend: include, later group
+usr.bin/telnet	import	contrib/telnet 16k lines BSD-3-Clause; include, in a later group (decided 2026-12-19)
 usr.bin/tftp	portable	
 usr.bin/time	portable	
 usr.bin/tip	portable	
@@ -350,24 +350,24 @@ usr.bin/tr	portable
 usr.bin/true	portable	
 usr.bin/truncate	portable	
 usr.bin/truss	kernel	reads or controls FreeBSD kernel state or devices
-usr.bin/ts	import	contrib/ts 171 lines BSD; recommend: include
+usr.bin/ts	import	contrib/ts 171 lines BSD; include (decided 2026-12-19)
 usr.bin/tsort	portable	
 usr.bin/tty	portable	
 usr.bin/ul	portable	
 usr.bin/uname	portable	
 usr.bin/unexpand	portable	
-usr.bin/unifdef	import	contrib/unifdef 3.3k lines BSD-2-Clause; recommend: include
+usr.bin/unifdef	import	contrib/unifdef 3.3k lines BSD-2-Clause; include (decided 2026-12-19)
 usr.bin/uniq	portable	
 usr.bin/units	portable	
-usr.bin/unvis	import	contrib/vis and contrib/unvis, under 1k lines BSD; recommend: include
+usr.bin/unvis	import	contrib/vis and contrib/unvis, under 1k lines BSD; include (decided 2026-12-19)
 usr.bin/unzip	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
 usr.bin/usbhidaction	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/usbhidctl	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/users	portable	
 usr.bin/vacation	kernel	FreeBSD mail system (sendmail)
 usr.bin/vgrind	portable	
-usr.bin/vi	import	contrib/nvi 51k lines BSD-3-Clause; the standard FreeBSD vi; recommend: include
-usr.bin/vis	import	contrib/vis and contrib/unvis, under 1k lines BSD; recommend: include
+usr.bin/vi	import	contrib/nvi 51k lines BSD-3-Clause; the standard FreeBSD vi; include (decided 2026-12-19)
+usr.bin/vis	import	contrib/vis and contrib/unvis, under 1k lines BSD; include (decided 2026-12-19)
 usr.bin/vmstat	kernel	reads or controls FreeBSD kernel state or devices
 usr.bin/vtfontcvt	portable	
 usr.bin/w	kernel	reads or controls FreeBSD kernel state or devices
@@ -382,19 +382,19 @@ usr.bin/whois	portable
 usr.bin/write	kernel	rwhod, utmpx or tty services of a multi-user host
 usr.bin/xargs	portable	
 usr.bin/xinstall	portable	
-usr.bin/xo	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
-usr.bin/xohtml	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
-usr.bin/xolint	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
-usr.bin/xopo	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xo	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; include (decided 2026-12-19)
+usr.bin/xohtml	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; include (decided 2026-12-19)
+usr.bin/xolint	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; include (decided 2026-12-19)
+usr.bin/xopo	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; include (decided 2026-12-19)
 usr.bin/xstr	portable	
-usr.bin/xz	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
-usr.bin/xzdec	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
-usr.bin/yacc	import	contrib/byacc, public domain; recommend: include
+usr.bin/xz	import	contrib/xz 52k lines 0BSD (tools and liblzma); include (decided 2026-12-19), needed by FreeBSD's own programs that link liblzma
+usr.bin/xzdec	import	contrib/xz 52k lines 0BSD (tools and liblzma); include (decided 2026-12-19), needed by FreeBSD's own programs that link liblzma
+usr.bin/yacc	import	contrib/byacc, public domain; include (decided 2026-12-19)
 usr.bin/yes	portable	
 usr.bin/ypcat	kernel	RPC, NIS or Hesiod system services
 usr.bin/ypmatch	kernel	RPC, NIS or Hesiod system services
 usr.bin/ypwhich	kernel	RPC, NIS or Hesiod system services
-usr.bin/zstd	import	sys/contrib/zstd BSD-3-Clause OR GPL-2.0; large, own releases; recommend: exclude the command, decide the library with gzip
+usr.bin/zstd	import	sys/contrib/zstd BSD-3-Clause OR GPL-2.0; large, own releases; exclude the command (decided 2026-12-19); the library is the host's, see gzip
 usr.sbin/ac	kernel	system administration: kernel, devices, daemons, installation
 usr.sbin/accton	kernel	FreeBSD kernel, boot or console tool
 usr.sbin/acpi	kernel	system administration: kernel, devices, daemons, installation

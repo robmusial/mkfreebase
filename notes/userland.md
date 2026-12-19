@@ -44,7 +44,7 @@ to review by hand.
 - **toolchain**: compiler, linker, binutils, ELF and CTF tools. Out of
   scope.
 - **import**: a command whose sources are an import from `contrib/`.
-  Each has a decision or a recommendation below. Imports that are
+  Each has a decision below. Imports that are
   bound to the kernel (pf, openbsm, blocklist, wpa, ntp and others)
   are classed kernel instead.
 
@@ -60,7 +60,8 @@ on Linux today with FreeBSD's bootstrap environment and no change.
 The causes of the 79 portable failures are listed in
 `notes/freebsd-cross-build.md`, section 5.
 
-The judgements that are least clear, for review:
+The judgements that are least clear. The owner decided on
+2026-12-19 to leave these out for now and revisit them later:
 
 - classed kernel although they are ordinary commands elsewhere: `ps`,
   `pkill` and `pgrep`, `top`, `w`, `killall`, `vmstat`, `netstat`,
@@ -92,9 +93,9 @@ Decided:
 | contrib/diff | diff3 (gnu/usr.bin/diff3) | | GPL-2.0 | include for 15.2 (2026-12-19) |
 | contrib/libarchive | tar, cpio, bsdcat, unzip | 248k | BSD-2-Clause | exclude (CLAUDE.md) |
 
-Recommended, for the owner to decide one at a time:
+Decided by the owner on 2026-12-19, as recommended:
 
-| import | commands | size | license | recommendation |
+| import | commands | size | license | decision |
 |--------|----------|-----:|---------|----------------|
 | contrib/bmake | make, bmake | 32k | BSD-3-Clause | include; the build tool itself |
 | contrib/byacc | yacc | | public domain | include |
@@ -117,7 +118,7 @@ Recommended, for the owner to decide one at a time:
 | contrib/tcsh | csh, tcsh | 60k | BSD-3-Clause | exclude; own portable releases, hosts package it |
 | contrib/ldns | drill, host | 55k | BSD-3-Clause | exclude; a library with its own releases |
 | contrib/ncurses | tic, tput, infocmp and others | 89k | MIT-style | exclude; large, own releases, on every host |
-| sys/contrib/zstd | zstd | | BSD-3-Clause or GPL-2.0 | exclude the command; decide the library with gzip, which links it |
+| sys/contrib/zstd | zstd | | BSD-3-Clause or GPL-2.0 | exclude the command; gzip links the host's libzstd |
 
 Not commands of their own, but sources that FreeBSD's own programs
 compile in, and so come with those programs: `contrib/libdiff`
@@ -144,5 +145,8 @@ default build, by number of programs:
   for each target;
 - libtinfow 9 and libncursesw 3, libedit 5, libcrypto 4, liblzma 4,
   libz 3, libbz2 2, libm 9, libmagic 1, libzstd 1, libcrypt 1,
-  libregex 1, libpam 1: also on the hosts, or FreeBSD's copy, to be
-  decided per library in roadmap step 6.
+  libregex 1, libpam 1: also on the hosts. The owner decided on
+  2026-12-19 to link the host's for now, and to revisit a library if
+  something does not work correctly with it. liblzma and libmagic
+  also come with imports that are included (xz, file); which copy
+  those commands link is settled in roadmap step 6.
