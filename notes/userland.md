@@ -1,0 +1,148 @@
+# Classification of FreeBSD 15.2's userland
+
+Notes for roadmap step 4, 2026-12-19. Sources: `upstream/freebsd` at
+tag `release/15.2.0`.
+
+## Files
+
+- `notes/userland-classes.tsv`: the classification, kept by hand. One
+  line per program directory: directory, class, note. 642
+  directories: every program directory of `bin/`, `sbin/`,
+  `usr.bin/` and `usr.sbin/` (625, without the `tests` directories),
+  and the 17 under `cddl/` and `gnu/` that build a program.
+- `notes/userland-15.2.tsv`: the facts for each directory, made by
+  `scripts/survey-userland.sh <objdir> notes/userland-classes.tsv`
+  on the Fedora workstation (x86_64, glibc, GCC 16.2.1). Columns:
+  - `default`: built by FreeBSD's default build for amd64 (from the
+    parent Makefile's `SUBDIR`);
+  - `prog`, `progs`, `scripts`, `libadd`: as FreeBSD's `share/mk`
+    evaluates them, without `BOOTSTRAPPING`;
+  - `import`: `contrib/` or `crypto/` directories its Makefiles name;
+  - `spdx_gpl_cddl`: GPL or CDDL SPDX tags in the directory's own
+    sources (none; imported sources are covered under "Imports");
+  - `kernel_headers`: FreeBSD kernel or FreeBSD-only headers the
+    sources include, as a hint;
+  - `build`, `cause`: the result of building the directory alone with
+    FreeBSD's bootstrap environment (`notes/freebsd-cross-build.md`,
+    section 4): `ok`, `script` (nothing to compile) or `fail` with the
+    first cause found;
+  - `class`, `note`: copied from the classes file.
+
+Regenerate both at each FreeBSD release; the classes file is the one
+to review by hand.
+
+## Classes
+
+- **portable**: a general command that is useful on another system,
+  even if it needs work in the compatibility library.
+- **kernel**: bound to FreeBSD's kernel or to root. Its job is
+  administering FreeBSD's kernel, devices, file systems, network
+  stack, jails, accounts or system services, or it reads kernel state
+  through interfaces that have no portable equivalent (libkvm,
+  process sysctls). Not a priority (the project aims at installs
+  without root).
+- **toolchain**: compiler, linker, binutils, ELF and CTF tools. Out of
+  scope.
+- **import**: a command whose sources are an import from `contrib/`.
+  Each has a decision or a recommendation below. Imports that are
+  bound to the kernel (pf, openbsm, blocklist, wpa, ntp and others)
+  are classed kernel instead.
+
+| class     | dirs | default build | builds alone on Linux |
+|-----------|-----:|--------------:|-----------------------|
+| portable  |  195 |           188 | 110 ok, 6 scripts     |
+| import    |   40 |            35 | 11 ok, 2 scripts      |
+| kernel    |  388 |           380 | 16 ok, 14 scripts     |
+| toolchain |   19 |            13 | 3 ok, 1 script        |
+
+Of the 188 portable directories in the default build, 114 build alone
+on Linux today with FreeBSD's bootstrap environment and no change.
+The causes of the 79 portable failures are listed in
+`notes/freebsd-cross-build.md`, section 5.
+
+The judgements that are least clear, for review:
+
+- classed kernel although they are ordinary commands elsewhere: `ps`,
+  `pkill` and `pgrep`, `top`, `w`, `killall`, `vmstat`, `netstat`,
+  `sockstat`, `limits`, `su`, `login`, `passwd`, `at`, `mail`. They
+  read FreeBSD's kernel or account state directly; a port would be a
+  rewrite of their data layer.
+- classed portable although they need kernel-specific code paths:
+  `nproc` (`cpuset_getaffinity`), `timeout` (`procctl` reaper),
+  `pwait` (kqueue process events), `tail` (kqueue), `uuidgen`
+  (`uuidgen(2)`), `mv` (`sys/acl.h`), `stty` (termios constants).
+  Each has a host equivalent.
+- `bin/getfacl` and `bin/setfacl` are classed kernel (FreeBSD's ACL
+  system calls and NFSv4 ACLs), `bin/chflags` too (BSD file flags).
+
+## Imports
+
+CLAUDE.md: "include a permissive import only if it provides a
+standard FreeBSD userland command and is small enough to build with
+the project's build infrastructure ... list and decide each candidate
+one at a time." Sizes are lines of C, C++, yacc and lex in the
+`contrib/` directory.
+
+Decided:
+
+| import | commands | size | license | decision |
+|--------|----------|-----:|---------|----------|
+| contrib/one-true-awk | awk | 8.5k | Lucent | include (CLAUDE.md) |
+| contrib/bc | bc, dc | 34k | BSD-2-Clause | include (CLAUDE.md) |
+| contrib/diff | diff3 (gnu/usr.bin/diff3) | | GPL-2.0 | include for 15.2 (2026-12-19) |
+| contrib/libarchive | tar, cpio, bsdcat, unzip | 248k | BSD-2-Clause | exclude (CLAUDE.md) |
+
+Recommended, for the owner to decide one at a time:
+
+| import | commands | size | license | recommendation |
+|--------|----------|-----:|---------|----------------|
+| contrib/bmake | make, bmake | 32k | BSD-3-Clause | include; the build tool itself |
+| contrib/byacc | yacc | | public domain | include |
+| contrib/flex | lex | 15k | BSD-style | include |
+| contrib/less | less, lessecho | 37k | Less License (2-clause) | include |
+| contrib/nvi | vi, ex, view | 51k | BSD-3-Clause | include; FreeBSD's vi |
+| contrib/ee | ee | 9.4k | BSD-2-Clause | include |
+| contrib/mandoc | mandoc (man needs it) | 50k | ISC | include |
+| contrib/libxo | xo, xohtml, xolint, xopo | 15k | BSD-2-Clause | include; df, du, wc and others link it |
+| contrib/file | file | 23k | BSD-2-Clause | include |
+| contrib/tnftp | ftp | 12k | BSD-2-Clause | include |
+| contrib/netcat | nc | 2k | BSD | include |
+| contrib/bzip2 | bzip2, bzip2recover | 7.9k | bzip2 (BSD-like) | include |
+| contrib/xz | xz, xzdec, lzmainfo | 52k | 0BSD | include; gzip links liblzma |
+| contrib/unifdef | unifdef | 3.3k | BSD-2-Clause | include |
+| contrib/vis, contrib/unvis | vis, unvis | <1k | BSD | include |
+| contrib/ts | ts | 171 | BSD | include |
+| contrib/bsddialog | bsddialog | 9.7k | BSD-2-Clause | include, in a later group |
+| contrib/telnet | telnet | 16k | BSD-3-Clause | include, in a later group |
+| contrib/tcsh | csh, tcsh | 60k | BSD-3-Clause | exclude; own portable releases, hosts package it |
+| contrib/ldns | drill, host | 55k | BSD-3-Clause | exclude; a library with its own releases |
+| contrib/ncurses | tic, tput, infocmp and others | 89k | MIT-style | exclude; large, own releases, on every host |
+| sys/contrib/zstd | zstd | | BSD-3-Clause or GPL-2.0 | exclude the command; decide the library with gzip, which links it |
+
+Not commands of their own, but sources that FreeBSD's own programs
+compile in, and so come with those programs: `contrib/libdiff`
+(diff, ISC), `contrib/libdivsufsort` (bsdiff, MIT), `contrib/mtree`
+and `contrib/mknod` (xinstall, makefs, nmtree), `contrib/tzcode`
+(zic, zdump, public domain).
+
+Not built by FreeBSD's default build, so not candidates:
+`contrib/com_err` (compile_et), `contrib/dialog` (gnu/usr.bin/dialog,
+`MK_DIALOG=no`), `contrib/openpam` (pamtest).
+
+`contrib/kyua` (the test runner) is classed kernel here and decided
+in roadmap step 9 (test strategy).
+
+## FreeBSD libraries the candidates need
+
+`LIBADD` of the portable programs and the recommended imports in the
+default build, by number of programs:
+
+- libutil 19, libcasper 6 with libcap_fileargs 5 and libcap_syslog 1,
+  libxo 5, libmd 5, libsbuf 4, libnetbsd 3, libopenbsd 2, libipsec 3,
+  libfetch 1, libcalendar 1, libdiff 1, libstats 1, libmp 1,
+  libtelnet 1, libbsddialog 1: FreeBSD's own, to be built from `lib/`
+  for each target;
+- libtinfow 9 and libncursesw 3, libedit 5, libcrypto 4, liblzma 4,
+  libz 3, libbz2 2, libm 9, libmagic 1, libzstd 1, libcrypt 1,
+  libregex 1, libpam 1: also on the hosts, or FreeBSD's copy, to be
+  decided per library in roadmap step 6.

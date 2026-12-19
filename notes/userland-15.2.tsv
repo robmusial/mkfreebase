@@ -1,0 +1,643 @@
+dir	default	prog	progs	scripts	libadd	import	spdx_gpl_cddl	kernel_headers	build	cause	class	note
+bin/cat	yes	cat						libcasper sys/capsicum	ok		portable	
+bin/chflags	yes	chflags							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	kernel	BSD file flags (chflags(2))
+bin/chio	yes	chio							fail	missing header: sys/chio.h	kernel	SCSI media changer ioctls
+bin/chmod	yes	chmod							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
+bin/cp	yes	cp						sys/acl	fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
+bin/cpuset	yes	cpuset			jail util			jail sys/cpuset sys/domainset	fail	missing header: sys/cpuset.h	kernel	FreeBSD cpuset(2) and domains
+bin/csh	yes	csh			termcapw crypt	contrib/tcsh			fail	missing library: termcapw	import	contrib/tcsh 60k lines BSD-3-Clause; own portable releases; recommend: exclude, host packages tcsh
+bin/date	yes	date							fail	passing argument 1 of 'gettimeofday' from incompatible pointer type [-Wincompatible-pointer-t	portable	
+bin/dd	yes	dd			util			sys/capsicum sys/conf sys/disklabel	fail	missing header: sys/conf.h	portable	
+bin/df	yes	df			xo util			libxo/xo sys/sysctl	fail	missing header: libxo/xo.h	portable	
+bin/domainname	yes	domainname							ok		portable	
+bin/echo	yes	echo							ok		portable	
+bin/ed	yes	ed						sys/ioctl	ok		portable	
+bin/expr	yes	expr							ok		portable	
+bin/freebsd-version	yes			freebsd-version					script		kernel	reports the FreeBSD kernel and userland version
+bin/getfacl	yes	getfacl						sys/acl	fail	missing header: sys/acl.h	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/hostname	yes	hostname							ok		portable	
+bin/kenv	yes	kenv						sys/sysctl	fail	missing header: kenv.h	kernel	kernel environment
+bin/kill	yes	kill							fail	'SIG2STR_MAX' undeclared (first use in this function)	portable	
+bin/ln	yes	ln							ok		portable	
+bin/ls	yes	ls			util termcapw			sys/acl sys/ioctl sys/mac	fail	'struct stat' has no member named 'st_birthtim'	portable	
+bin/mkdir	yes	mkdir							ok		portable	
+bin/mv	yes	mv						sys/acl	fail	missing header: sys/acl.h	portable	
+bin/nproc	yes	nproc						sys/cpuset	fail	missing header: sys/cpuset.h	portable	
+bin/pax	yes	pax						sys/ioctl	fail	'D_MD_ORDER' undeclared (first use in this function)	portable	
+bin/pkill	yes	pkill			kvm jail			jail kvm sys/sysctl sys/user	fail	missing header: sys/proc.h	kernel	process table through libkvm and sysctl
+bin/ps	yes	ps			m kvm jail xo			jail kvm libxo/xo sys/ioctl sys/jail sys/mac sys/sysctl sys/user sys/vmmeter	fail	unknown type name 'segsz_t'	kernel	process table through libkvm and sysctl
+bin/pwait	yes	pwait						sys/event sys/sysctl	fail	missing header: sys/event.h	portable	
+bin/pwd	yes	pwd							ok		portable	
+bin/realpath	yes	realpath							ok		portable	
+bin/rm	yes	rm							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
+bin/rmail	yes	rmail			sm	contrib/sendmail			fail	missing library: sm	kernel	sendmail import, mail system
+bin/rmdir	yes	rmdir							ok		portable	
+bin/setfacl	yes	setfacl						sys/acl	fail	missing header: sys/acl.h	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/sh	yes	sh			edit			sys/ioctl	fail	missing header: histedit.h	portable	
+bin/sleep	yes	sleep							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
+bin/stty	yes	stty						sys/ioctl	fail	'VDSUSP' undeclared here (not in a function); did you mean 'VSUSP'?	portable	
+bin/sync	yes	sync							ok		portable	
+bin/test	yes	test							ok		portable	
+bin/timeout	yes	timeout						sys/procctl	fail	missing header: sys/procctl.h	portable	
+bin/uuidgen	yes	uuidgen						sys/capsicum	fail	missing header: uuid.h	portable	
+cddl/sbin/zfs	yes	zfs			jail avl nvpair geom uutil zfs_core spl tpool zutil zfs m crypto				fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/sbin/zpool	yes	zpool			geom nvpair uutil zfs zutil avl spl tpool zfs_core m				fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.bin/ctfconvert	yes	ctfconvert			spl dwarf elf z pthread	contrib/opensolaris			fail	missing library: spl	toolchain	CTF debug-information tools for DTrace
+cddl/usr.bin/ctfdump	yes	ctfdump			elf z	contrib/opensolaris			fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	toolchain	CTF debug-information tools for DTrace
+cddl/usr.bin/ctfmerge	yes	ctfmerge			spl elf z pthread	contrib/opensolaris			fail	missing library: spl	toolchain	CTF debug-information tools for DTrace
+cddl/usr.bin/zinject	yes	zinject			geom m nvpair umem uutil avl spl zfs_core zfs zutil zpool				fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.bin/zstream	yes	zstream			geom m nvpair umem uutil avl spl zfs_core zfs zutil zpool				fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.bin/ztest	yes	ztest			geom m nvpair umem zpool pthread avl zfs_core spl zutil zfs uutil icp				fail	missing library: bsdxml geom sbuf	kernel	ZFS or DTrace (CDDL)
+cddl/usr.libexec/zpool_influxdb	yes	zpool_influxdb			nvpair spl zfs				fail	missing library: avl nvpair spl umem uutil zfs	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/dtrace	yes	dtrace			dtrace ctf elf proc spl xo	contrib/opensolaris			fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/lockstat	yes	lockstat			elf dtrace rt	contrib/opensolaris			fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/plockstat	yes	plockstat			dtrace proc	contrib/opensolaris			fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/zdb	yes	zdb			nvpair umem uutil zdb zfs_core zfs spl avl zutil zpool crypto				fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/zfsd	yes	zfsdzfsd			devdctl zfs util geom bsdxml sbuf nvpair avl uutil zutil			libgeom	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/zhack	yes	zhack			nvpair zfs spl zutil zpool				fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	ZFS or DTrace (CDDL)
+gnu/usr.bin/dialog	no	dialog			dialog tinfow ncursesw m	contrib/dialog			fail	missing header: dlg_config.h	import	contrib/dialog, LGPL; not built by default (MK_DIALOG=no)
+gnu/usr.bin/diff3	yes	diff3				contrib/diff			fail	variably modified 'buffer' at file scope	import	contrib/diff, GPL-2.0; built as FreeBSD 15.2 builds it (decided 2026-12-19)
+sbin/adjkerntz	yes	adjkerntz						sys/sysctl	fail	missing header: machine/cpu.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/bectl	yes	bectl			be jail nvpair spl util zfsbootenv			jail sys/jail	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, file systems, network stack
+sbin/bsdlabel	yes	bsdlabel			geom			libgeom sys/disk sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/camcontrol	yes	camcontrol			cam nvmf sbuf util			cam/ata/ata_all cam/cam cam/cam_ccb cam/cam_debug cam/mmc/mmc_all cam/scsi/scsi_all cam/scsi/scsi_ch cam/scsi/scsi_da cam/scsi/scsi_message cam/scsi/scsi_pass cam/scsi/smp_all camlib sys/ata sys/ioctl	fail	missing header: dev/nvme/nvme.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ccdconfig	yes	ccdconfig			geom			libgeom sys/linker sys/module	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/clri	yes	clri			ufs			sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/comcontrol	yes	comcontrol						sys/ioctl	fail	'TIOCGDRAINWAIT' undeclared (first use in this function); did you mean 'TIOCMIWAIT'?	kernel	system administration: kernel, devices, file systems, network stack
+sbin/conscontrol	yes	conscontrol						sys/ioctl sys/sysctl	ok		kernel	system administration: kernel, devices, file systems, network stack
+sbin/ddb	yes	ddb			kvm			kvm sys/sysctl	fail	missing header: kvm.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/decryptcore	yes	decryptcore			crypto pjdlog			sys/capsicum sys/kerneldump	fail	missing header: sys/kerneldump.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/devd	yes	devddevd			util			net/if_media sys/sysctl	fail	missing header: sys/sockio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/devfs	yes	devfs						sys/conf sys/ioctl	fail	missing header: fs/devfs/devfs.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/devmatch	yes	devmatch			devinfo			sys/linker sys/module sys/sysctl	fail	missing header: devinfo.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dhclient	yes	dhclient		dhclient-script	util casper cap_syslog			libcasper net/if_dl net/if_media net/route sys/capsicum sys/ioctl	fail	missing header: sys/sockio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dmesg	yes	dmesg			kvm			kvm sys/sysctl	fail	missing header: sys/msgbuf.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dump	yes	dump			ufs			sys/disklabel	fail	missing header: protocols/dumprestore.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dumpfs	yes	dumpfs			ufs			sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dumpon	yes	dumpon			crypto			net/if_dl net/route sys/capsicum sys/disk sys/sysctl	fail	missing header: net/if_dl.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/etherswitchcfg	yes	etherswitchcfg						dev/etherswitch/etherswitch net/if_dl net/if_media net/if_types net/route sys/ioctl sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fdisk	yes	fdisk			geom			libgeom sys/disk sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ffsinfo	yes	ffsinfo			ufs			sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsck	yes	fsck			util			sys/disk sys/ioctl	fail	missing header: mntopts.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsck_ffs	yes	fsck_ffs			ufs util			sys/disk sys/disklabel sys/ioctl sys/sysctl	fail	missing header: libufs.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsck_msdosfs	yes	fsck_msdosfs			util				fail	undefined: humanize_number	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsdb	yes	fsdb			edit ufs			sys/ioctl	fail	missing header: histedit.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsirand	yes	fsirand			ufs				fail	missing header: libufs.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/geom	yes	geom			geom util xo			libgeom libxo/xo sys/disk sys/linker sys/module sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ggate	yes							geom/gate/g_gate libgeom sys/disk sys/ioctl sys/linker sys/module sys/sysctl	fail	missing header: sys/bio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/growfs	yes	growfs			ufs util			sys/disk sys/ioctl sys/ucred	fail	missing header: mntopts.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/hastctl	yes	hastctl			md util z				fail	'ERPCMISMATCH' undeclared (first use in this function)	kernel	system administration: kernel, devices, file systems, network stack
+sbin/hastd	yes	hastd			geom md pthread util z			geom/gate/g_gate libgeom sys/capsicum sys/disk sys/ioctl sys/jail sys/linker sys/module sys/sysctl	fail	'ERPCMISMATCH' undeclared (first use in this function)	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ifconfig	yes	ifconfig			ifconfig m util 80211 jail nv			jail net/if_dl net/if_media net/if_types net/pfvar net/route netinet/in_var sys/ioctl sys/jail sys/linker sys/mac sys/module sys/sysctl	fail	missing header: sys/jail.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/init	yes	init			util crypt			sys/ioctl sys/reboot sys/sysctl	fail	missing header: sys/boottrace.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ipf	yes							kvm net/if_dl net/if_types netinet/ip_var netinet/tcp_var netinet/udp_var sys/ioctl sys/sysctl sys/user	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ipfw	yes	ipfw			jail util			jail net/if_dl net/pfvar net/route sys/sysctl	fail	missing header: sys/sockio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldconfig	yes	kldconfig						sys/sysctl	fail	implicit declaration of function 'sysctlnametomib' [-Wimplicit-function-declaration]	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldload	yes	kldload						sys/linker sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldstat	yes	kldstat			util			sys/linker sys/module	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldunload	yes	kldunload						sys/linker	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ldconfig	yes	ldconfig							fail	missing header: elf-hints.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/md5	yes	md5			md casper cap_fileargs			libcasper sys/capsicum	ok		portable	md5 and the sha*, skein and rmd160 commands
+sbin/mdconfig	yes	mdconfig			util geom			devstat libgeom sys/ioctl sys/linker sys/mdioctl sys/module	fail	missing header: sys/devicestat.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mdmfs	yes	mdmfs						sys/linker sys/mdioctl sys/module	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mknod	yes	mknod							ok		kernel	system administration: kernel, devices, file systems, network stack
+sbin/mksnap_ffs	yes	mksnap_ffs			util				fail	missing header: ufs/ufs/extattr.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount	yes	mount			util xo			libxo/xo	fail	missing header: mntopts.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_cd9660	yes	mount_cd9660			kiconv util			sys/linker sys/module	fail	missing header: sys/cdio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_fusefs	yes	mount_fusefs			util			sys/sysctl	fail	missing header: mntopts.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_msdosfs	yes	mount_msdosfs			kiconv util			sys/linker sys/module	fail	missing header: sys/iconv.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_nfs	yes	mount_nfs			util			net/route sys/linker sys/module	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_nullfs	yes	mount_nullfs			util				fail	missing header: mntopts.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_udf	yes	mount_udf			kiconv util			sys/linker sys/module	fail	missing header: sys/cdio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_unionfs	yes	mount_unionfs			util				fail	missing header: mntopts.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/natd	yes	natd			alias			net/if_dl net/route sys/sysctl	fail	missing header: net/if_dl.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/newfs	yes	newfs			ufs util			sys/disk sys/disklabel sys/ioctl	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/newfs_msdos	yes	newfs_msdos						sys/disk sys/disklabel sys/sysctl	fail	missing header: sys/fdcio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/nfsiod	yes	nfsiod						sys/linker sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/nos-tun	yes	nos-tun						sys/ioctl	fail	invalid application of 'sizeof' to incomplete type 'struct ifaliasreq'	kernel	system administration: kernel, devices, file systems, network stack
+sbin/nvmecontrol	yes	nvmecontrol			nvmf sbuf util			dev/nvme/nvme	fail	'struct dirent' has no member named 'd_namlen'; did you mean 'd_name'?	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pfctl	yes	pfctl			m md pfctl			net/if_dl net/pfvar sys/ioctl sys/module	fail	missing header: net/pfvar.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pfilctl	yes	pfilctl						sys/ioctl	fail	missing header: net/pfil.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pflogd	yes	pflogd			pcap	contrib/libpcap contrib/pf			fail	missing header: util.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pflowctl	yes	pflowctl							fail	missing header: net/pflow.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ping	yes	ping			m md casper cap_dns ipsec			libcasper net/route netinet/ip_var sys/capsicum sys/sysctl	fail	missing header: netipsec/ipsec.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/quotacheck	yes	quotacheck			util ufs			sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/rcorder	yes	rcorder			util				ok		portable	general dependency-order tool
+sbin/reboot	yes	reboot						sys/reboot sys/sysctl	fail	missing header: sys/boottrace.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/recoverdisk	yes	recoverdisk						sys/disk	ok		kernel	system administration: kernel, devices, file systems, network stack
+sbin/reroot_seed	yes	reroot_seed						sys/reboot sys/sysctl	fail	missing header: kenv.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/resolvconf	yes			resolvconf		contrib/openresolv			script		kernel	system administration: kernel, devices, file systems, network stack
+sbin/restore	yes	restore						sys/acl sys/extattr	fail	missing header: protocols/dumprestore.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/route	yes	route			jail			jail net/if_dl net/if_types net/route sys/ioctl sys/jail sys/linker sys/module sys/sysctl	fail	missing header: sys/jail.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/routed	yes	routed			md			net/if_dl net/route sys/ioctl sys/sysctl	fail	missing header: net/if_dl.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/rtsol	yes	rtsol			util cap_syslog casper nv				fail	missing header: netinet6/in6_var.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/savecore	yes	savecore			xo z zstd casper cap_fileargs cap_syslog	contrib/zstd		libcasper libxo/xo sys/disk sys/kerneldump	fail	missing header: sys/kerneldump.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/setkey	yes	setkey			ipsec			net/route sys/linker sys/module	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, file systems, network stack
+sbin/shutdown	yes	shutdown							fail	missing header: sys/boottrace.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/swapon	yes	swapon			util			sys/disk sys/disklabel sys/mdioctl sys/sysctl	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/sysctl	yes	sysctl			jail			dev/evdev/input jail sys/jail sys/sysctl sys/vmmeter	fail	missing header: sys/jail.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/tunefs	yes	tunefs			ufs util			sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/umbctl	yes	umbctl						sys/ioctl	fail	missing header: sys/sockio.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/umount	yes	umount						sys/ioctl sys/mdioctl	fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, file systems, network stack
+sbin/veriexec	no							dev/veriexec/veriexec_ioctl sys/ioctl	fail		kernel	system administration: kernel, devices, file systems, network stack
+sbin/zfsbootcfg	yes	zfsbootcfg			zfsbootenv				fail	missing header: kenv.h	kernel	system administration: kernel, devices, file systems, network stack
+usr.bin/addr2line	no	addr2line			elftc dwarf elf	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/alias	yes			generic.sh					script		portable	
+usr.bin/apply	yes	apply			sbuf				fail	missing library: sbuf	portable	
+usr.bin/ar	no	ar			archive elf				fail	missing header: archive.h	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/asa	yes	asa							ok		portable	
+usr.bin/at	yes	at							ok		kernel	needs the system's atrun and cron
+usr.bin/awk	yes	awk			m	contrib/one-true-awk			ok		import	contrib/one-true-awk 8.5k lines Lucent; recommend: include
+usr.bin/backlight	yes	backlight						sys/capsicum sys/ioctl	fail	missing header: sys/backlight.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/banner	yes	banner							ok		portable	
+usr.bin/basename	yes	basename							ok		portable	
+usr.bin/beep	yes	beep			m				fail	'AFMT_FLOAT' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/biff	yes	biff							ok		portable	
+usr.bin/bintrans	yes	bintrans							ok		portable	
+usr.bin/bluetooth	yes							kvm	fail	missing header: bluetooth.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/bmake	yes	make				contrib/bmake			ok		import	contrib/bmake 32k lines BSD-3-Clause; the build tool itself; recommend: include
+usr.bin/brandelf	yes	brandelf			casper cap_fileargs			libcasper sys/capsicum	fail	missing library: cap_fileargs casper nv	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/bsdcat	yes	bsdcat			archive				fail	missing library: archive	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/bsddialog	yes	bsddialog			bsddialog tinfow	contrib/bsddialog			fail	missing library: privatebsddialog tinfow	import	contrib/bsddialog 9.7k lines BSD-2-Clause; recommend: include, later group
+usr.bin/bsdiff	yes					contrib/libdivsufsort		sys/capsicum	fail	'SIZE_T_MAX' undeclared (first use in this function); did you mean 'SIZE_MAX'?	portable	
+usr.bin/bzip2	yes	bzip2			bz2	contrib/bzip2			ok		import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); recommend: include
+usr.bin/bzip2recover	yes	bzip2recover				contrib/bzip2			ok		import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); recommend: include
+usr.bin/c89	yes	c89							ok		toolchain	compiler, linker, binutils or ELF tool
+usr.bin/c99	yes	c99							ok		toolchain	compiler, linker, binutils or ELF tool
+usr.bin/caesar	yes	caesar		rot13.sh	m				ok		portable	
+usr.bin/calendar	yes	calendar			m util				fail	missing header: login_cap.h	portable	
+usr.bin/cap_mkdb	yes	cap_mkdb							ok		portable	
+usr.bin/chat	yes	chat							ok		portable	
+usr.bin/chpass	yes	chpass			crypt util ypclnt				fail	missing header: ypclnt.h	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/cksum	yes	cksum							ok		portable	
+usr.bin/clang	yes					contrib/llvm-project contrib/zstd			fail	missing header: clang/Basic/DiagnosticGroups.inc	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/cmp	yes	cmp			util				ok		portable	
+usr.bin/col	yes	col						sys/capsicum	ok		portable	
+usr.bin/colrm	yes	colrm							ok		portable	
+usr.bin/column	yes	column						sys/ioctl	ok		portable	
+usr.bin/comm	yes	comm							ok		portable	
+usr.bin/compile_et	no	compile_et			roken vers	contrib/com_err			fail	missing header: getarg.h	import	contrib/com_err, Kerberos build tool; not built by default
+usr.bin/compress	yes	compress							fail	implicit declaration of function 'chflags' [-Wimplicit-function-declaration]	portable	
+usr.bin/cpio	yes	bsdcpio			archive				fail	redefinition of 'struct option'	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/csplit	yes	csplit							ok		portable	
+usr.bin/ctags	yes	ctags							fail	'REG_NOSPEC' undeclared (first use in this function); did you mean 'REG_NOSUB'?	portable	
+usr.bin/ctlstat	yes	ctlstat			sbuf bsdxml			cam/ctl/ctl cam/ctl/ctl_backend cam/ctl/ctl_io cam/ctl/ctl_ioctl cam/ctl/ctl_scsi_all cam/ctl/ctl_util cam/scsi/scsi_all sys/ioctl sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/cut	yes	cut							ok		portable	
+usr.bin/cxxfilt	no	c++filt			elftc	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/dc	no								fail	bmake: don't know how to make all. Stop	portable	
+usr.bin/diff	yes	diff			m diff	contrib/libdiff		sys/capsicum sys/procdesc	fail	conflicting types for 'splice'; have 'char *(char *, char *)'	portable	
+usr.bin/diff3	no	diff3						sys/capsicum sys/procdesc	fail	missing header: sys/procdesc.h	portable	
+usr.bin/dirname	yes	dirname							ok		portable	
+usr.bin/dpv	no	dpv			dpv dialog				fail	missing header: dialog.h	portable	
+usr.bin/drill	yes	drill			ldns crypto	contrib/ldns			fail	missing library: privateldns	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; recommend: exclude
+usr.bin/dtc	yes	dtcdtc							ok		portable	
+usr.bin/du	yes	du			xo util			libxo/xo	fail	missing header: libxo/xo.h	portable	
+usr.bin/ee	yes	ee			tinfow ncursesw	contrib/ee			fail	missing library: tinfow	import	contrib/ee 9.4k lines BSD-2-Clause; recommend: include
+usr.bin/elfcopy	yes	elfcopy			archive elftc elf pe	contrib/elftoolchain			fail	missing header: archive.h	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/elfctl	yes	elfctl			elftc elf	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/elfdump	yes	elfdump						sys/capsicum	ok		toolchain	compiler, linker, binutils or ELF tool
+usr.bin/enigma	yes	enigma			crypt				fail	implicit declaration of function 'crypt_set_format' [-Wimplicit-function-declaration]	portable	
+usr.bin/env	yes	env			util				fail	missing header: login_cap.h	portable	
+usr.bin/etdump	yes	etdump							ok		portable	
+usr.bin/expand	yes	expand							ok		portable	
+usr.bin/factor	yes	factor			crypto				ok		portable	
+usr.bin/false	yes	false							ok		portable	
+usr.bin/fetch	yes	fetch			fetch				fail	missing header: fetch.h	portable	
+usr.bin/file	yes	file			magic	contrib/file			fail	missing header: magic.h	import	contrib/file 23k lines BSD-2-Clause (libmagic); recommend: include
+usr.bin/file2c	yes	file2c							ok		portable	
+usr.bin/find	yes	find						sys/acl sys/extattr sys/ucred	fail	passing argument 3 of 'fts_open' from incompatible pointer type [-Wincompatible-pointer-types	portable	
+usr.bin/finger	yes	finger							fail	'D_MD_ORDER' undeclared (first use in this function)	portable	
+usr.bin/fmt	yes	fmt							fail	'SIZE_T_MAX' undeclared (first use in this function); did you mean 'SIZE_MAX'?	portable	
+usr.bin/fold	yes	fold							ok		portable	
+usr.bin/fortune	yes								fail	'struct dirent' has no member named 'd_namlen'; did you mean 'd_name'?	portable	
+usr.bin/from	yes	from							ok		portable	
+usr.bin/fstat	yes	fstat			procstat			libprocstat sys/sysctl sys/user	fail	missing header: libprocstat.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/fsync	yes	fsync							ok		portable	
+usr.bin/ftp	yes	ftp			edit	contrib/tnftp			fail	missing header: sys/syslimits.h	import	contrib/tnftp 12k lines BSD-2-Clause; recommend: include
+usr.bin/gcore	yes	gcore			sbuf util			sys/sysctl sys/user	fail	missing header: vm/vm_param.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/gencat	yes	gencat							ok		portable	
+usr.bin/genl	yes	genl						sys/module	fail	missing header: netlink/netlink.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/getaddrinfo	yes	getaddrinfo			netbsd util				fail	'AF_IMPLINK' undeclared here (not in a function); did you mean 'AF_NETLINK'?	portable	
+usr.bin/getconf	yes	getconf							ok		portable	
+usr.bin/getent	yes	getent							fail	missing header: rpc/rpcent.h	portable	
+usr.bin/getopt	yes	getopt							ok		portable	
+usr.bin/gh-bc	yes	gh-bc			edit	contrib/bc			fail	missing header: histedit.h	import	contrib/bc 34k lines BSD-2-Clause (bc and dc); recommend: include
+usr.bin/gprof	yes	gprof						sys/linker sys/sysctl	fail	storage size of 'tmp' isn't known	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/grdc	yes	grdc			tinfow ncursesw				fail	'CLOCK_REALTIME_FAST' undeclared (first use in this function); did you mean 'CLOCK_REALTIME_A	portable	
+usr.bin/grep	yes	grep		zgrep.sh	regex				ok		portable	
+usr.bin/gzip	yes	gzip		gzexe zdiff zforce zmore znew	z lzma zstd bz2	contrib/zstd			fail	missing header: lzma.h	portable	
+usr.bin/head	yes	head			util casper cap_fileargs			libcasper sys/capsicum	fail	missing library: cap_fileargs casper nv	portable	
+usr.bin/hesinfo	no	hesinfo							fail	missing header: hesiod.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/hexdump	yes	hexdump						sys/capsicum sys/conf sys/ioctl	fail	missing header: sys/conf.h	portable	
+usr.bin/host	yes	host			ldns	contrib/ldns contrib/ldns-host			fail	missing library: privateldns	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; recommend: exclude
+usr.bin/iconv	yes	iconv						sys/capsicum	fail	implicit declaration of function 'iconvctl'; did you mean 'iconv'? [-Wimplicit-function-decla	portable	
+usr.bin/id	yes	id						sys/mac	fail	missing header: sys/mac.h	portable	
+usr.bin/ident	yes	ident			casper cap_fileargs			libcasper sys/capsicum	fail	missing library: cap_fileargs casper nv	portable	
+usr.bin/indent	yes	indent						sys/capsicum	ok		portable	
+usr.bin/ipcrm	yes	ipcrm			kvm			kvm	fail	missing header: kvm.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ipcs	yes	ipcs			kvm			kvm sys/sysctl	fail	missing header: sys/proc.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/iscsictl	yes	iscsictl			iscsiutil util xo			cam/ata/ata_all cam/cam cam/cam_ccb cam/cam_debug cam/scsi/scsi_all cam/scsi/scsi_da cam/scsi/scsi_message cam/scsi/scsi_pass cam/scsi/smp_all camlib libxo/xo sys/ioctl sys/linker	fail	missing header: sys/linker.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/join	yes	join							ok		portable	
+usr.bin/jot	yes	jot						sys/capsicum	ok		portable	
+usr.bin/kdump	yes	kdump			sysdecode casper cap_grp cap_pwd			libcasper sys/capsicum sys/event sys/ioctl sys/ktrace sys/umtx	fail	missing header: sys/_bitset.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/killall	yes	killall			jail			jail sys/jail sys/sysctl sys/user	fail	missing header: sys/jail.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ktrace	yes	ktrace						sys/ktrace	fail	missing header: sys/ktrace.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ktrdump	yes	ktrdump			kvm			kvm sys/capsicum	fail	missing header: sys/ktr.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/kyua	yes	kyuakyua			lutok sqlite3 util jail	contrib/kyua contrib/lutok			fail	'::unmount' has not been declared; did you mean 'utils::fs::unmount'?	kernel	test runner; roadmap step 9 decides its use
+usr.bin/lam	yes	lam						sys/capsicum	ok		portable	
+usr.bin/last	yes	last			xo			libxo/xo sys/capsicum	fail	missing header: timeconv.h	portable	
+usr.bin/lastcomm	yes	lastcomm							fail	storage size of 'ab' isn't known	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ldd	yes	ldd			elf				fail	'O_VERIFY' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ldd32	yes	ldd32			elf				fail	'O_VERIFY' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/leave	yes	leave							ok		portable	
+usr.bin/less	yes	less		lesspipe.sh zless.sh less-osc8-open.sh	tinfow	contrib/less			fail	missing library: tinfow	import	contrib/less 37k lines Less License (2-clause); recommend: include
+usr.bin/lessecho	yes	lessecho							ok		import	contrib/less 37k lines Less License (2-clause); recommend: include
+usr.bin/lex	yes	lex				contrib/flex			ok		import	contrib/flex 15k lines BSD-style; recommend: include
+usr.bin/limits	yes	limits			util			sys/sysctl sys/user	fail	missing header: login_cap.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/locale	yes	locale			sbuf				fail	'D_MD_ORDER' undeclared here (not in a function)	portable	
+usr.bin/localedef	yes	localedef							ok		portable	
+usr.bin/locate	yes								ok		portable	
+usr.bin/lock	yes	lock			pam				fail		kernel	FreeBSD account database or privilege change, needs root
+usr.bin/lockf	yes	lockf							fail	'O_EXLOCK' undeclared (first use in this function); did you mean 'F_EXLCK'?	portable	
+usr.bin/logger	yes	logger			casper cap_syslog			libcasper sys/capsicum	fail	missing header: casper/cap_syslog.h	portable	
+usr.bin/login	yes	login			util pam bsm				fail		kernel	FreeBSD account database or privilege change, needs root
+usr.bin/logins	yes	logins							fail	'struct passwd' has no member named 'pw_change'	portable	
+usr.bin/logname	yes	logname							ok		portable	
+usr.bin/look	yes	look							fail	'SIZE_T_MAX' undeclared (first use in this function); did you mean 'SIZE_MAX'?	portable	
+usr.bin/lorder	yes			lorder.sh					script		toolchain	compiler, linker, binutils or ELF tool
+usr.bin/lsvfs	yes	lsvfs						sys/sysctl	fail	'VFCF_STATIC' undeclared here (not in a function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/lzmainfo	yes	lzmainfo			lzma	contrib/xz			fail	missing header: lzma.h	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
+usr.bin/m4	yes	m4			m openbsd				fail	missing library: openbsd	portable	
+usr.bin/mail	yes	mail							fail	expected ')' before '_PATH_LOCALBASE'	kernel	FreeBSD mail system (sendmail)
+usr.bin/man	yes			man.sh					script		portable	
+usr.bin/mandoc	yes	mandoc			openbsd z	contrib/mandoc			fail		import	contrib/mandoc 50k lines ISC; FreeBSD's man needs it; recommend: include
+usr.bin/mdo	yes	mdo						sys/ucred	fail	'PAGE_SIZE' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/mesg	yes	mesg							ok		portable	
+usr.bin/mididump	yes	mididump			m				ok		kernel	FreeBSD MIDI devices
+usr.bin/ministat	yes	ministat			m			sys/capsicum sys/ioctl	ok		portable	
+usr.bin/mkcsmapper	yes	mkcsmapper							ok		portable	
+usr.bin/mkcsmapper_static	no	mkcsmapper_static							ok		portable	
+usr.bin/mkdep	yes			mkdep.gcc.sh					script		portable	
+usr.bin/mkesdb	yes	mkesdb							ok		portable	
+usr.bin/mkesdb_static	no	mkesdb_static							ok		portable	
+usr.bin/mkfifo	yes	mkfifo							ok		portable	
+usr.bin/mkimg	yes	mkimg			util z				ok		portable	
+usr.bin/mkstr	yes	mkstr							ok		portable	
+usr.bin/mktemp	yes	mktemp							ok		portable	
+usr.bin/mkuzip	yes	mkuzip			lzma md pthread z zstd	contrib/zstd		sys/disk sys/ioctl sys/sysctl	fail	missing header: lzma.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/morse	yes	morse						dev/speaker/speaker sys/ioctl	ok		portable	
+usr.bin/msgs	yes	msgs			tinfow				fail	'struct dirent' has no member named 'd_namlen'; did you mean 'd_name'?	portable	
+usr.bin/mt	yes	mt			mt			cam/cam cam/cam_ccb cam/cam_periph cam/scsi/scsi_all cam/scsi/scsi_sa sys/ioctl	fail	missing header: bsdxml.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/nc	yes	nc			ipsec sbuf stats	contrib/netcat			fail	missing header: sys/arb.h	import	contrib/netcat 2k lines BSD; recommend: include
+usr.bin/ncal	yes	ncal			calendar tinfow				fail	missing header: calendar.h	portable	
+usr.bin/ncurses	yes		tic tput infocmp toe tabs clear tset		tinfow				fail	missing header: ncurses_def.h	import	contrib/ncurses 89k lines MIT-style; large, own releases, every host has it; recommend: exclude
+usr.bin/netstat	yes	netstat			kvm memstat xo util netgraph jail			jail kvm libxo/xo net/if_dl net/if_types net/pfvar net/route netinet/icmp_var netinet/igmp_var netinet/in_var netinet/ip_var netinet/pim_var netinet/tcp_var netinet/udp_var sys/ioctl sys/jail sys/linker sys/sysctl sys/user	fail	missing header: sys/protosw.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/newgrp	yes	newgrp			crypt util				fail	missing header: login_cap.h	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/nfsstat	yes	nfsstat			devstat xo			devstat libxo/xo sys/module sys/sysctl	fail	missing header: nfs/nfssvc.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/nice	yes	nice							ok		portable	
+usr.bin/nl	yes	nl							ok		portable	
+usr.bin/nm	no	nm			dwarf elftc elf casper cap_fileargs	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/nohup	yes	nohup							ok		portable	
+usr.bin/number	yes	number							ok		portable	
+usr.bin/ofed	yes					contrib/ofed			fail	missing header: infiniband/endian.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/pagesize	yes			pagesize.sh					script		portable	
+usr.bin/pamtest	no	pamtest			pam	contrib/openpam			fail		kernel	FreeBSD PAM (not built by default)
+usr.bin/passwd	yes	passwd			pam				fail		kernel	FreeBSD account database or privilege change, needs root
+usr.bin/paste	yes	paste							ok		portable	
+usr.bin/patch	yes	patch							fail	'struct dirent' has no member named 'd_namlen'; did you mean 'd_name'?	portable	
+usr.bin/pathchk	yes	pathchk							ok		portable	
+usr.bin/perror	yes	perror							ok		portable	
+usr.bin/pom	yes	pom			m			sys/capsicum	ok		portable	
+usr.bin/posixmqcontrol	yes	posixmqcontrol			rt				fail	unknown type name 'errno_t'; did you mean 'error_t'?	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/posixshmcontrol	yes	posixshmcontrol			jail util			jail sys/sysctl sys/user	fail	missing header: jail.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/pr	yes	pr							fail	'D_MD_ORDER' undeclared (first use in this function)	portable	
+usr.bin/primes	yes	primes			m				ok		portable	
+usr.bin/printenv	yes	printenv							ok		portable	
+usr.bin/printf	yes	printf							ok		portable	
+usr.bin/proccontrol	yes	proccontrol						sys/procctl	fail	missing header: sys/procctl.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/procstat	yes	procstat			procstat xo util sbuf			libprocstat libxo/xo sys/capsicum sys/cpuset sys/event sys/sysctl sys/user	fail	missing header: libprocstat.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/protect	yes	protect						sys/procctl	fail	missing header: sys/procctl.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/quota	yes	quota			rpcsvc util				fail	missing header: rpc/rpc.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/random	yes	random							ok		portable	
+usr.bin/rctl	yes	rctl			util			sys/rctl sys/sysctl	fail	missing header: sys/rctl.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/readelf	no	readelf			dwarf elftc elf z casper cap_fileargs	contrib/elftoolchain			fail	missing library: cap_fileargs casper elftc nv	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/renice	yes	renice							ok		portable	
+usr.bin/resizewin	yes	resizewin						sys/ioctl	ok		portable	
+usr.bin/rev	yes	rev							fail	implicit declaration of function 'fgetwln'; did you mean 'fgetln'? [-Wimplicit-function-decla	portable	
+usr.bin/revoke	yes	revoke							ok		kernel	revoke(2), no Linux equivalent
+usr.bin/rpcgen	yes	rpcgen							ok		portable	
+usr.bin/rpcinfo	yes	rpcinfo							fail	missing header: rpc/rpc.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/rs	yes	rsrs							ok		portable	
+usr.bin/runat	yes	runat							fail	'_PC_NAMEDATTR_ENABLED' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/rup	yes	rup			rpcsvc				fail	missing header: rpc/rpc.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/ruptime	yes	ruptime							ok		kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/rusers	yes	rusers			rpcsvc				fail	missing header: rpc/rpc.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/rwall	yes	rwall							fail	missing header: rpc/rpc.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/rwho	yes	rwho						sys/capsicum	fail	missing header: timeconv.h	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/script	yes	script			util			dev/filemon/filemon sys/ioctl	fail	missing header: dev/filemon/filemon.h	portable	
+usr.bin/sdiff	yes	sdiff							ok		portable	
+usr.bin/sdiotool	no	sdiotool			cam util			cam/cam cam/cam_ccb cam/cam_debug cam/mmc/mmc_all camlib sys/ioctl	fail	missing header: cam/cam.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/sed	yes	sed						sys/ioctl	ok		portable	
+usr.bin/seq	yes	seq			m				ok		portable	
+usr.bin/showmount	yes	showmount							fail	missing header: rpc/rpc.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/size	no	size			elftc elf casper cap_fileargs	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/smbutil	yes	smbutil			smb	contrib/smbfs			fail	missing header: netsmb/smb.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/sockstat	yes	sockstat			jail xo casper cap_net cap_netdb cap_pwd cap_sysctl			jail libcasper libxo/xo net/route netinet/tcp_var sys/jail sys/sysctl sys/user	fail	missing header: sys/jail.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/soelim	yes	soelim							ok		portable	
+usr.bin/sort	yes	sort			md			sys/sysctl	ok		portable	
+usr.bin/split	yes	split			util				ok		portable	
+usr.bin/ssh-copy-id	yes			ssh-copy-id.sh					script		portable	
+usr.bin/stat	yes	stat							fail	'SPECNAMELEN' undeclared (first use in this function)	portable	
+usr.bin/stdbuf	yes	stdbuf							ok		portable	
+usr.bin/strings	yes	strings			elftc elf casper cap_fileargs	contrib/elftoolchain			fail	missing library: elftc	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/su	yes	su			util pam bsm				fail		kernel	FreeBSD account database or privilege change, needs root
+usr.bin/systat	yes	systat			tinfow ncursesw m devstat kvm util procstat			devstat kvm libprocstat net/route netinet/icmp_var netinet/ip_var netinet/tcp_var netinet/udp_var sys/ioctl sys/sysctl sys/user sys/vmmeter	fail	missing header: kvm.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/tabs	no	tabs			tinfow				fail	missing header: sys/tty.h	portable	
+usr.bin/tail	yes	tail			util casper cap_fileargs			libcasper sys/capsicum sys/event	fail	missing header: sys/event.h	portable	
+usr.bin/talk	yes	talk			tinfow ncursesw				fail	'struct sockaddr_in' has no member named 'sin_len'	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/tar	yes	bsdtar			archive				fail	missing library: archive	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/tcopy	yes	tcopytcopy			util			sys/sysctl	fail	'_PATH_DEFTAPE' was not declared in this scope	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/tee	yes	tee						sys/capsicum	fail	'struct sockaddr_un' has no member named 'sun_len'	portable	
+usr.bin/telnet	yes	telnet			telnet tinfow ipsec mp crypto ipsec pam	contrib/telnet			fail		import	contrib/telnet 16k lines BSD-3-Clause; recommend: include, later group
+usr.bin/tftp	yes	tftp			edit			sys/sysctl	fail	missing header: histedit.h	portable	
+usr.bin/time	yes	time						sys/sysctl	fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	
+usr.bin/tip	yes							sys/ioctl	fail	implicit declaration of function 'time' [-Wimplicit-function-declaration]	portable	
+usr.bin/top	yes	top			tinfow m kvm jail util sbuf			jail kvm sys/cpuset sys/ioctl sys/sysctl sys/user	fail	'sys_siglist' undeclared (first use in this function)	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/touch	yes	touch							ok		portable	
+usr.bin/tr	yes	tr						sys/capsicum	fail	implicit declaration of function 'nextwctype'; did you mean 'iswctype'? [-Wimplicit-function-	portable	
+usr.bin/true	yes	true							ok		portable	
+usr.bin/truncate	yes	truncate			util				ok		portable	
+usr.bin/truss	yes	truss			sysdecode			sys/capsicum sys/event sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ts	yes	ts				contrib/ts			fail	implicit declaration of function 'timespecsub'; did you mean 'timespec_get'? [-Wimplicit-func	import	contrib/ts 171 lines BSD; recommend: include
+usr.bin/tsort	yes	tsort							ok		portable	
+usr.bin/tty	yes	tty							ok		portable	
+usr.bin/ul	yes	ul			tinfow				fail	missing library: tinfow	portable	
+usr.bin/uname	yes	uname						sys/sysctl	fail	'CTL_KERN' undeclared (first use in this function)	portable	
+usr.bin/unexpand	yes	unexpand							ok		portable	
+usr.bin/unifdef	yes	unifdef		unifdefall.sh		contrib/unifdef			ok		import	contrib/unifdef 3.3k lines BSD-2-Clause; recommend: include
+usr.bin/uniq	yes	uniq						sys/capsicum	fail	'TIOCGETA' undeclared (first use in this function); did you mean 'TIOCGETD'?	portable	
+usr.bin/units	yes	units			edit				fail	missing header: histedit.h	portable	
+usr.bin/unvis	yes	unvis				contrib/unvis			ok		import	contrib/vis and contrib/unvis, under 1k lines BSD; recommend: include
+usr.bin/unzip	yes	bsdunzip			archive	contrib/libarchive			fail	missing library: archive	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/usbhidaction	yes	usbhidaction			usbhid			dev/usb/usbhid	fail	missing header: dev/usb/usbhid.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/usbhidctl	yes	usbhidctl			usbhid			dev/usb/usbhid	fail	missing header: usbhid.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/users	yes	usersusers						sys/capsicum	ok		portable	
+usr.bin/vacation	yes	vacation			smdb smutil sm	contrib/sendmail			fail	missing library: sm smdb smutil	kernel	FreeBSD mail system (sendmail)
+usr.bin/vgrind	no	vfontedpr		vgrind.sh					fail	*** [vgrindefs.src.db] Error code 1	portable	
+usr.bin/vi	yes	nvi			util tinfow ncursesw	contrib/nvi			fail	'struct dirent' has no member named 'd_namlen'; did you mean 'd_name'?	import	contrib/nvi 51k lines BSD-3-Clause; the standard FreeBSD vi; recommend: include
+usr.bin/vis	yes	vis				contrib/vis			ok		import	contrib/vis and contrib/unvis, under 1k lines BSD; recommend: include
+usr.bin/vmstat	yes	vmstat			devstat kvm memstat xo util			devstat kvm libxo/xo sys/ioctl sys/sysctl sys/user sys/vmmeter	fail	missing header: sys/proc.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/vtfontcvt	yes	vtfontcvt				contrib/opensolaris			ok		portable	
+usr.bin/w	yes	w			kvm sbuf xo util			kvm libxo/xo sys/ioctl sys/sysctl sys/user	fail	unknown type name 'segsz_t'	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/wall	yes	wall							fail	'O_SEARCH' undeclared (first use in this function)	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/wc	yes	wc			xo casper cap_fileargs			libcasper libxo/xo sys/capsicum	fail	missing header: libxo/xo.h	portable	
+usr.bin/wg	yes	wg			nv	contrib/wireguard-tools			fail	missing header: ipc-linux.h	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/what	yes	what							ok		portable	
+usr.bin/whereis	yes	whereis						sys/sysctl	fail	'CTL_USER' undeclared (first use in this function)	portable	
+usr.bin/which	yes	which							ok		portable	
+usr.bin/who	yes	who						sys/ioctl	fail	missing header: timeconv.h	portable	
+usr.bin/whois	yes	whois							fail	'INFTIM' undeclared (first use in this function)	portable	
+usr.bin/write	yes	write						sys/capsicum	fail	'TIOCGETA' undeclared (first use in this function); did you mean 'TIOCGETD'?	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/xargs	yes	xargs							ok		portable	
+usr.bin/xinstall	yes	xinstall			md	contrib/mtree			ok		portable	
+usr.bin/xo	yes	xo			xo util	contrib/libxo			fail	missing library: xo	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xohtml	no			xohtml.sh		contrib/libxo			script		import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xolint	no			xolint.pl		contrib/libxo			script		import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xopo	no	xopo			xo util	contrib/libxo			fail	missing header: xo_config.h	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xstr	yes	xstr							ok		portable	
+usr.bin/xz	yes	xz			lzma	contrib/xz			fail	missing header: lzma.h	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
+usr.bin/xzdec	yes	xzdec			lzma	contrib/xz			fail	missing header: lzma.h	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
+usr.bin/yacc	yes	yacc				contrib/byacc			ok		import	contrib/byacc, public domain; recommend: include
+usr.bin/yes	yes	yes							fail	'ARG_MAX' undeclared (first use in this function)	portable	
+usr.bin/ypcat	yes	ypcat							fail	missing header: rpc/rpc.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/ypmatch	yes	ypmatch							fail	missing header: rpc/rpc.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/ypwhich	yes	ypwhich							fail	missing header: rpc/rpc.h	kernel	RPC, NIS or Hesiod system services
+usr.bin/zstd	yes	zstd			zstd	contrib/zstd			ok		import	sys/contrib/zstd BSD-3-Clause OR GPL-2.0; large, own releases; recommend: exclude the command, decide the library with gzip
+usr.sbin/ac	yes	ac							fail	missing header: timeconv.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/accton	yes	accton							ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/acpi	yes					contrib/dev		dev/acpica/acpiio sys/ioctl sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/adduser	yes			adduser.sh rmuser.sh					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/apm	yes	apm						sys/ioctl sys/sysctl	fail	missing header: machine/apm_bios.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/apmd	no	apmd						sys/ioctl	fail	missing header: machine/apm_bios.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/arp	yes	arp			xo			libxo/xo net/if_dl net/if_types net/route sys/ioctl sys/linker sys/module sys/sysctl	fail	missing header: sys/sockio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/audit	yes	audit			bsm	contrib/openbsm			fail	missing header: bsm/audit.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/auditd	yes	auditd			auditd bsm	contrib/openbsm			fail	missing header: sys/dirent.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/auditdistd	yes	auditdistd			pthread util crypto ssl	contrib/openbsm			fail	missing header: pthread_np.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/auditreduce	yes	auditreduce			bsm	contrib/openbsm			fail	missing header: bsm/audit.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/authpf	yes	authpf			m util pfctl	contrib/pf			fail	missing header: net/pfvar.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/autofs	yes	automountd			util			sys/event sys/ioctl sys/linker	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bhyve	yes	bhyve			vmmapi md nv uvmem pthread z util sbuf cam 9p netgraph crypto	contrib/lib9p contrib/libfdt contrib/libucl		cam/ctl/ctl cam/ctl/ctl_backend cam/ctl/ctl_io cam/ctl/ctl_ioctl cam/ctl/ctl_scsi_all cam/ctl/ctl_util cam/scsi/scsi_all cam/scsi/scsi_message camlib dev/evdev/input dev/ic/ns16550 dev/io/iodev dev/nvme/nvme dev/pci/pcireg dev/psci/psci dev/psci/smccc dev/usb/usb dev/usb/usb_freebsd dev/usb/usbdi dev/virtio/pci/virtio_pci_legacy_var dev/virtio/pci/virtio_pci_var dev/virtio/virtio dev/virtio/virtio_ring dev/vmm/vmm_mem libxo/xo sys/ata sys/capsicum sys/cpuset sys/disk sys/domainset sys/event sys/ioctl sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bhyvectl	yes	bhyvectl			vmmapi util	contrib/libucl		sys/cpuset sys/sysctl	fail		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bhyveload	yes	bhyveload			vmmapi			sys/disk sys/ioctl	fail	missing header: machine/specialreg.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/binmiscctl	yes	binmiscctl						sys/linker sys/module sys/sysctl	fail	missing header: sys/imgact_binmisc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blacklistctl	yes	blacklistctl			blocklist util	contrib/blocklist			fail	expected ';' before 'void'	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blacklistd	yes	blacklistd			blocklist util	contrib/blocklist			fail	expected ';' before 'void'	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blocklistctl	yes	blocklistctl			blocklist util	contrib/blocklist			fail	expected ';' before 'void'	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blocklistd	yes	blocklistd			blocklist util	contrib/blocklist			fail	expected ';' before 'void'	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bluetooth	yes							dev/evdev/input dev/evdev/uinput dev/usb/usb dev/usb/usb_ioctl dev/usb/usbhid dev/vkbd/vkbd_var libusb sys/ioctl sys/sysctl sys/ucred	fail	missing header: bluetooth.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/boot0cfg	yes	boot0cfg			geom			libgeom sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bootparamd	yes							sys/ioctl	fail	bmake[1]: don't know how to make /usr/include/rpcsvc/bootparam_prot.x. Stop	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/boottrace	yes	boottrace						sys/sysctl	fail	missing header: sys/boottrace.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bsdconfig	yes			bsdconfig					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bsdinstall	yes			bsdinstall startbsdinstall		contrib/bsddialog		libgeom sys/procctl sys/sysctl	fail	missing header: libgeom.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bsnmpd	yes					contrib/bsnmp		kvm libgeom net/if_dl net/if_media net/if_types net/pfvar sys/ata sys/disk sys/ioctl sys/linker sys/mdioctl sys/module sys/sysctl sys/user sys/vmmeter	fail	missing header: tcpd.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/btxld	yes	btxld							ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/camdd	yes	camdd			cam mt util pthread			cam/cam cam/cam_ccb cam/cam_debug cam/nvme/nvme_all cam/scsi/scsi_all cam/scsi/scsi_da cam/scsi/scsi_message cam/scsi/scsi_pass cam/scsi/smp_all camlib sys/conf sys/disk sys/event sys/ioctl	fail	missing header: sys/event.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/cdcontrol	yes	cdcontrol			edit			sys/ioctl	fail	missing header: sys/cdio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/certctl	yes	certctl			crypto			sys/sysctl	ok		portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/chkgrp	yes	chkgrp							ok		portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/chown	yes	chown							fail	'SIGINFO' undeclared (first use in this function); did you mean 'SIGIO'?	portable	chown and chgrp, general commands
+usr.sbin/chroot	yes	chroot						sys/procctl	fail	missing header: sys/procctl.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ckdist	yes	ckdist			md				fail	'sys_errlist' undeclared (first use in this function)	portable	general commands
+usr.sbin/clear_locks	yes	clear_locks			rpcsvc				fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/config	yes	configconfig							ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/cpucontrol	yes	cpucontrol						sys/ioctl	fail	missing header: sys/cpuctl.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/crashinfo	yes			crashinfo.sh					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/cron	yes								fail	missing header: login_cap.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/crunch	yes							sys/sysctl	ok		portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/ctladm	yes	ctladm			cam sbuf bsdxml util nv			cam/ctl/ctl cam/ctl/ctl_backend cam/ctl/ctl_io cam/ctl/ctl_ioctl cam/ctl/ctl_scsi_all cam/ctl/ctl_util cam/scsi/scsi_all cam/scsi/scsi_message camlib dev/nvmf/nvmf_proto sys/ioctl sys/linker sys/module	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ctld	yes	ctldctld			bsdxml iscsiutil nvmf sbuf util ucl m nv util++	contrib/libucl		cam/ctl/ctl cam/ctl/ctl_backend cam/ctl/ctl_io cam/ctl/ctl_ioctl cam/ctl/ctl_scsi_all cam/ctl/ctl_util cam/scsi/scsi_all cam/scsi/scsi_message sys/capsicum sys/event sys/ioctl sys/linker sys/module	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/cxgbetool	yes	cxgbetool			pcap			sys/ioctl sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/daemon	yes	daemon			util			sys/event	fail	missing header: sys/event.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/dconschat	yes	dconschat			kvm			dev/dcons/dcons dev/firewire/firewire dev/firewire/iec13213 kvm sys/event	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/devctl	yes	devctl			devctl				fail	missing header: devctl.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/devinfo	yes	devinfo			devinfo				fail	missing header: devinfo.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/diskinfo	yes	diskinfo			util			geom/geom_disk sys/disk	fail	missing header: geom/geom_disk.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/dumpcis	yes	dumpcis						sys/ioctl	ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/editmap	yes	editmap			smdb smutil sm	contrib/sendmail			fail	missing library: sm smdb smutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/edquota	yes	edquota			util				fail	missing header: ufs/ufs/quota.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efibootmgr	yes	efibootmgr			efivar geom			geom/geom geom/geom_ctl geom/geom_int libgeom	fail	missing header: sys/efi.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efidp	yes	efidp			efivar geom				fail	missing header: efivar.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efitable	yes	efitable			xo			libxo/xo	fail	missing header: sys/efi.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efivar	yes	efivar			efivar geom				fail	missing header: efivar.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efiwake	yes	efiwake							fail	missing header: sys/efiio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/etcupdate	yes			etcupdate.sh					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/extattr	yes	rmextattr			sbuf			sys/extattr	fail	missing header: sys/extattr.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/extattrctl	yes	extattrctl						sys/extattr	fail	missing header: sys/extattr.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdcontrol	yes	fdcontrol							fail	missing header: sys/fdcio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdformat	yes	fdformat							fail	missing header: sys/fdcio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdread	yes	fdread						dev/ic/nec765	fail	missing header: sys/fdcio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdwrite	yes	fdwrite							fail	missing header: sys/fdcio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fifolog	yes							sys/disk	fail	'DIOCGSECTORSIZE' undeclared (first use in this function); did you mean 'DIOCGMEDIASIZE'?	portable	general commands
+usr.sbin/flowctl	yes	flowctl			netgraph				fail	missing header: netgraph.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/freebsd-update	yes			freebsd-update.sh					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fstyp	yes	fstyp			geom md ufs nvpair zfs spl			geom/eli/g_eli sys/capsicum sys/disk sys/ioctl	fail		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ftp-proxy	yes	ftp-proxy			event1 pfctl	contrib/pf			fail	missing header: net/pfvar.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fwcontrol	yes	fwcontrol						dev/firewire/firewire dev/firewire/fwphyreg dev/firewire/iec13213 dev/firewire/iec68113 dev/ieee1394/firewire dev/ieee1394/fwphyreg dev/ieee1394/iec13213 dev/ieee1394/iec68113 sys/ioctl sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fwget	yes			fwget					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/getfmac	yes	getfmac						sys/mac	fail	missing header: sys/mac.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/getpmac	yes	getpmac						sys/mac	fail	missing header: sys/mac.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/gpioctl	yes	gpioctl			gpio				fail	missing header: sys/gpio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/gssd	yes	gssd			gssapi_krb5 krb5 k5crypto krb5profile krb5support			sys/conf sys/linker sys/module sys/sysctl	fail	missing header: sys/conf.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/gstat	yes	gstat			devstat geom edit tinfow ncursesw			devstat libgeom	fail	missing header: sys/devicestat.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/hyperv	yes					contrib/hyperv			fail	missing header: net/if_dl.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/i2c	yes	i2c						dev/iicbus/iic sys/ioctl	fail	missing header: dev/iicbus/iic.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ifmcstat	yes	ifmcstat						kvm net/if_dl net/if_types net/route netinet/igmp_var netinet/in_var sys/sysctl	fail	missing header: net/if_types.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/inetd	yes	inetd			util wrap ipsec			sys/ioctl sys/sysctl sys/ucred	fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/iostat	yes	iostat			devstat kvm m			devstat kvm sys/sysctl	fail	missing header: devstat.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/iovctl	yes	iovctl			nv ucl m	contrib/libucl			fail	missing header: sys/iov.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ip6addrctl	yes	ip6addrctl			jail			jail sys/ioctl sys/jail sys/sysctl	fail	missing header: sys/jail.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ipfwpcap	yes	ipfwpcap			pcap	contrib/libpcap			fail	missing header: net/bpf.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/iscsid	yes	iscsid			iscsiutil util			sys/capsicum sys/ioctl sys/linker sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/jail	yes	jail			jail kvm util			jail kvm sys/cpuset sys/event sys/jail sys/sysctl sys/user	fail	missing header: sys/jail.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/jexec	yes	jexec			jail util			jail sys/jail sys/sysctl	fail	missing header: sys/jail.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/jls	yes	jls			jail xo			jail libxo/xo sys/jail sys/sysctl	fail	missing header: sys/jail.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/kbdcontrol	yes	kbdcontrol						sys/sysctl	ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/kbdmap	yes	kbdmap			bsddialog	contrib/bsddialog		sys/sysctl	fail	missing library: privatebsddialog tinfow	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/kldxref	yes	kldxref			elf kldelf			sys/module	ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/lastlogin	yes	lastlogin			xo			libxo/xo	fail	missing header: libxo/xo.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/lpr	yes							sys/ioctl	fail	'O_SHLOCK' undeclared (first use in this function); did you mean 'F_SHLCK'?	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/lptcontrol	yes	lptcontrol						dev/ppbus/lptio	fail	missing header: dev/ppbus/lptio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mailstats	yes	mailstats			sm smutil	contrib/sendmail			fail	missing library: sm smutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mailwrapper	yes	mailwrapper			util				fail	implicit declaration of function 'getlocalbase' [-Wimplicit-function-declaration]	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/makefs	yes	makefs			netbsd util sbuf	contrib/mknod contrib/mtree			fail	missing library: netbsd sbuf	portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/makemap	yes	makemap			sm smdb smutil	contrib/sendmail			fail	missing library: sm smdb smutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/manctl	yes			manctl.sh					script		portable	general commands
+usr.sbin/memcontrol	yes	memcontrol						sys/ioctl	fail	missing header: sys/memrange.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mfiutil	yes	mfiutil			cam sbuf util			cam/cam cam/scsi/scsi_all dev/mfi/mfi_ioctl dev/mfi/mfireg sys/ioctl sys/sysctl	fail	missing header: dev/mfi/mfireg.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mixer	yes	mixer							fail	missing header: mixer.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mld6query	yes	mld6query							fail	'MLD_LISTENER_DONE' undeclared (first use in this function); did you mean 'MLD_LISTENER_QUERY	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mlx5tool	yes	mlx5tool						dev/mlx5/mlx5io sys/ioctl	fail	missing header: dev/mlx5/mlx5io.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mlxcontrol	yes	mlxcontrol						cam/scsi/scsi_all dev/mlx/mlxio dev/mlx/mlxreg	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mount_smbfs	yes	mount_smbfs			smb util	contrib/smbfs			fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mountd	yes	mountd			util			sys/conf sys/linker sys/module sys/sysctl	fail	missing header: sys/conf.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/moused	yes							dev/evdev/input dev/evdev/uinput sys/event	fail	missing header: sys/event.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mpsutil	yes	mpsutil						dev/mpr/mpr_ioctl dev/mps/mpi/mpi2 dev/mps/mpi/mpi2_cnfg dev/mps/mpi/mpi2_init dev/mps/mpi/mpi2_ioc dev/mps/mpi/mpi2_raid dev/mps/mpi/mpi2_tool dev/mps/mpi/mpi2_type dev/mps/mps_ioctl sys/ioctl sys/sysctl	fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mptable	yes	mptable							fail	missing header: x86/mptable.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mptutil	yes	mptutil			cam util			cam/scsi/scsi_all cam/scsi/scsi_message cam/scsi/scsi_pass camlib dev/mpt/mpilib/mpi dev/mpt/mpilib/mpi_cnfg dev/mpt/mpilib/mpi_raid dev/mpt/mpilib/mpi_type sys/ioctl sys/sysctl	fail	missing header: dev/mpt/mpilib/mpi_type.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mtest	yes	mtest						net/if_dl netinet/ip_var sys/ioctl	fail	missing header: net/if_dl.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ndp	yes	ndp			xo			libxo/xo net/if_dl net/if_types net/route sys/ioctl sys/linker sys/module sys/sysctl	fail	missing header: net/if_dl.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/newsyslog	yes	newsyslog			sbuf util				fail	'glob_t' has no member named 'gl_matchc'; did you mean 'gl_pathc'?	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfscbd	yes	nfscbd						sys/ioctl sys/linker sys/module sys/ucred	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsd	yes	nfsd			util			sys/linker sys/module sys/sysctl sys/ucred	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsdumpstate	yes	nfsdumpstate						sys/linker sys/module	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsrevoke	yes	nfsrevoke						sys/linker sys/module sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsuserd	yes	nfsuserd						sys/linker sys/module sys/sysctl sys/ucred	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ngctl	yes	ngctl			netgraph edit pthread jail			jail sys/jail	fail	missing header: histedit.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nghook	yes	nghook			netgraph				fail	missing header: netgraph.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nmtree	yes	mtree			netbsd md util	contrib/mknod contrib/mtree			fail	missing library: netbsd	portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/nologin	yes	nologin							ok		portable	general commands
+usr.sbin/nscd	yes	nscd			util pthread			sys/event	fail	missing header: sys/event.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ntp	yes					contrib/libevent contrib/ntp			fail	missing header: net/if_var.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nvram	no	nvram						dev/powermac_nvram/powermac_nvramvar	fail	missing header: dev/powermac_nvram/powermac_nvramvar.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ofwdump	no	ofwdump						dev/ofw/openfirm dev/ofw/openfirmio sys/ioctl	fail	missing header: dev/ofw/openfirm.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pciconf	yes	pciconf						dev/agp/agpreg dev/pci/pcireg	fail	missing header: sys/pciio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/periodic	yes			periodic.sh					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pkg	yes	pkg			archive der fetch pkgecc ucl crypto ssl util md	contrib/libder contrib/libucl crypto/libecc		sys/sysctl	fail	missing header: archive.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmc	yes	pmcpmc			pmc m pmcstat elf			kvm sys/cpuset sys/event sys/sysctl sys/user	fail	missing header: pmc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmcannotate	yes	pmcannotate							ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/pmccontrol	yes	pmccontrolpmccontrol			pmc			sys/cpuset sys/sysctl	fail	missing header: sys/cpuset.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmcstat	yes	pmcstatpmcstat			kvm pmc m tinfow ncursesw pmcstat elf			kvm sys/cpuset sys/event sys/pmc sys/sysctl sys/user	fail	missing header: sys/cpuset.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmcstudy	yes	pmcstudy							ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/pnfsdscopymr	yes	pnfsdscopymr						sys/extattr sys/sysctl	fail	missing header: sys/extattr.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pnfsdsfile	yes	pnfsdsfile						sys/extattr	fail	missing header: sys/extattr.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pnfsdskill	yes	pnfsdskill							fail	missing header: nfs/nfssvc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pnpinfo	no	pnpinfo				contrib/pnpinfo			fail	Makefile adds $(SRCTOP)/sys or /include to CFLAGS	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/powerd	yes	powerd			util			sys/ioctl sys/linker sys/module sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ppp	yes	ppp			md util z alias crypto radius netgraph pam			net/if_dl net/if_types net/route netinet/in_var sys/ioctl sys/linker sys/module sys/sysctl	fail		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pppctl	yes	pppctl			edit pthread				fail	missing header: histedit.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/praliases	yes	praliases			sm smdb smutil	contrib/sendmail			fail	missing library: sm smdb smutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/praudit	yes	praudit			bsm	contrib/openbsm			fail	missing header: bsm/audit.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/prometheus_sysctl_exporter	yes	prometheus_sysctl_exporter			m z			sys/sysctl	fail	'CTL_MAXNAME' undeclared here (not in a function)	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pstat	yes	pstat			kvm util			kvm sys/ioctl sys/sysctl	fail	missing header: sys/tty.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pw	yes	pw			crypt util				fail	'O_EXLOCK' undeclared (first use in this function); did you mean 'F_EXLCK'?	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pwd_mkdb	yes	pwd_mkdb							ok		portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/pwm	yes	pwm						dev/pwm/pwmc sys/capsicum sys/ioctl	fail	missing header: dev/pwm/pwmc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/quot	yes	quot			ufs util			sys/disklabel	fail	missing header: sys/disklabel.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/quotaon	yes	quotaon			util				fail	missing header: ufs/ufs/quota.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rarpd	yes	rarpd			util			net/if_dl net/if_types net/route sys/ioctl	fail	missing header: net/bpf.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/repquota	yes	repquota			util				fail	missing header: ufs/ufs/quota.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rip6query	yes	rip6query						netinet/in_var	fail	missing header: netinet/in_var.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rmt	yes	rmt							ok		portable	general commands
+usr.sbin/route6d	yes	route6d						net/route netinet/in_var sys/ioctl sys/sysctl	fail	missing header: netinet/in_var.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.lockd	yes	rpc.lockd			rpcsvc			sys/linker sys/module	fail	bmake: don't know how to make /usr/include/rpcsvc/nlm_prot.x. Stop	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.statd	yes	rpc.statd			rpcsvc				fail	bmake: don't know how to make /usr/include/rpcsvc/sm_inter.x. Stop	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.tlsclntd	yes	rpc.tlsclntd			ssl crypto util			sys/linker sys/module sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.tlsservd	yes	rpc.tlsservd			ssl crypto util pthread			sys/linker sys/module sys/sysctl	fail	missing header: sys/linker.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.umntall	yes	rpc.umntall						sys/ucred	fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.yppasswdd	yes	rpc.yppasswdd		yppwupdate	rpcsvc crypt util			sys/ioctl	fail	bmake: don't know how to make yp.x. Stop	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.ypupdated	yes	rpc.ypupdated			rpcsvc				fail	bmake: don't know how to make /usr/include/rpcsvc/ypupdate_prot.x. Stop	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.ypxfrd	yes	rpc.ypxfrd			rpcsvc				fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpcbind	yes	rpcbind			util wrap			sys/linker sys/module	fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rrenumd	yes	rrenumd			ipsec			net/route	fail	missing header: netipsec/ipsec.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtadvctl	yes	rtadvctl						net/if_dl net/if_types	fail	missing header: net/if_dl.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtadvd	yes	rtadvd			util			net/if_dl net/if_media net/if_types net/route netinet/in_var sys/ioctl sys/sysctl	fail	missing header: net/if_types.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtprio	yes	rtprio							fail	missing header: sys/rtprio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtsold	yes	rtsold			util casper cap_syslog nv			libcasper net/if_dl net/if_media net/if_types net/route netinet/in_var sys/capsicum sys/event sys/ioctl sys/sysctl	fail	missing header: netinet6/in6_var.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rwhod	yes	rwhod						net/if_dl net/route sys/capsicum sys/ioctl sys/procdesc sys/sysctl	fail	missing header: sys/procdesc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sa	yes	sa							fail	'MAXCOMLEN' undeclared here (not in a function)	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sendmail	yes	sendmail			util sm smutil ssl crypto wrap	contrib/sendmail			fail	conflicting types for 'freehostent'; have 'void(struct hostent *)'	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/service	yes			service.sh					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/services_mkdb	yes	services_mkdb							ok		portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/sesutil	yes	sesutil			xo			cam/scsi/scsi_enc libxo/xo sys/disk sys/ioctl	fail	missing header: libxo/xo.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setaudit	yes	setaudit			bsm				fail	missing header: bsm/audit.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setfib	yes	setfib						sys/sysctl	fail	implicit declaration of function 'setfib'; did you mean 'setgid'? [-Wimplicit-function-declar	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setfmac	yes	setfmac						sys/mac	fail	missing header: sys/mac.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setpmac	yes	setpmac						sys/mac	fail	missing header: sys/mac.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/smbmsg	yes	smbmsg						dev/smbus/smb sys/ioctl	fail	missing header: dev/smbus/smb.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/snapinfo	yes	snapinfo			ufs				fail	missing header: libufs.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sndctl	yes	sndctl						libxo/xo sys/sysctl	fail	missing header: sys/sndstat.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/spi	yes	spi						sys/sysctl	fail	missing header: sys/spigenio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/spkrtest	yes			spkrtest.sh					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/spray	yes	spray			rpcsvc				fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/syslogd	yes	syslogd			util cap_net casper nv			libcasper sys/capsicum sys/event sys/ioctl sys/procdesc	fail	missing header: sys/event.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sysrc	yes			sysrc					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdchk	yes	tcpdchk			wrap	contrib/tcp_wrappers			fail	conflicting types for 'FILE'; have 'struct __sFILE'	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdmatch	yes	tcpdmatch			wrap	contrib/tcp_wrappers			fail	conflicting types for 'FILE'; have 'struct __sFILE'	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdrop	yes	tcpdrop						netinet/tcp_var sys/sysctl	fail	missing header: netinet/in_pcb.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdump	yes					contrib/tcpdump			fail	missing header: casper/cap_dns.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpsso	yes	tcpsso						netinet/tcp_var sys/sysctl	fail	missing header: netinet/in_pcb.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/traceroute	yes	traceroute			ipsec casper cap_dns			libcasper net/if_dl net/route netinet/ip_var sys/capsicum sys/ioctl sys/sysctl	fail	missing header: netinet/ip_var.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/traceroute6	yes	traceroute6			casper cap_dns ipsec			libcasper net/route sys/capsicum sys/ioctl sys/sysctl	fail	missing header: casper/cap_dns.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/trim	yes	trim			util			sys/disk sys/ioctl	fail	storage size of 'arg' isn't known	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tzsetup	yes	tzsetup			bsddialog	contrib/bsddialog contrib/tzdata		sys/sysctl	ok		kernel	FreeBSD kernel, boot or console tool
+usr.sbin/uathload	yes	uathload				contrib/dev		dev/usb/usb dev/usb/usb_ioctl sys/ioctl	fail	missing header: dev/usb/usb.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/uefisign	yes	uefisign			crypto			sys/capsicum	ok		portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/ugidfw	yes	ugidfw			ugidfw			sys/sysctl	fail	missing header: security/mac_bsdextended/mac_bsdextended.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/uhsoctl	yes	uhsoctl			util			net/if_dl net/route netinet/in_var sys/sysctl	fail	missing header: sys/sockio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/unbound	yes					contrib/expat contrib/ldns contrib/unbound			fail	missing header: pthread_np.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/usbconfig	yes	usbconfig			usb			dev/usb/usb_ioctl	fail	missing header: libusb20_desc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/usbdump	yes	usbdump						dev/usb/usb dev/usb/usb_pf dev/usb/usbdi sys/ioctl sys/sysctl	fail	missing header: net/bpf.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/utx	yes	utx							fail	passing argument 1 of 'gettimeofday' from incompatible pointer type [-Wincompatible-pointer-t	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/valectl	yes	valectl			netmap			sys/ioctl	fail	missing header: libnetmap.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/vidcontrol	yes	vidcontrol						sys/sysctl	fail	missing header: sys/fbio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/vigr	yes			vigr					script		kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/vipw	yes	vipw			util				fail	implicit declaration of function 'pw_init' [-Wimplicit-function-declaration]	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/virtual_oss	yes							sys/ioctl sys/linker sys/sysctl	fail	missing header: cuse.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wake	yes	wake						net/if_dl net/if_types sys/ioctl	fail	missing header: net/bpf.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/watch	yes	watch			tinfow			sys/linker sys/module	fail	missing header: sys/snoop.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/watchdogd	yes	watchdogd			util			sys/sysctl	fail	missing header: sys/rtprio.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wlandebug	yes	wlandebug			ifconfig			sys/sysctl	fail	missing header: net/if_bridgevar.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wlanstat	yes	wlanstat			bsdstat			net/if_dl net/if_media net/if_var	fail	missing header: net80211/_ieee80211.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wpa	yes					contrib/wpa			fail	missing header: openssl/engine.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/yp_mkdb	yes	yp_mkdb							fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypbind	yes	ypbind						sys/ioctl	fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypldap	yes	ypldap			openbsd event1 util rpcsvc	contrib/pf			fail	implicit declaration of function 'setproctitle' [-Wimplicit-function-declaration]	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/yppoll	yes	yppoll							fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/yppush	yes	yppush							fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypserv	yes	ypserv		ypinit.sh	wrap				fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypset	yes	ypset							fail	missing header: rpc/rpc.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/zdump	yes	zdump				contrib/tzcode			ok		portable	time zone compiler and dumper (tzcode import)
+usr.sbin/zic	yes	zic				contrib/tzcode			ok		portable	time zone compiler and dumper (tzcode import)
+usr.sbin/zonectl	yes	zonectl			cam sbuf util			cam/cam cam/cam_ccb cam/cam_debug cam/scsi/scsi_all sys/disk sys/ioctl	fail	missing header: sys/disk_zone.h	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/zzz	yes			zzz.sh					script		kernel	system administration: kernel, devices, daemons, installation

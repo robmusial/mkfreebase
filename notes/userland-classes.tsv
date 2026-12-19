@@ -1,0 +1,642 @@
+bin/cat	portable	
+bin/chflags	kernel	BSD file flags (chflags(2))
+bin/chio	kernel	SCSI media changer ioctls
+bin/chmod	portable	
+bin/cp	portable	
+bin/cpuset	kernel	FreeBSD cpuset(2) and domains
+bin/csh	import	contrib/tcsh 60k lines BSD-3-Clause; own portable releases; recommend: exclude, host packages tcsh
+bin/date	portable	
+bin/dd	portable	
+bin/df	portable	
+bin/domainname	portable	
+bin/echo	portable	
+bin/ed	portable	
+bin/expr	portable	
+bin/freebsd-version	kernel	reports the FreeBSD kernel and userland version
+bin/getfacl	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/hostname	portable	
+bin/kenv	kernel	kernel environment
+bin/kill	portable	
+bin/ln	portable	
+bin/ls	portable	
+bin/mkdir	portable	
+bin/mv	portable	
+bin/nproc	portable	
+bin/pax	portable	
+bin/pkill	kernel	process table through libkvm and sysctl
+bin/ps	kernel	process table through libkvm and sysctl
+bin/pwait	portable	
+bin/pwd	portable	
+bin/realpath	portable	
+bin/rm	portable	
+bin/rmail	kernel	sendmail import, mail system
+bin/rmdir	portable	
+bin/setfacl	kernel	FreeBSD ACL system calls, NFSv4 ACLs
+bin/sh	portable	
+bin/sleep	portable	
+bin/stty	portable	
+bin/sync	portable	
+bin/test	portable	
+bin/timeout	portable	
+bin/uuidgen	portable	
+sbin/adjkerntz	kernel	system administration: kernel, devices, file systems, network stack
+sbin/bectl	kernel	system administration: kernel, devices, file systems, network stack
+sbin/bsdlabel	kernel	system administration: kernel, devices, file systems, network stack
+sbin/camcontrol	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ccdconfig	kernel	system administration: kernel, devices, file systems, network stack
+sbin/clri	kernel	system administration: kernel, devices, file systems, network stack
+sbin/comcontrol	kernel	system administration: kernel, devices, file systems, network stack
+sbin/conscontrol	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ddb	kernel	system administration: kernel, devices, file systems, network stack
+sbin/decryptcore	kernel	system administration: kernel, devices, file systems, network stack
+sbin/devd	kernel	system administration: kernel, devices, file systems, network stack
+sbin/devfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/devmatch	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dhclient	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dmesg	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dump	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dumpfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/dumpon	kernel	system administration: kernel, devices, file systems, network stack
+sbin/etherswitchcfg	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fdisk	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ffsinfo	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsck	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsck_ffs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsck_msdosfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsdb	kernel	system administration: kernel, devices, file systems, network stack
+sbin/fsirand	kernel	system administration: kernel, devices, file systems, network stack
+sbin/geom	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ggate	kernel	system administration: kernel, devices, file systems, network stack
+sbin/growfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/hastctl	kernel	system administration: kernel, devices, file systems, network stack
+sbin/hastd	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ifconfig	kernel	system administration: kernel, devices, file systems, network stack
+sbin/init	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ipf	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ipfw	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldconfig	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldload	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldstat	kernel	system administration: kernel, devices, file systems, network stack
+sbin/kldunload	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ldconfig	kernel	system administration: kernel, devices, file systems, network stack
+sbin/md5	portable	md5 and the sha*, skein and rmd160 commands
+sbin/mdconfig	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mdmfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mknod	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mksnap_ffs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_cd9660	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_fusefs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_msdosfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_nfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_nullfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_udf	kernel	system administration: kernel, devices, file systems, network stack
+sbin/mount_unionfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/natd	kernel	system administration: kernel, devices, file systems, network stack
+sbin/newfs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/newfs_msdos	kernel	system administration: kernel, devices, file systems, network stack
+sbin/nfsiod	kernel	system administration: kernel, devices, file systems, network stack
+sbin/nos-tun	kernel	system administration: kernel, devices, file systems, network stack
+sbin/nvmecontrol	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pfctl	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pfilctl	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pflogd	kernel	system administration: kernel, devices, file systems, network stack
+sbin/pflowctl	kernel	system administration: kernel, devices, file systems, network stack
+sbin/ping	kernel	system administration: kernel, devices, file systems, network stack
+sbin/quotacheck	kernel	system administration: kernel, devices, file systems, network stack
+sbin/rcorder	portable	general dependency-order tool
+sbin/reboot	kernel	system administration: kernel, devices, file systems, network stack
+sbin/recoverdisk	kernel	system administration: kernel, devices, file systems, network stack
+sbin/reroot_seed	kernel	system administration: kernel, devices, file systems, network stack
+sbin/resolvconf	kernel	system administration: kernel, devices, file systems, network stack
+sbin/restore	kernel	system administration: kernel, devices, file systems, network stack
+sbin/route	kernel	system administration: kernel, devices, file systems, network stack
+sbin/routed	kernel	system administration: kernel, devices, file systems, network stack
+sbin/rtsol	kernel	system administration: kernel, devices, file systems, network stack
+sbin/savecore	kernel	system administration: kernel, devices, file systems, network stack
+sbin/setkey	kernel	system administration: kernel, devices, file systems, network stack
+sbin/shutdown	kernel	system administration: kernel, devices, file systems, network stack
+sbin/swapon	kernel	system administration: kernel, devices, file systems, network stack
+sbin/sysctl	kernel	system administration: kernel, devices, file systems, network stack
+sbin/tunefs	kernel	system administration: kernel, devices, file systems, network stack
+sbin/umbctl	kernel	system administration: kernel, devices, file systems, network stack
+sbin/umount	kernel	system administration: kernel, devices, file systems, network stack
+sbin/veriexec	kernel	system administration: kernel, devices, file systems, network stack
+sbin/zfsbootcfg	kernel	system administration: kernel, devices, file systems, network stack
+usr.bin/addr2line	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/alias	portable	
+usr.bin/apply	portable	
+usr.bin/ar	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/asa	portable	
+usr.bin/at	kernel	needs the system's atrun and cron
+usr.bin/awk	import	contrib/one-true-awk 8.5k lines Lucent; recommend: include
+usr.bin/backlight	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/banner	portable	
+usr.bin/basename	portable	
+usr.bin/beep	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/biff	portable	
+usr.bin/bintrans	portable	
+usr.bin/bluetooth	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/bmake	import	contrib/bmake 32k lines BSD-3-Clause; the build tool itself; recommend: include
+usr.bin/brandelf	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/bsdcat	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/bsddialog	import	contrib/bsddialog 9.7k lines BSD-2-Clause; recommend: include, later group
+usr.bin/bsdiff	portable	
+usr.bin/bzip2	import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); recommend: include
+usr.bin/bzip2recover	import	contrib/bzip2 7.9k lines bzip2 license (BSD-like); recommend: include
+usr.bin/c89	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/c99	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/caesar	portable	
+usr.bin/calendar	portable	
+usr.bin/cap_mkdb	portable	
+usr.bin/chat	portable	
+usr.bin/chpass	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/cksum	portable	
+usr.bin/clang	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/cmp	portable	
+usr.bin/col	portable	
+usr.bin/colrm	portable	
+usr.bin/column	portable	
+usr.bin/comm	portable	
+usr.bin/compile_et	import	contrib/com_err, Kerberos build tool; not built by default
+usr.bin/compress	portable	
+usr.bin/cpio	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/csplit	portable	
+usr.bin/ctags	portable	
+usr.bin/ctlstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/cut	portable	
+usr.bin/cxxfilt	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/dc	portable	
+usr.bin/diff	portable	
+usr.bin/diff3	portable	
+usr.bin/dirname	portable	
+usr.bin/dpv	portable	
+usr.bin/drill	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; recommend: exclude
+usr.bin/dtc	portable	
+usr.bin/du	portable	
+usr.bin/ee	import	contrib/ee 9.4k lines BSD-2-Clause; recommend: include
+usr.bin/elfcopy	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/elfctl	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/elfdump	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/enigma	portable	
+usr.bin/env	portable	
+usr.bin/etdump	portable	
+usr.bin/expand	portable	
+usr.bin/factor	portable	
+usr.bin/false	portable	
+usr.bin/fetch	portable	
+usr.bin/file	import	contrib/file 23k lines BSD-2-Clause (libmagic); recommend: include
+usr.bin/file2c	portable	
+usr.bin/find	portable	
+usr.bin/finger	portable	
+usr.bin/fmt	portable	
+usr.bin/fold	portable	
+usr.bin/fortune	portable	
+usr.bin/from	portable	
+usr.bin/fstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/fsync	portable	
+usr.bin/ftp	import	contrib/tnftp 12k lines BSD-2-Clause; recommend: include
+usr.bin/gcore	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/gencat	portable	
+usr.bin/genl	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/getaddrinfo	portable	
+usr.bin/getconf	portable	
+usr.bin/getent	portable	
+usr.bin/getopt	portable	
+usr.bin/gh-bc	import	contrib/bc 34k lines BSD-2-Clause (bc and dc); recommend: include
+usr.bin/gprof	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/grdc	portable	
+usr.bin/grep	portable	
+usr.bin/gzip	portable	
+usr.bin/head	portable	
+usr.bin/hesinfo	kernel	RPC, NIS or Hesiod system services
+usr.bin/hexdump	portable	
+usr.bin/host	import	contrib/ldns 55k lines BSD-3-Clause; library with own releases; recommend: exclude
+usr.bin/iconv	portable	
+usr.bin/id	portable	
+usr.bin/ident	portable	
+usr.bin/indent	portable	
+usr.bin/ipcrm	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ipcs	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/iscsictl	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/join	portable	
+usr.bin/jot	portable	
+usr.bin/kdump	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/killall	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ktrace	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ktrdump	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/kyua	kernel	test runner; roadmap step 9 decides its use
+usr.bin/lam	portable	
+usr.bin/last	portable	
+usr.bin/lastcomm	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ldd	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ldd32	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/leave	portable	
+usr.bin/less	import	contrib/less 37k lines Less License (2-clause); recommend: include
+usr.bin/lessecho	import	contrib/less 37k lines Less License (2-clause); recommend: include
+usr.bin/lex	import	contrib/flex 15k lines BSD-style; recommend: include
+usr.bin/limits	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/locale	portable	
+usr.bin/localedef	portable	
+usr.bin/locate	portable	
+usr.bin/lock	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/lockf	portable	
+usr.bin/logger	portable	
+usr.bin/login	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/logins	portable	
+usr.bin/logname	portable	
+usr.bin/look	portable	
+usr.bin/lorder	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/lsvfs	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/lzmainfo	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
+usr.bin/m4	portable	
+usr.bin/mail	kernel	FreeBSD mail system (sendmail)
+usr.bin/man	portable	
+usr.bin/mandoc	import	contrib/mandoc 50k lines ISC; FreeBSD's man needs it; recommend: include
+usr.bin/mdo	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/mesg	portable	
+usr.bin/mididump	kernel	FreeBSD MIDI devices
+usr.bin/ministat	portable	
+usr.bin/mkcsmapper	portable	
+usr.bin/mkcsmapper_static	portable	
+usr.bin/mkdep	portable	
+usr.bin/mkesdb	portable	
+usr.bin/mkesdb_static	portable	
+usr.bin/mkfifo	portable	
+usr.bin/mkimg	portable	
+usr.bin/mkstr	portable	
+usr.bin/mktemp	portable	
+usr.bin/mkuzip	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/morse	portable	
+usr.bin/msgs	portable	
+usr.bin/mt	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/nc	import	contrib/netcat 2k lines BSD; recommend: include
+usr.bin/ncal	portable	
+usr.bin/ncurses	import	contrib/ncurses 89k lines MIT-style; large, own releases, every host has it; recommend: exclude
+usr.bin/netstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/newgrp	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/nfsstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/nice	portable	
+usr.bin/nl	portable	
+usr.bin/nm	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/nohup	portable	
+usr.bin/number	portable	
+usr.bin/ofed	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/pagesize	portable	
+usr.bin/pamtest	kernel	FreeBSD PAM (not built by default)
+usr.bin/passwd	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/paste	portable	
+usr.bin/patch	portable	
+usr.bin/pathchk	portable	
+usr.bin/perror	portable	
+usr.bin/pom	portable	
+usr.bin/posixmqcontrol	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/posixshmcontrol	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/pr	portable	
+usr.bin/primes	portable	
+usr.bin/printenv	portable	
+usr.bin/printf	portable	
+usr.bin/proccontrol	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/procstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/protect	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/quota	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/random	portable	
+usr.bin/rctl	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/readelf	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/renice	portable	
+usr.bin/resizewin	portable	
+usr.bin/rev	portable	
+usr.bin/revoke	kernel	revoke(2), no Linux equivalent
+usr.bin/rpcgen	portable	
+usr.bin/rpcinfo	kernel	RPC, NIS or Hesiod system services
+usr.bin/rs	portable	
+usr.bin/runat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/rup	kernel	RPC, NIS or Hesiod system services
+usr.bin/ruptime	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/rusers	kernel	RPC, NIS or Hesiod system services
+usr.bin/rwall	kernel	RPC, NIS or Hesiod system services
+usr.bin/rwho	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/script	portable	
+usr.bin/sdiff	portable	
+usr.bin/sdiotool	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/sed	portable	
+usr.bin/seq	portable	
+usr.bin/showmount	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/size	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/smbutil	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/sockstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/soelim	portable	
+usr.bin/sort	portable	
+usr.bin/split	portable	
+usr.bin/ssh-copy-id	portable	
+usr.bin/stat	portable	
+usr.bin/stdbuf	portable	
+usr.bin/strings	toolchain	compiler, linker, binutils or ELF tool
+usr.bin/su	kernel	FreeBSD account database or privilege change, needs root
+usr.bin/systat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/tabs	portable	
+usr.bin/tail	portable	
+usr.bin/talk	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/tar	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/tcopy	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/tee	portable	
+usr.bin/telnet	import	contrib/telnet 16k lines BSD-3-Clause; recommend: include, later group
+usr.bin/tftp	portable	
+usr.bin/time	portable	
+usr.bin/tip	portable	
+usr.bin/top	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/touch	portable	
+usr.bin/tr	portable	
+usr.bin/true	portable	
+usr.bin/truncate	portable	
+usr.bin/truss	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/ts	import	contrib/ts 171 lines BSD; recommend: include
+usr.bin/tsort	portable	
+usr.bin/tty	portable	
+usr.bin/ul	portable	
+usr.bin/uname	portable	
+usr.bin/unexpand	portable	
+usr.bin/unifdef	import	contrib/unifdef 3.3k lines BSD-2-Clause; recommend: include
+usr.bin/uniq	portable	
+usr.bin/units	portable	
+usr.bin/unvis	import	contrib/vis and contrib/unvis, under 1k lines BSD; recommend: include
+usr.bin/unzip	import	contrib/libarchive 248k lines BSD-2-Clause; large, own portable releases; exclude (CLAUDE.md)
+usr.bin/usbhidaction	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/usbhidctl	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/users	portable	
+usr.bin/vacation	kernel	FreeBSD mail system (sendmail)
+usr.bin/vgrind	portable	
+usr.bin/vi	import	contrib/nvi 51k lines BSD-3-Clause; the standard FreeBSD vi; recommend: include
+usr.bin/vis	import	contrib/vis and contrib/unvis, under 1k lines BSD; recommend: include
+usr.bin/vmstat	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/vtfontcvt	portable	
+usr.bin/w	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/wall	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/wc	portable	
+usr.bin/wg	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/what	portable	
+usr.bin/whereis	portable	
+usr.bin/which	portable	
+usr.bin/who	portable	
+usr.bin/whois	portable	
+usr.bin/write	kernel	rwhod, utmpx or tty services of a multi-user host
+usr.bin/xargs	portable	
+usr.bin/xinstall	portable	
+usr.bin/xo	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xohtml	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xolint	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xopo	import	contrib/libxo 15k lines BSD-2-Clause; library needed by df, du, wc and others; recommend: include
+usr.bin/xstr	portable	
+usr.bin/xz	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
+usr.bin/xzdec	import	contrib/xz 52k lines 0BSD (tools and liblzma); recommend: include, needed by FreeBSD's own programs that link liblzma
+usr.bin/yacc	import	contrib/byacc, public domain; recommend: include
+usr.bin/yes	portable	
+usr.bin/ypcat	kernel	RPC, NIS or Hesiod system services
+usr.bin/ypmatch	kernel	RPC, NIS or Hesiod system services
+usr.bin/ypwhich	kernel	RPC, NIS or Hesiod system services
+usr.bin/zstd	import	sys/contrib/zstd BSD-3-Clause OR GPL-2.0; large, own releases; recommend: exclude the command, decide the library with gzip
+usr.sbin/ac	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/accton	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/acpi	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/adduser	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/apm	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/apmd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/arp	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/audit	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/auditd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/auditdistd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/auditreduce	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/authpf	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/autofs	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bhyve	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bhyvectl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bhyveload	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/binmiscctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blacklistctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blacklistd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blocklistctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/blocklistd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bluetooth	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/boot0cfg	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bootparamd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/boottrace	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bsdconfig	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bsdinstall	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/bsnmpd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/btxld	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/camdd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/cdcontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/certctl	portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/chkgrp	portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/chown	portable	chown and chgrp, general commands
+usr.sbin/chroot	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ckdist	portable	general commands
+usr.sbin/clear_locks	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/config	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/cpucontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/crashinfo	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/cron	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/crunch	portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/ctladm	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ctld	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/cxgbetool	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/daemon	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/dconschat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/devctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/devinfo	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/diskinfo	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/dumpcis	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/editmap	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/edquota	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efibootmgr	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efidp	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efitable	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efivar	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/efiwake	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/etcupdate	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/extattr	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/extattrctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdcontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdformat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdread	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fdwrite	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fifolog	portable	general commands
+usr.sbin/flowctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/freebsd-update	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fstyp	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ftp-proxy	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fwcontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/fwget	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/getfmac	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/getpmac	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/gpioctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/gssd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/gstat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/hyperv	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/i2c	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ifmcstat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/inetd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/iostat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/iovctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ip6addrctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ipfwpcap	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/iscsid	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/jail	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/jexec	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/jls	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/kbdcontrol	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/kbdmap	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/kldxref	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/lastlogin	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/lpr	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/lptcontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mailstats	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mailwrapper	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/makefs	portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/makemap	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/manctl	portable	general commands
+usr.sbin/memcontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mfiutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mixer	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mld6query	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mlx5tool	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mlxcontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mountd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mount_smbfs	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/moused	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mpsutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mptable	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mptutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/mtest	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ndp	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/newsyslog	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfscbd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsdumpstate	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsrevoke	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nfsuserd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ngctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nghook	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nmtree	portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/nologin	portable	general commands
+usr.sbin/nscd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ntp	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/nvram	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ofwdump	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pciconf	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/periodic	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pkg	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmc	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmcannotate	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/pmccontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmcstat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pmcstudy	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/pnfsdscopymr	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pnfsdsfile	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pnfsdskill	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pnpinfo	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/powerd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ppp	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pppctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/praliases	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/praudit	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/prometheus_sysctl_exporter	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pstat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pw	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/pwd_mkdb	portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/pwm	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/quot	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/quotaon	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rarpd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/repquota	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rip6query	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rmt	portable	general commands
+usr.sbin/route6d	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpcbind	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.lockd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.statd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.tlsclntd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.tlsservd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.umntall	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.yppasswdd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.ypupdated	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rpc.ypxfrd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rrenumd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtadvctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtadvd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtprio	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rtsold	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/rwhod	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sa	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sendmail	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/service	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/services_mkdb	portable	build and install tools FreeBSD already bootstraps on Linux and macOS
+usr.sbin/sesutil	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setaudit	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setfib	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setfmac	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/setpmac	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/smbmsg	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/snapinfo	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sndctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/spi	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/spkrtest	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/spray	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/syslogd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/sysrc	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdchk	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdmatch	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdrop	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpdump	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tcpsso	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/traceroute	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/traceroute6	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/trim	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/tzsetup	kernel	FreeBSD kernel, boot or console tool
+usr.sbin/uathload	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/uefisign	portable	image and build tools FreeBSD already builds on other hosts
+usr.sbin/ugidfw	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/uhsoctl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/unbound	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/usbconfig	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/usbdump	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/utx	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/valectl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/vidcontrol	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/vigr	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/vipw	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/virtual_oss	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wake	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/watch	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/watchdogd	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wlandebug	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wlanstat	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/wpa	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypbind	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypldap	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/yp_mkdb	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/yppoll	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/yppush	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypserv	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/ypset	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/zdump	portable	time zone compiler and dumper (tzcode import)
+usr.sbin/zic	portable	time zone compiler and dumper (tzcode import)
+usr.sbin/zonectl	kernel	system administration: kernel, devices, daemons, installation
+usr.sbin/zzz	kernel	system administration: kernel, devices, daemons, installation
+cddl/sbin/zfs	kernel	ZFS or DTrace (CDDL)
+cddl/sbin/zpool	kernel	ZFS or DTrace (CDDL)
+cddl/usr.bin/ctfconvert	toolchain	CTF debug-information tools for DTrace
+cddl/usr.bin/ctfdump	toolchain	CTF debug-information tools for DTrace
+cddl/usr.bin/ctfmerge	toolchain	CTF debug-information tools for DTrace
+cddl/usr.bin/zinject	kernel	ZFS or DTrace (CDDL)
+cddl/usr.bin/zstream	kernel	ZFS or DTrace (CDDL)
+cddl/usr.bin/ztest	kernel	ZFS or DTrace (CDDL)
+cddl/usr.libexec/zpool_influxdb	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/dtrace	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/lockstat	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/plockstat	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/zdb	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/zfsd	kernel	ZFS or DTrace (CDDL)
+cddl/usr.sbin/zhack	kernel	ZFS or DTrace (CDDL)
+gnu/usr.bin/dialog	import	contrib/dialog, LGPL; not built by default (MK_DIALOG=no)
+gnu/usr.bin/diff3	import	contrib/diff, GPL-2.0; built as FreeBSD 15.2 builds it (decided 2026-12-19)
