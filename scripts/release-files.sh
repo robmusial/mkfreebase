@@ -1,0 +1,138 @@
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#!/bin/sh
+#
+# release-files.sh: list the parts of the FreeBSD source tree that a
+# build of one group read, for the manifest of a release
+# (release/<group>.files).  build.sh runs it (build.sh manifest=group)
+# after the group, its tests and the test tools are built.
+#
+# The records it reads:
+# - the compiler's dependency files (.depend.*) in the object
+#   directory, for every source file and header compiled;
+# - bmake's .MAKE.MAKEFILES, for every Makefile and share/mk file
+#   read, in every directory built;
+# - "bmake -n install" of every directory built, for the headers it
+#   copies into the stage and the other files it installs;
+# - a short list of files that the build reads in other ways.
+#
+# For every file found, the whole directory holding it is listed, so
+# that a header another host includes next to it is there as well.
+# Each line of the output is one of:
+#   dir/    the directory and everything below it;
+#   dir/*   the files directly in the directory;
+#   file    one file.
+#
+# Usage: release-files.sh src makeobj wrapper dir ...
+# where the dirs are the FreeBSD directories that were built.
+
+set -eu
+
+src=$1 makeobj=$2 wrapper=$3
+shift 3
+
+tmp=${TMPDIR:-/tmp}/mkfb-files.$$
+trap 'rm -f "$tmp".*' EXIT INT TERM
+: > "$tmp.files"
+
+# Trees that the build uses whole: FreeBSD's make files, bmake's
+# sources (build.sh bootstraps bmake from them), FreeBSD's support for
+# building on other hosts and the mtree specifications.
+{
+	echo share/mk/
+	echo contrib/bmake/
+	echo tools/build/
+	echo etc/mtree/
+	# Read by build.sh, by compat/Makefile and by notices.sh, not
+	# compiled.
+	echo COPYRIGHT
+	echo sys/conf/newvers.sh
+	echo sys/sys/errno.h
+	echo lib/libc/gen/errlst.c
+	# The directories built, with their tests.
+	for d in "$@"; do
+		echo "$d/"
+	done
+} > "$tmp.fixed"
+
+# belowsrc: print the paths below $src among the words read, relative
+# to $src, without "//", "./" or "dir/.." in them.
+belowsrc()
+{
+	tr ' \t\\:"' '\n\n\n\n\n' | sed -n "s|^$src/||p" | awk '{
+		n = split($0, c, "/"); k = 0
+		for (i = 1; i <= n; i++) {
+			if (c[i] == "" || c[i] == ".")
+				continue
+			if (c[i] == ".." && k > 0 && p[k] != "..") {
+				k--
+				continue
+			}
+			p[++k] = c[i]
+		}
+		out = ""
+		for (i = 1; i <= k; i++)
+			out = out (i > 1 ? "/" : "") p[i]
+		if (out != "")
+			print out
+	}'
+}
+
+# 1. Dependency files.
+find "$makeobj" -name '.depend.*' -type f -exec cat {} + |
+    belowsrc >> "$tmp.files"
+
+# 2. Makefiles read, and 3. headers installed into the stage.
+for d in "$@"; do
+	[ -d "$src/$d" ] || continue
+	(cd "$src/$d" && "$wrapper" -V .MAKE.MAKEFILES 2>/dev/null) |
+	    belowsrc >> "$tmp.files" || true
+	(cd "$src/$d" && "$wrapper" -n MKFB_TESTS=yes \
+	    DESTDIR="$tmp.dest" install 2>/dev/null) |
+	    belowsrc >> "$tmp.files" || true
+done
+
+# Whole directories for the files found, except those below a tree
+# that is already listed whole.
+sed 's|/[^/]*$||' "$tmp.files" | sort -u |
+    while read -r dir; do
+	[ -d "$src/$dir" ] && echo "$dir/*"
+    done > "$tmp.dirs"
+cat "$tmp.fixed" "$tmp.dirs" | sort -u |
+    awk '
+	/\/$/ { trees[++n] = $0 }
+	{ lines[++m] = $0 }
+	END {
+		for (i = 1; i <= m; i++) {
+			l = lines[i]; keep = 1
+			for (j = 1; j <= n; j++)
+				if (l != trees[j] &&
+				    substr(l, 1, length(trees[j])) == trees[j]) {
+					keep = 0; break
+				}
+			if (keep)
+				print l
+		}
+	}'

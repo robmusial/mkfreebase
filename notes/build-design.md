@@ -50,7 +50,8 @@ same; `-p` sets the install root:
 | `-V var=value`, `-Z var` | set or unset a make variable |
 
 Operations run in the order given: `tools`, `stage`, `build[=group]`,
-`install[=group]`, `tests[=group]`, `test[=group]`, `check-patches`,
+`install[=group]`, `tests[=group]`, `test[=group]`,
+`notices[=group]`, `manifest[=group]`, `version`, `check-patches`,
 `bmake-tests`, `makewrapper`, `show-params`, `list-targets`,
 `list-groups`. The default group is `coreutils`.
 
@@ -64,11 +65,11 @@ The object directory holds:
 
 | Path | Contents |
 |---|---|
-| `tools/` | bmake, the wrapper `bmake-<target>`, FreeBSD's `install`, `mtree`, `yacc` |
+| `tools/` | bmake, the wrapper `bmake-<target>`, FreeBSD's `install`, `mtree`, `yacc`, `mktemp`, `gencat` |
 | `stage/` | headers and static libraries the programs build against |
 | `o/` | `MAKEOBJDIRPREFIX`: the objects of every directory |
 | `logs/<group>/` | one log per directory, `results`, test results |
-| `testroot/` | ATF and the installed tests |
+| `testroot/` | ATF, the test tools and the installed tests |
 
 ## bmake
 
@@ -143,12 +144,21 @@ its functions use the host's types.
 ## Build tools
 
 FreeBSD's `install(1)` (with libmd), `mtree(8)` (NetBSD's, as
-`usr.sbin/nmtree`, with libnetbsd) and `yacc(1)` (byacc) are built
-first and used by the build, as FreeBSD's bootstrap does. The host's
-`install` differs between systems; mtree creates FreeBSD's
-directories from `etc/mtree/BSD.*.dist` (flags `-deUW`, as FreeBSD's
-`_worldtmp`), which needs no root; macOS's `yacc` is bison and needs
-Xcode.
+`usr.sbin/nmtree`, with libnetbsd), `yacc(1)` (byacc), `mktemp(1)`
+and `gencat(1)` are built first and used by the build, as FreeBSD's
+bootstrap does. The host's `install` differs between systems; mtree
+creates FreeBSD's directories from `etc/mtree/BSD.*.dist` (flags
+`-deUW`, as FreeBSD's `_worldtmp`), which needs no root; macOS's
+`yacc` is bison and needs Xcode; sh's Makefile runs `mktemp -t`,
+which GNU mktemp reads differently; glibc's `gencat` rejects bc's
+UTF-8 catalogs.
+
+FreeBSD libraries that a host may lack are built into the stage when
+the feature tests do not find them: libedit (with `filecomplete.h`
+and `fn_complete2`, which sh uses and which macOS's libedit and the
+portable libedit lack) and libbz2 (grep; Fedora without
+bzip2-devel). The stage's libedit is linked with the host's terminal
+library.
 
 ## The compatibility layer
 
@@ -159,8 +169,10 @@ tried in this order of preference:
    `.PATH`: `fts.c`, `getbsize.c`, `strverscmp.c` (macOS),
    `check_utility_compat.c`, `humanize_number.c`, `_secure_path.c`,
    `login_cap.c`, `login_class.c`,
-   `contrib/libc-pwcache/pwcache.c`, and on Linux `dirname.c`,
-   `basename.c` and `stdio/mktemp.c`. Headers of
+   `contrib/libc-pwcache/pwcache.c`, the regex library
+   (`lib/libc/regex`, on every host, so that regular expressions are
+   FreeBSD's), `qsort.c` built as `qsort_s`, and on Linux
+   `dirname.c`, `basename.c` and `stdio/mktemp.c`. Headers of
    FreeBSD's that the programs need (`fts.h`, `login_cap.h`) are
    included from the FreeBSD tree by relative path, so that no other
    header of those directories comes into the include path.
@@ -198,9 +210,18 @@ What libmkfb covers, by host:
 | `FIODTYPE` | device numbers | native, mapped | |
 | `O_RESOLVE_BENEATH`, `AT_RESOLVE_BENEATH` | `openat2` | native | |
 | `O_SEARCH` | `O_PATH` | native | |
-| `chflags` family | clear only | `chflagsat` | |
-| `st_birthtim` | `st_ctim` (see below) | `st_birthtimespec` | |
-| `st_flags`, `st_gen` | spare members, always 0 | native | |
+| `chflags` family | `nodump`, `schg`, `sappnd` | `chflagsat` | `FS_IOC_SETFLAGS` |
+| `struct stat` with `st_birthtim`, `st_flags` | yes | native | `statx(2)`; struct renamed |
+| `struct dirent` with `d_namlen` | yes | native | struct renamed |
+| `strerror`, `perror`, err(3) and warn(3) | FreeBSD's messages | FreeBSD's messages | table generated from FreeBSD's `errlst.c` |
+| `extattr_*` | `user.`, `trusted.` | user namespace | the host's xattr calls |
+| `funopen`, `fropen`, `fwopen` | `fopencookie` | native | |
+| `qsort_s` | FreeBSD's | FreeBSD's | |
+| `tcsetsid` | `TIOCSCTTY` | `TIOCSCTTY` | as FreeBSD's libc |
+| `ppoll` | native | yes, not atomic | mask, `poll`, mask |
+| `getpwent_r` | native | yes | over `getpwent` |
+| `timespecsub` and the other timespec macros, `CLOCK_UPTIME` | yes | yes | |
+| `O_VERIFY`, `ALIGN` | yes | `O_VERIFY` | no veriexec: 0 |
 | `fts` | FreeBSD's | FreeBSD's | |
 | `login_cap`, login classes | FreeBSD's | FreeBSD's | |
 | `nl_langinfo(D_MD_ORDER)` | from `D_FMT` | native | |
@@ -212,9 +233,9 @@ What libmkfb covers, by host:
 | wide stdio on byte streams | yes | native | `getwc`, `putwchar` and the rest over the byte functions |
 | `dirname`, `basename`, `mkstemp` family | FreeBSD's | native | FreeBSD's sources |
 | `check_utility_compat` | FreeBSD's | FreeBSD's | the cross-build stub returns 1 |
-| `kqueue` | a descriptor; `kevent` fails | native | tail polls once a second, as on NFS |
+| `kqueue` | `EVFILT_READ`, `EVFILT_WRITE`, `EVFILT_VNODE` | native | epoll and inotify |
 | MAC labels, ACLs, `undelete`, `rtprio` | fail | fail | as FreeBSD without them |
-| terminal modes for stty | no bits | `VERASE2` | |
+| terminal modes for stty | `CCTS_OFLOW` and `CRTS_IFLOW` folded into `CRTSCTS` | `VERASE2` | |
 
 Casper: FreeBSD 15.2 has no `WITHOUT_CASPER` option any more, but
 its Casper headers keep inline fallbacks for builds without
@@ -258,18 +279,44 @@ its own programs (`_PATH_CP` and `_PATH_RM`, which mv runs) into the
 install root; paths of the host's system (the shell, devices) stay
 the host's. Others will follow as groups need them.
 
+The install also writes the group's notices file
+(`build.sh notices`, `scripts/notices.sh`) to
+`usr/share/doc/mkfreebase/<group>/NOTICES`. It is made from the
+compiler's dependency files of the build being installed: every
+source file and header compiled into the group's programs, the
+compatibility library and libegacy, without the tests. For each the
+first comment with a copyright notice is its notice; equal notices
+are printed once with their files, after the acknowledgements that
+licenses with an advertising clause require and the texts of
+mkfreebase's `LICENSE` and FreeBSD's `COPYRIGHT`. The GPL's text is
+added when a compiled file names it.
+
+Manual pages are FreeBSD's mdoc pages, installed as FreeBSD installs
+them (`usr/share/man/man1` and so on, gzip-compressed). Fedora's man
+(man-db with groff) and macOS's read them through `MANPATH`.
+
 ## Tests
 
 `build.sh tests` builds FreeBSD's ATF (libatf-c and libatf-c++ into
 the stage, atf-sh and atf-check into the test root) and each
 program's `tests` directory with `MK_TESTS`, and installs the tests
 below `testroot/usr/tests` as FreeBSD installs them below
-`/usr/tests`. `build.sh test` runs `scripts/tests.sh`, which reads
+`/usr/tests`. It also builds the group `testtools` (FreeBSD's sh,
+find, grep, sed, awk, jot, m4, cmp, xargs, bc, chflags, mtree,
+primes) and installs it below the test root only (decided
+2026-12-19), so that the tests call FreeBSD's programs and not the
+host's. `build.sh test` runs `scripts/tests.sh`, which reads
 each Kyuafile and runs the programs as Kyua would: each ATF test case
 in a directory of its own, with a clean environment, the install root
 first in `PATH`, no locale variables (the C locale, unless the test
 sets one) and `TZ=UTC`, a time limit with FreeBSD's timeout, and the
-case's cleanup afterwards. Cases that require root
+case's cleanup afterwards. `PATH` has the install root, then the test
+root, then the host's directories; ATF scripts run with FreeBSD's sh
+(`ATF_SHELL`), and so do TAP and plain test scripts that start with
+`#!/bin/sh`. When a case ends, what it left running is ended, as Kyua
+does: the case runs under a wrapper that writes its exit status and
+then sends SIGTERM to timeout(1), which passes it to all its
+descendants. Cases that require root
 or missing programs are skipped. Kyua itself (C++, Lua and SQLite) is
 not built.
 
@@ -277,27 +324,80 @@ not built.
 
 What the programs do differently from FreeBSD's, and why:
 
-- **Birth time on Linux:** `st_birthtim` is the inode change time
-  until libmkfb reads the birth time with `statx(2)`; `ls -U` sorts by
-  it and `stat` shows it.
-- **ACLs:** no ACLs are copied on either host (FreeBSD's programs see
-  no ACL support in `pathconf`). Linux's POSIX.1e ACLs and macOS's
-  extended ACLs can be added later.
+- **Birth time on Linux** comes from `statx(2)`. On a file system
+  that does not record it (`/proc`, some network file systems)
+  `st_birthtim` is `{-1, 0}`, as FreeBSD reports an unknown birth
+  time.
+- **File flags on Linux:** only `nodump`, `schg` (immutable) and
+  `sappnd` (append-only) exist; the other flags fail with
+  `EOPNOTSUPP`. Setting `schg` and `sappnd` needs
+  `CAP_LINUX_IMMUTABLE`.
+- **ACLs** are left out of the first release (decided 2026-12-19): no
+  ACLs are copied on either host (FreeBSD's programs see no ACL
+  support in `pathconf`).
+- **Extended attributes:** FreeBSD's user namespace is Linux's
+  `user.` and its system namespace Linux's `trusted.`; macOS has one
+  namespace, which is the user namespace, and an empty system
+  namespace.
+- **Error messages** are FreeBSD's on both hosts; an errno that
+  FreeBSD lacks keeps the host's message.
 - **SIGINFO on Linux** is `SIGPWR`; no terminal sends it, so `^T`
   does not show progress.
 - **Locale data** is the host's: `date` in `en_US.UTF-8` on Fedora
   uses the GNU C library's 12-hour format, where FreeBSD's locale has
   24 hours. In the C locale the output is FreeBSD's.
 - **timeout on macOS:** descendants whose parent exits go to launchd
-  and are out of reach (no subreaper).
+  and are out of reach (no subreaper). The test runner's cleanup of
+  what a case leaves running therefore reaches only processes whose
+  parent is still alive.
 - **factor** without OpenSSL headers (stock macOS) is built as FreeBSD
   builds it `WITHOUT_OPENSSL`, without numbers beyond 64 bits.
 - **dd** on macOS has no direct I/O (`O_DIRECT`); the data are the
   same.
-- **stty on Linux** does not build: FreeBSD's separate CTS and RTS
-  flow control bits have no faithful mapping to Linux's one
-  `CRTSCTS` (see "Open questions" in `CONSIDERATIONS.md`).
+- **stty on Linux:** Linux has one flag, `CRTSCTS`, for both
+  directions of hardware flow control, where FreeBSD has `cctsoflow`
+  and `crtsiflow`. Setting either sets both, and `stty -a` shows both
+  when either is set.
+- **tail -f on Linux** follows files with libmkfb's kqueue emulation
+  on inotify and epoll; on a network file system inotify may miss
+  changes made by other hosts, as kqueue does on FreeBSD's NFS
+  client.
+- **Manual pages:** FreeBSD's pages leave `.Os` empty for the
+  formatter to fill in. FreeBSD's mandoc puts the system's name in
+  the footer, and so does macOS's ("macOS 26.6"); groff on Fedora
+  prints "GNU". mandoc is part of a later group.
+- **ppoll on macOS** is not atomic (see the table above); sh's
+  `read -t` is its only user so far.
 - **id -A** is missing (`WITHOUT_AUDIT`); **id -M** and **id -c**
   fail as on FreeBSD without MAC or login classes.
 - **uptime** is missing from the coreutils group: `usr.bin/w`
   installs it and moves to the process tools group.
+
+## Releases
+
+A release is the source of one group (roadmap step 18):
+`mkfreebase-<group>-<version>.tar.xz`, made by
+`scripts/mkrelease.sh <group>` from the committed state (HEAD) of the
+repository and of the submodule. It holds the build infrastructure,
+the compatibility library and the patches, `NOTICES`, and the part of
+the FreeBSD tree that the manifest `release/<group>.files` lists, at
+the same path (`upstream/freebsd`), so that `build.sh` works the same
+from a release and from git.
+
+The manifest is made by `build.sh manifest=<group>`
+(`scripts/release-files.sh`) after the group, its tests and the test
+tools are built, on each target host; each run adds to it. It lists
+`share/mk`, `contrib/bmake`, `tools/build`, `etc/mtree` and the
+directories built, whole, and for every other file the build read
+(from the dependency files, bmake's `.MAKE.MAKEFILES` and the output
+of `bmake -n install`) the files directly in its directory.
+
+The version is `build.sh version`: FreeBSD's version from
+`sys/conf/newvers.sh` with the patch level and without a hyphen,
+and the revision in `release/REVISION` when it is above 0
+(`15.2`, `15.2p1`, `15.2_1`). The archive is reproducible with GNU
+tar (names sorted, owner 0, every file with the time of the commit).
+`CHECKSUM.SHA512-<name>` holds its SHA512 sum in the form of FreeBSD's
+`CHECKSUM.SHA512` files; `scripts/sign-release.sh` makes detached
+GnuPG signatures with the owner's key (roadmap step 20).
+

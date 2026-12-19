@@ -567,6 +567,17 @@ op_install()
 		note "not installed, not built:" \
 		    $(sed -n 's/^FAILED //p' "$results")
 	fi
+	# The notices file, with the programs (roadmap step 18).
+	op_notices "$g"
+	run mkdir -p "$dest/usr/share/doc/mkfreebase/$g"
+	if [ -n "$metalog" ]; then
+		run "$tooldir/bin/install" -U -M "$dest/METALOG" -D "$dest" \
+		    -m 444 "$objdir/logs/$g/NOTICES" \
+		    "$dest/usr/share/doc/mkfreebase/$g/NOTICES"
+	else
+		run "$tooldir/bin/install" -m 444 "$objdir/logs/$g/NOTICES" \
+		    "$dest/usr/share/doc/mkfreebase/$g/NOTICES"
+	fi
 	for d in $(sed -n 's/^ok //p' "$results"); do
 		# shellcheck disable=SC2086
 		if [ -n "$metalog" ]; then
@@ -659,6 +670,78 @@ op_test()
 	    $(sed -n 's/^ok //p' "$logdir/tests-results")
 }
 
+# notices g: write the notices file of group g from what this build
+# compiled (scripts/notices.sh) to $objdir/logs/<g>/NOTICES.  The
+# libraries build.sh stages for its tools are included: listing a
+# notice a program does not need is harmless, missing one is not.
+op_notices()
+{
+	local g=$1 d dirs
+	[ -f "$objdir/logs/$g/results" ] ||
+	    die "group $g is not built (build.sh build=$g)"
+	dirs="$makeobj/compat"
+	for d in tools/build lib/libmd lib/libnetbsd $(group_dirs "$g"); do
+		dirs="$dirs $("$wrapper" -C "$src/$d" -V .OBJDIR)"
+	done
+	# shellcheck disable=SC2086
+	sh "$top/scripts/notices.sh" "$top" "$src" \
+	    "mkfreebase-$g $(release_version)" $dirs \
+	    > "$objdir/logs/$g/NOTICES" ||
+	    die "notices of group $g failed"
+}
+
+# release_version: the version of a release from these sources:
+# FreeBSD's version with its patch level and without a hyphen (15.2,
+# 15.2p1), and mkfreebase's revision suffix from release/REVISION when
+# it is above 0 (15.2_1).  CONSIDERATIONS.md, "Install layout and
+# versioning", point 7.
+release_version()
+{
+	local rev branch v r
+	rev=$(sed -n 's/^REVISION="\(.*\)"/\1/p' "$src/sys/conf/newvers.sh")
+	branch=$(sed -n 's/^BRANCH="\(.*\)"/\1/p' "$src/sys/conf/newvers.sh")
+	case $branch in
+	RELEASE)	v=$rev ;;
+	RELEASE-p*)	v=$rev${branch#RELEASE-} ;;
+	*)		v=$rev.$(echo "$branch" | tr -d -- -) ;;
+	esac
+	r=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' \
+	    "$top/release/REVISION" 2>/dev/null || true)
+	[ -n "$r" ] && [ "$r" != 0 ] && v=${v}_$r
+	echo "$v"
+}
+
+# manifest: list the FreeBSD sources that the build of group g, its
+# tests and the build tools read (scripts/release-files.sh), and merge
+# them into release/<g>.files, the manifest of the release.  Run it on
+# each target host; the manifest is the union.
+op_manifest()
+{
+	local g=$1 d dirs m
+	[ -f "$objdir/logs/$g/tests-results" ] ||
+	    die "group $g and its tests are not built (build.sh build=$g tests=$g)"
+	dirs="tools/build lib/libmd usr.bin/xinstall lib/libnetbsd"
+	dirs="$dirs usr.sbin/nmtree usr.bin/yacc usr.bin/mktemp usr.bin/gencat"
+	dirs="$dirs lib/libedit lib/libbz2 lib/atf/libatf-c lib/atf/libatf-c++"
+	dirs="$dirs libexec/atf/atf-check libexec/atf/atf-sh bin/tests"
+	dirs="$dirs usr.bin/tests"
+	dirs="$dirs $(group_dirs "$g") $(group_dirs testtools)"
+	m=$top/release/$g.files
+	run mkdir -p "$top/release"
+	{
+		[ -f "$m" ] && sed -e '/^#/d' "$m"
+		sh "$top/scripts/release-files.sh" "$src" "$makeobj" \
+		    "$wrapper" $dirs
+	} | sort -u > "$objdir/manifest.new"
+	{
+		echo "# The FreeBSD sources in a release of group $g, made by"
+		echo "# build.sh manifest=$g on each target host.  dir/ is a"
+		echo "# whole tree, dir/* the files directly in dir."
+		cat "$objdir/manifest.new"
+	} > "$m"
+	note "manifest: $(grep -vc '^#' "$m") entries in $m"
+}
+
 op_show_params()
 {
 	cat <<PARAMS
@@ -688,6 +771,9 @@ for op in "$@"; do
 	install)	op_install "$arg" ;;
 	tests)		op_tests "$arg" ;;
 	test)		op_test "$arg" ;;
+	manifest)	op_manifest "$arg" ;;
+	notices)	op_notices "$arg" ;;
+	version)	release_version ;;
 	makewrapper)	bootstrap_bmake; write_wrapper; echo "$wrapper" ;;
 	check-patches)	op_check_patches ;;
 	bmake-tests)	bootstrap_bmake
