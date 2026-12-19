@@ -16,8 +16,11 @@ The aim is that every command behaves the same, with the same
 options, on every system it is installed on. That behaviour is
 FreeBSD's. A package's version is the FreeBSD release it comes from.
 
-Status: planning. Nothing builds yet. See `CONSIDERATIONS.md` for the
-decisions so far and `ROADMAP.md` for the steps.
+Status: early development, no release yet. The coreutils group
+(cat, ls, cp, date, sort and the rest) builds from FreeBSD 15.2 on
+Fedora Linux and macOS and passes most of FreeBSD's own tests. See
+`CONSIDERATIONS.md` for the decisions so far and `ROADMAP.md` for the
+steps.
 
 ## Scope
 
@@ -52,6 +55,19 @@ FreeBSD's source tree is a git submodule, pinned to a release tag.
 After cloning this repository:
 
     git submodule update --init --depth 1
+
+## Building
+
+A C compiler and a POSIX shell are needed. Where OpenSSL's headers
+are installed, factor uses OpenSSL for large numbers, as on FreeBSD;
+without them it is built as FreeBSD builds it without OpenSSL. Then:
+
+    ./build.sh tools build install
+
+builds the coreutils group and installs it below `$HOME/.local/mkfb`
+(`-p` chooses another directory). `./build.sh tests test` builds and
+runs FreeBSD's tests for it. `./build.sh -h` lists the operations and
+options; `notes/build-design.md` describes the build.
 
 ## License
 

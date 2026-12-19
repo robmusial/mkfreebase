@@ -36,19 +36,29 @@ SRCS+=		acl.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_file_rang
 		devname.c getosreldate.c iswrune.c kqueue.c langinfo.c \
 		loginclass.c lpathconf.c mac.c nextwctype.c passwd.c procctl.c \
 		qsort_b.c setutxdb.c signal.c statfs.c sysctl.c undelete.c utmpx.c \
-		darwin_sysctl.c dirent.c pipe2.c strftime.c
+		darwin_sysctl.c dirent.c pipe2.c strftime.c wstdio.c
 
 # From FreeBSD's C library and libutil, unchanged, where the host
 # lacks them.
 .PATH:		${SRCTOP}/lib/libc/gen ${SRCTOP}/lib/libutil
 .if ${.MAKE.OS} == "Linux"
 SRCS+=		getbsize.c
+# FreeBSD's dirname(3), basename(3) and mkstemp(3) family, under the
+# names compat/include/linux/libgen.h and stdlib.h give them.  The
+# open(2) flags the host lacks cannot be passed in, so they are zero
+# here, and the link-time warning for mktemp(3) is FreeBSD's only.
+SRCS+=		basename.c dirname.c
+.PATH:		${SRCTOP}/lib/libc/stdio
+SRCS+=		mktemp.c
+CFLAGS.mktemp.c+=	-DO_SHLOCK=0 -DO_EXLOCK=0 -DO_CLOFORK=0
+CFLAGS.mktemp.c+=	'-D__warn_references(sym,msg)='
 .endif
 .PATH:		${SRCTOP}/lib/libc/string
 .if ${.MAKE.OS} == "Darwin"
 SRCS+=		strverscmp.c
 .endif
 SRCS+=		_secure_path.c humanize_number.c login_cap.c login_class.c
+SRCS+=		check_utility_compat.c
 
 # FreeBSD's pwcache(3), as in libegacy, but built for the compatibility
 # headers' struct passwd (compat/include/linux/pwd.h).

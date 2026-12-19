@@ -7,13 +7,14 @@ facts the steps confirm.
 
 ## Current state (2026-12-19)
 
-- Planning. Nothing of the project's own builds yet; FreeBSD's
-  bootstrap stages and 115 of the portable programs build on Fedora
-  with FreeBSD's own tools (step 2).
-- Done: Phase 0 (steps 1 to 5).
-- Next: Phase 1, starting with step 6. The owner answered the
-  questions for it on 2026-12-19 (see "Decisions" in
-  `CONSIDERATIONS.md`).
+- The first milestone is reached: `build.sh` builds the coreutils
+  group from the unmodified FreeBSD 15.2 sources on Fedora (75 of 76
+  directories; stty fails) and on macOS (76 of 76), installs it below
+  `$HOME/.local/mkfb`, and runs FreeBSD's tests for it
+  (`notes/coreutils-review.md`). The patch set has three patches.
+- Done: Phases 0 to 4 (steps 1 to 17).
+- Next: Phase 5, step 18, after the owner has reviewed the result of
+  step 17.
 
 ## First milestone
 
@@ -93,20 +94,29 @@ on it.
    library starts (`libegacy` and the cross-build headers); how
    paths compiled into the programs follow the install root.
    Done when: the design and its reasons are in `CONSIDERATIONS.md`.
+   Done 2026-12-19: "Build design" in `CONSIDERATIONS.md`, with the
+   details in `notes/build-design.md`. Cross builds are refused until
+   step 23.
 7. **Package groups:** which programs form the coreutils equivalent,
    then the other groups.
    Done when: the coreutils group's program list is fixed.
+   Done 2026-12-19: `groups/coreutils`, 76 program directories and
+   two libraries. `w` and `uptime` move to the group of ps and top.
 8. **Install layout and versioning.** Decided: one install root, by
    default `$HOME/.local/mkfb`, with FreeBSD's layout inside;
    versions follow FreeBSD's -RELEASE and its patch levels, with a
    port-revision suffix (`15.2_1`) for the project's own revisions.
    See "Install layout and versioning" in `CONSIDERATIONS.md`.
    Done when: the layout is part of the build design (step 6).
+   Done 2026-12-19 (`notes/build-design.md`, "Installing").
 9. **Test strategy:** how FreeBSD's tests (the `tests` directory of
    each program; ATF, TAP and plain tests run by Kyua) run on
    another host against the built programs.
    Done when: one FreeBSD test program runs on Fedora against a
    binary built there.
+   Done 2026-12-19: FreeBSD's ATF is built into a test root, and
+   `scripts/tests.sh` runs ATF, TAP and plain test programs from the
+   Kyuafiles as Kyua would. Kyua itself is not built.
 
 ## Phase 2: build environment
 
@@ -114,10 +124,16 @@ on it.
     (`robs-m5`, aarch64).
     Done when: each host has a C compiler and the checkout with its
     submodule.
+    Done 2026-12-19: GCC on Fedora, Apple's clang on the Mac. The
+    Mac's checkout is a git repository that the workstation pushes
+    to over ssh (the GitHub repository is private), with the
+    submodule from FreeBSD's public mirror.
 11. **bmake on both hosts:** built from FreeBSD's `contrib/bmake` as
     `tools/build/make.py` does it, or the host's or pkgsrc's bmake.
     Choose one and document the bootstrap.
     Done when: the same bmake version runs on both hosts.
+    Done 2026-12-19: bmake 20251111 from `contrib/bmake`, built by
+    `build.sh` on both hosts (`notes/build-design.md`, "bmake").
 
 ## Phase 3: the portable build
 
@@ -125,18 +141,25 @@ on it.
     Makefile on both hosts.
     Done when: `echo` builds and installs below `$HOME/.local/mkfb`
     on both hosts.
+    Done 2026-12-19.
 13. **Compatibility library:** start from what step 6 chose; add
     functions and headers only as programs need them; keep a record
     of each host difference it covers.
     Done when: `cat`, `ls` and `cp` build unchanged on both hosts.
+    Done 2026-12-19: `compat/`; `cat` needs one patch.
 14. **Patch set:** a directory of small, recorded patches against
     FreeBSD files, each with the reason nothing else worked, and a
     script that applies and checks them.
     Done when: the patch set applies cleanly to the pinned release.
+    Done 2026-12-19: `patches/`, applied by `build.sh` into the
+    object directory and checked by `build.sh check-patches`; three
+    patches.
 
 ## Phase 4: first milestone
 
 15. **Build the coreutils group** on both hosts.
+    Done 2026-12-19: 75 of 76 on Fedora (not stty), 76 of 76 on
+    macOS.
 16. **Run FreeBSD's tests** for those programs on each host; record
     failures by cause (test assumes FreeBSD, real behaviour
     difference, compatibility bug). Some programs of the group have
@@ -144,11 +167,18 @@ on it.
     see `CONSIDERATIONS.md`); decide how those are checked against
     FreeBSD's behaviour, for example by comparing their output with a
     FreeBSD system's.
+    Done 2026-12-19: `notes/coreutils-review.md`. No known
+    compatibility bug is left; the remaining failures come from the
+    test environment (FreeBSD programs the tests call, the host's
+    `/bin/sh`, locale data) or from the kernel. Programs without
+    tests get project tests with outputs recorded on FreeBSD.
 17. **Review the result:** size of the patch set and of the
     compatibility library, and the list of failures. If the patch set
     is large, revise the approach before adding more programs.
     Done when: the review is written down and the decision to
     continue is recorded.
+    Done 2026-12-19: `notes/coreutils-review.md`; continue, for the
+    owner to confirm.
 
 ## Phase 5: first release
 

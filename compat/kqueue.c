@@ -26,20 +26,25 @@
  */
 
 /*
- * kqueue(2) and kevent(2) where the host lacks them: they fail with
- * ENOSYS (see compat/include/linux/sys/event.h).
+ * kqueue(2) and kevent(2) where the host lacks them (see
+ * compat/include/linux/sys/event.h).  kqueue(2) gives a descriptor
+ * that can be closed, and kevent(2) fails with ENOSYS.  Programs that
+ * have another way when kevent(2) fails, as tail -f has (it polls once
+ * a second, as for files on NFS), then take it; FreeBSD's programs
+ * that treat a failing kqueue(2) as fatal would otherwise stop.
  */
 #include <errno.h>
 #include <time.h>
 
 #ifdef __linux__
+#include <sys/epoll.h>
 #include <sys/event.h>
 
 int
 kqueue(void)
 {
-	errno = ENOSYS;
-	return (-1);
+
+	return (epoll_create1(EPOLL_CLOEXEC));
 }
 
 int

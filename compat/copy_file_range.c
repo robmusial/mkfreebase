@@ -26,10 +26,15 @@
  */
 
 /*
- * copy_file_range(2) where the host lacks it (macOS), with read(2) and
+ * copy_file_range(2) as FreeBSD's kernel does it: holes of a regular
+ * input file stay holes in the output where the output is extended.
+ * Linux's copy_file_range(2) writes the holes out as zeros on some
+ * file systems (tmpfs, ext4 without reflinks), and macOS has no
+ * copy_file_range(2): there the data are copied with read(2) and
  * write(2), or pread(2) and pwrite(2) when offsets are given.
  */
 #include <sys/types.h>
+#include <sys/stat.h>
 
 #include <errno.h>
 #include <stdlib.h>
@@ -37,10 +42,16 @@
 
 #include <mkfb_config.h>
 
-#ifndef MKFB_HAVE_COPY_FILE_RANGE
+#undef copy_file_range
 
-ssize_t
-copy_file_range(int infd, off_t *inoffp, int outfd, off_t *outoffp,
+ssize_t	mkfb_copy_file_range(int, off_t *, int, off_t *, size_t,
+	    unsigned int);
+
+#ifdef MKFB_HAVE_COPY_FILE_RANGE
+#define	copy_data	copy_file_range
+#else
+static ssize_t
+copy_data(int infd, off_t *inoffp, int outfd, off_t *outoffp,
     size_t len, unsigned int flags)
 {
 	char buf[64 * 1024];
@@ -84,5 +95,73 @@ copy_file_range(int infd, off_t *inoffp, int outfd, off_t *outoffp,
 		*outoffp += done;
 	return (done);
 }
+#endif
 
-#endif /* !MKFB_HAVE_COPY_FILE_RANGE */
+/* seekto fd off whence: the offset lseek(2) finds, keeping fd's own. */
+static off_t
+seekto(int fd, off_t off, int whence)
+{
+	off_t cur, rv;
+	int serrno;
+
+	if ((cur = lseek(fd, 0, SEEK_CUR)) == -1)
+		return (-1);
+	rv = lseek(fd, off, whence);
+	serrno = errno;
+	(void)lseek(fd, cur, SEEK_SET);
+	errno = serrno;
+	return (rv);
+}
+
+ssize_t
+mkfb_copy_file_range(int infd, off_t *inoffp, int outfd, off_t *outoffp,
+    size_t len, unsigned int flags)
+{
+	struct stat isb, osb;
+	off_t in, out, next;
+	size_t n;
+
+	if (flags != 0 || len == 0 || fstat(infd, &isb) != 0 ||
+	    fstat(outfd, &osb) != 0 || !S_ISREG(isb.st_mode) ||
+	    !S_ISREG(osb.st_mode))
+		return (copy_data(infd, inoffp, outfd, outoffp, len, flags));
+	in = inoffp != NULL ? *inoffp : lseek(infd, 0, SEEK_CUR);
+	out = outoffp != NULL ? *outoffp : lseek(outfd, 0, SEEK_CUR);
+	if (in == -1 || out == -1 || in < 0 || out < 0)
+		return (copy_data(infd, inoffp, outfd, outoffp, len, flags));
+	if (in >= isb.st_size)
+		return (0);
+	if ((next = seekto(infd, in, SEEK_DATA)) == -1) {
+		if (errno != ENXIO)
+			return (copy_data(infd, inoffp, outfd, outoffp, len,
+			    flags));
+		next = isb.st_size;
+	}
+	if (next > in) {
+		/*
+		 * A hole.  Past the end of the output it stays a hole;
+		 * over existing output it is written as zeros.
+		 */
+		n = (size_t)(next - in) < len ? (size_t)(next - in) : len;
+		if (out < osb.st_size)
+			return (copy_data(infd, inoffp, outfd, outoffp,
+			    (size_t)(osb.st_size - out) < n ?
+			    (size_t)(osb.st_size - out) : n, flags));
+		if (ftruncate(outfd, out + (off_t)n) != 0)
+			return (-1);
+		if (inoffp != NULL)
+			*inoffp = in + (off_t)n;
+		else if (lseek(infd, in + (off_t)n, SEEK_SET) == -1)
+			return (-1);
+		if (outoffp != NULL)
+			*outoffp = out + (off_t)n;
+		else if (lseek(outfd, out + (off_t)n, SEEK_SET) == -1)
+			return (-1);
+		return ((ssize_t)n);
+	}
+	/* Data, up to the next hole. */
+	if ((next = seekto(infd, in, SEEK_HOLE)) == -1 || next <= in)
+		next = isb.st_size;
+	n = (size_t)(next - in) < len ? (size_t)(next - in) : len;
+	return (copy_data(infd, inoffp, outfd, outoffp, n, flags));
+}

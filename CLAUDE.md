@@ -11,8 +11,9 @@ source packages that build with the host's C compiler and install
 without root, whatever the kernel or the system C library. It does
 not replace FreeBSD.
 
-The project is in planning; nothing builds yet. `ROADMAP.md` has the
-steps, with the current state and the next step at its top.
+The coreutils group builds on both first targets; there is no
+release yet. `ROADMAP.md` has the steps, with the current state and
+the next step at its top.
 `CONSIDERATIONS.md` has the decisions, their reasons, the open
 questions and the facts confirmed so far.
 

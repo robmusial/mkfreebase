@@ -27,8 +27,17 @@
 
 /*
  * mkfreebase: parts of FreeBSD's <unistd.h> that the host's may lack.
+ *
+ * FreeBSD's cross-build <unistd.h> defines check_utility_compat(3) as
+ * an inline function that always returns 1, which suits the bootstrap
+ * tools but puts expr(1) into its FreeBSD 4 mode for good.  That
+ * definition is renamed out of the way here; libmkfb has FreeBSD's
+ * own function (lib/libc/gen/check_utility_compat.c).
  */
+#define	check_utility_compat	mkfb_bootstrap_check_utility_compat
 #include_next <unistd.h>
+#undef	check_utility_compat
+int	check_utility_compat(const char *);
 
 #ifndef _MKFB_UNISTD_H_
 #define	_MKFB_UNISTD_H_
@@ -47,9 +56,14 @@ int	setloginclass(const char *);
 #ifdef __linux__
 int	setlogin(const char *);
 #endif
-#ifndef MKFB_HAVE_COPY_FILE_RANGE
-ssize_t	copy_file_range(int, off_t *, int, off_t *, size_t, unsigned int);
-#endif
+/*
+ * copy_file_range(2) that keeps holes, as FreeBSD's does
+ * (compat/copy_file_range.c).
+ */
+ssize_t	mkfb_copy_file_range(int, off_t *, int, off_t *, size_t,
+	    unsigned int);
+#undef	copy_file_range
+#define	copy_file_range	mkfb_copy_file_range
 
 /*
  * pathconf(2) names for ACLs.  The values are not names the host

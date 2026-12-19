@@ -60,8 +60,13 @@ openat2_beneath(int dirfd, const char *path, int flags, mode_t mode)
 
 	memset(&how, 0, sizeof(how));
 	how.flags = (uint64_t)flags;
+	/*
+	 * openat2(2) fails with EINVAL on mode bits beyond the permissions,
+	 * which open(2) and FreeBSD's kernel ignore; cp(1) passes st_mode
+	 * with the file type in it.
+	 */
 	if (flags & (O_CREAT | O_TMPFILE))
-		how.mode = mode;
+		how.mode = mode & 07777;
 	how.resolve = RESOLVE_BENEATH;
 	fd = (int)syscall(SYS_openat2, dirfd, path, &how, sizeof(how));
 	if (fd == -1 && errno == EXDEV)

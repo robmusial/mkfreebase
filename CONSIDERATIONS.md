@@ -224,6 +224,58 @@ As the owner stated them on 2026-12-19:
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
 
+## Build design (roadmap step 6, 2026-12-19)
+
+The design as built in Phases 1 to 4; the details and the reasons
+are in `notes/build-design.md`, the results in
+`notes/coreutils-review.md`. Choices made under the owner's
+instruction of 2026-12-19 to go on by recommendation:
+
+- **One entry point, `build.sh`,** with operations (`tools`,
+  `stage`, `build`, `install`, `tests`, `test`, `check-patches` and
+  others) and the options decided earlier. bmake 20251111 is built
+  from `contrib/bmake` on every host; the host's bmake is not used.
+- **FreeBSD's `share/mk` is hooked through `mk/`,** ahead of it in
+  bmake's search path, as `tools/build/mk` does: `mk/bsd.prog.mk` and
+  `mk/bsd.lib.mk` include FreeBSD's and add the project's settings
+  before and after. No FreeBSD Makefile is changed, and
+  `BOOTSTRAPPING` is not set.
+- **FreeBSD's libraries are built static into a stage directory**
+  and never installed: libegacy from `tools/build`, libmkfb, and the
+  group's libraries (libsbuf, libxo). Installed programs link them
+  statically and the host's C library dynamically.
+- **FreeBSD's `install`, `mtree` and `yacc` are build tools,** built
+  first, as FreeBSD's bootstrap does. Directories come from
+  `etc/mtree/BSD.*.dist`.
+- **The compatibility library, libmkfb,** prefers FreeBSD's own
+  sources compiled unchanged (fts, pwcache, login_cap, mktemp and
+  others), then headers that add to the host's with
+  `#include_next`, then the project's own functions, each behind a
+  feature test of `compat/tests.sh`. Host functions whose behaviour
+  must differ are renamed to libmkfb's in the headers (`statfs`,
+  `getpwnam`, `strftime`, the wide stdio functions on glibc).
+- **Casper is left out** by building with `WITH_CASPER` undefined,
+  which FreeBSD's headers support with inline fallbacks; the
+  programs behave the same without the sandbox.
+- **Build options follow the host where FreeBSD has an option for
+  it:** `WITHOUT_OPENSSL` where the host has no OpenSSL headers
+  (stock macOS; factor is then built as FreeBSD builds it without
+  OpenSSL), `WITHOUT_AUDIT` everywhere.
+- **Patches** live in `patches/<dir>/<file>.patch` and are applied to
+  a copy in the object directory, never to the FreeBSD tree.
+- **Paths compiled into the programs** that name FreeBSD's own
+  programs point into the install root (`_PATH_CP` and `_PATH_RM` so
+  far); the host's system paths stay the host's.
+- **Tests** run with a project runner, `scripts/tests.sh`, that
+  reads the Kyuafiles; Kyua is not built.
+- **`usr.bin/w` and `uptime` move out of the coreutils group** to the
+  group of ps and top, as they read the process table through
+  libkvm.
+- **stty is left out on Linux** until its flow-control flags have a
+  faithful mapping (see "Open questions").
+- **The Mac's checkout** is a git repository the workstation pushes
+  to over ssh, because the GitHub repository is private.
+
 ## Install layout and versioning
 
 The owner asked for a recommendation and answered it on 2026-12-19
@@ -353,8 +405,38 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-For the owner: none at present (all questions of 2026-12-19 are
-decided, see "Decisions").
+For the owner, from Phases 1 to 4 (2026-12-19):
+
+1. **The approach:** the review of step 17 recommends continuing with
+   Phase 5 (`notes/coreutils-review.md`). Confirm, or revise.
+2. **Tools for the tests:** build FreeBSD's sh, jot, find, grep,
+   sed, bc, mtree, chflags, stdbuf and nc for the test root, and run
+   the tests with FreeBSD's sh, before their own groups are done?
+   Recommended: yes, as most remaining failures come from the
+   host's versions.
+3. **stty on Linux:** FreeBSD has separate CTS and RTS flow control
+   (`CCTS_OFLOW`, `CRTS_IFLOW`), Linux one flag (`CRTSCTS`). Options:
+   a small patch to `print.c` and `modes.c` that treats the two as
+   one on Linux, or values in the compatibility headers that map
+   both to `CRTSCTS` and report them together. Recommended: the
+   header mapping, with the difference recorded.
+4. **kqueue on Linux:** tail -f polls once a second. Write a small
+   emulation of kqueue's file events with inotify in libmkfb, or use
+   the libkqueue project as a host library (its license and
+   packaging not yet checked; macOS has kqueue). Recommended: the
+   small emulation, for tail's needs only.
+5. **Birth time on Linux:** `st_birthtim` is the change time now.
+   Read the real birth time with `statx(2)` in libmkfb's `stat`
+   family? Recommended: yes.
+6. **ACLs:** cp, mv and ls see no ACL support on either host. Map
+   FreeBSD's POSIX.1e ACL calls to Linux's (`libacl`) and macOS's
+   extended ACLs, or leave ACLs out of the first release?
+   Recommended: leave them out of the first release.
+7. **`HAVE_NBTOOL_CONFIG_H`** is still defined for every
+   compilation, as FreeBSD's bootstrap defines it, though only a few
+   NetBSD-derived sources (mtree) need it. Keep it, or define it only
+   for those directories? Recommended: only for those directories,
+   after checking that nothing else changes.
 
 ## Prior art to study
 

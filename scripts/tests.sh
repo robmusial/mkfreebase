@@ -1,0 +1,297 @@
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# tests.sh: run FreeBSD's tests of some directories against the
+# programs in an install root, without Kyua (roadmap step 9).  The
+# test programs are those that "build.sh tests" installed below the
+# test root; their Kyuafiles name them and their interface:
+#
+#   atf_test_program    ATF test cases (atf-sh scripts or C programs)
+#   tap_test_program    a TAP stream on standard output
+#   plain_test_program  passes when it exits with status 0
+#
+# Each ATF test case runs in a directory of its own, with a clean
+# environment, the install root first in PATH and a time limit, as
+# Kyua runs it.  The results go to a file with one line per test case:
+#
+#   directory <TAB> program <TAB> case <TAB> result <TAB> reason
+#
+# where result is passed, failed, skipped, expected_failure or broken.
+#
+# With -L, the standard output and error of each case that did not
+# pass are kept below that directory.
+#
+# Usage: tests.sh -T testroot -R installroot -o results [-L logdir]
+#            [-t seconds] directory ...
+
+set -u
+
+testroot=
+root=
+out=
+limit=300
+logdir=
+while getopts "L:o:R:T:t:" opt; do
+	case $opt in
+	L)	logdir=$OPTARG ;;
+	o)	out=$OPTARG ;;
+	R)	root=$OPTARG ;;
+	T)	testroot=$OPTARG ;;
+	t)	limit=$OPTARG ;;
+	*)	echo "usage: tests.sh -T testroot -R root -o results dir ..." >&2
+		exit 2 ;;
+	esac
+done
+shift $((OPTIND - 1))
+[ -n "$testroot" ] && [ -n "$root" ] && [ -n "$out" ] || {
+	echo "tests.sh: -T, -R and -o are required" >&2
+	exit 2
+}
+
+# The test cases run in directories of their own: make the paths
+# absolute.
+case $testroot in /*) ;; *) testroot=$(pwd)/$testroot ;; esac
+case $root in /*) ;; *) root=$(pwd)/$root ;; esac
+
+atfsh=$testroot/usr/libexec/atf-sh
+tpath=$root/bin:$root/usr/bin:$root/sbin:$root/usr/sbin
+tpath=$tpath:/usr/bin:/bin:/usr/sbin:/sbin
+# FreeBSD's timeout(1) from the install root limits each test case.
+tmo=$root/bin/timeout
+[ -x "$tmo" ] || tmo=$root/usr/bin/timeout
+work=${TMPDIR:-/tmp}/mkfb-tests.$$
+mkdir -p "$work" || exit 1
+# scrub dir: remove a directory that test cases left unreadable or
+# with file flags set (chflags(1) where the host has it).
+scrub()
+{
+	chflags -R 0 "$1" 2>/dev/null
+	chmod -R u+rwx "$1" 2>/dev/null
+	rm -rf "$1"
+}
+trap 'scrub "$work"' EXIT INT TERM
+: > "$out"
+
+# result dir prog case result reason
+result()
+{
+	printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" >> "$out"
+}
+
+# keep workdir dir prog case result: keep the output of a case that did
+# not pass, when -L names a directory for it.
+keep()
+{
+	local k
+	[ -n "$logdir" ] || return 0
+	case $5 in
+	passed|skipped|expected_failure) return 0 ;;
+	esac
+	k=$logdir/$(echo "$2" | tr / _)/$3.$4
+	mkdir -p "$k" && cp "$1/.stdout" "$1/.stderr" "$k/" 2>/dev/null
+	return 0
+}
+
+# runenv home command ...: run a command in the environment a test case
+# gets, with home as its home and temporary directory.
+runenv()
+{
+	local h=$1
+	shift
+	env -i HOME="$h" TMPDIR="$h" PATH="$tpath" TZ=UTC \
+	    USER="$(id -un)" LOGNAME="$(id -un)" SHELL=/bin/sh \
+	    __RUNNING_INSIDE_ATF_RUN=internal-yes-value \
+	    ATF_SHELL=/bin/sh \
+	    ATF_LIBEXECDIR="$testroot/usr/libexec" \
+	    ATF_PKGDATADIR="$testroot/usr/share/atf" \
+	    "$@"
+}
+
+# list_atf program: print "case<TAB>requirements" for each test case.
+list_atf()
+{
+	local prog=$1
+	if head -c 2 "$prog" | grep -q '#!'; then
+		runenv "$work" "$atfsh" "$prog" -l
+	else
+		runenv "$work" "$prog" -l
+	fi | awk '
+		/^ident: / { if (id != "") print id "\t" req; id = $2; req = "" }
+		/^require\.user: / { req = req " user=" $2 }
+		/^require\.progs: / { sub(/^require\.progs: /, ""); req = req " progs=" $0 }
+		/^timeout: / { req = req " timeout=" $2 }
+		END { if (id != "") print id "\t" req }'
+}
+
+# run_atf dir program: run every test case of an ATF test program.
+run_atf()
+{
+	local d=$1 p=$2 prog srcdir id req w res reason t p2 missing
+	srcdir=$testroot/usr/tests/$d
+	prog=$srcdir/$p
+	list_atf "$prog" > "$work/cases" 2> "$work/list.err" || true
+	if [ ! -s "$work/cases" ]; then
+		result "$d" "$p" "-" broken \
+		    "cannot list the test cases: $(head -1 "$work/list.err")"
+		return
+	fi
+	while IFS='	' read -r id req; do
+		case " $req " in
+		*" user=root "*)
+			if [ "$(id -u)" != 0 ]; then
+				result "$d" "$p" "$id" skipped "requires root"
+				continue
+			fi ;;
+		*" user=unprivileged "*)
+			;;
+		esac
+		missing=
+		for p2 in $(echo "$req" | sed -n 's/.*progs=\([^=]*\).*/\1/p'); do
+			case $p2 in
+			/*) [ -x "$p2" ] || missing="$missing $p2" ;;
+			*)  PATH=$tpath command -v "$p2" > /dev/null 2>&1 ||
+			    missing="$missing $p2" ;;
+			esac
+		done
+		if [ -n "$missing" ]; then
+			result "$d" "$p" "$id" skipped "requires$missing"
+			continue
+		fi
+		t=$(echo "$req" | sed -n 's/.*timeout=\([0-9]*\).*/\1/p')
+		[ -n "$t" ] && [ "$t" -gt 0 ] || t=$limit
+		w=$work/run
+		scrub "$w"
+		mkdir -p "$w"
+		if head -c 2 "$prog" | grep -q '#!'; then
+			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" "$atfsh" \
+			    "$prog" -r "$w/.result" -s "$srcdir" "$id" \
+			    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
+		else
+			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" "$prog" \
+			    -r "$w/.result" -s "$srcdir" "$id" \
+			    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
+		fi
+		if [ -s "$w/.result" ]; then
+			res=$(head -1 "$w/.result")
+			reason=${res#*: }
+			[ "$reason" = "$res" ] && reason=
+			res=${res%%:*}
+			res=${res%%(*}
+		else
+			res=broken
+			reason="no result; $(tail -1 "$w/.stderr" | cut -c1-200)"
+		fi
+		case $res in
+		expected_*)	res=expected_failure ;;
+		esac
+		result "$d" "$p" "$id" "$res" "$(echo "$reason" | tr '\t\n' '  ')"
+		keep "$w" "$d" "$p" "$id" "$res"
+		# Cleanup, as Kyua runs it after each case.
+		if head -c 2 "$prog" | grep -q '#!'; then
+			(cd "$w" && runenv "$w" "$tmo" -s KILL 60 "$atfsh" \
+			    "$prog" -s "$srcdir" "$id:cleanup" \
+			    > /dev/null 2>&1 < /dev/null)
+		fi
+	done < "$work/cases"
+}
+
+# run_tap dir program
+run_tap()
+{
+	local d=$1 p=$2 srcdir w n ok
+	srcdir=$testroot/usr/tests/$d
+	w=$work/run
+	scrub "$w"
+	mkdir -p "$w"
+	(cd "$w" && runenv "$w" "$tmo" -s KILL "$limit" "$srcdir/$p" \
+	    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
+	awk -v d="$d" -v p="$p" '
+		/^ok / || /^not ok / {
+			ok = ($1 == "ok");
+			line = $0; sub(/^(not )?ok /, "", line);
+			n = line; sub(/[ \t].*/, "", n);
+			res = ok ? "passed" : "failed";
+			reason = "";
+			if (match(line, /# *(SKIP|skip)/)) {
+				res = "skipped"; reason = substr(line, RSTART);
+			} else if (match(line, /# *(TODO|todo)/)) {
+				res = ok ? "passed" : "expected_failure";
+				reason = substr(line, RSTART);
+			} else if (!ok) {
+				reason = line; sub(/^[0-9]+[ \t-]*/, "", reason);
+			}
+			gsub(/\t/, " ", reason);
+			printf "%s\t%s\t%s\t%s\t%s\n", d, p, n, res, reason;
+			count++
+		}
+		END { if (count == 0) printf "%s\t%s\t-\tbroken\tno TAP output\n", d, p }
+	' "$w/.stdout" >> "$out"
+	if awk -F '\t' -v d="$d" -v p="$p" '$1 == d && $2 == p &&
+	    ($4 == "failed" || $4 == "broken") { f = 1 } END { exit !f }' \
+	    "$out"; then
+		keep "$w" "$d" "$p" - failed
+	fi
+}
+
+# run_plain dir program
+run_plain()
+{
+	local d=$1 p=$2 srcdir w
+	srcdir=$testroot/usr/tests/$d
+	w=$work/run
+	scrub "$w"
+	mkdir -p "$w"
+	if (cd "$w" && runenv "$w" "$tmo" -s KILL "$limit" "$srcdir/$p" \
+	    > "$w/.stdout" 2> "$w/.stderr" < /dev/null); then
+		result "$d" "$p" "-" passed ""
+	else
+		result "$d" "$p" "-" failed "exit status $?"
+		keep "$w" "$d" "$p" - failed
+	fi
+}
+
+for d in "$@"; do
+	k=$testroot/usr/tests/$d/Kyuafile
+	if [ ! -f "$k" ]; then
+		result "$d" "-" "-" broken "no Kyuafile"
+		continue
+	fi
+	sed -n 's/^\([a-z]*\)_test_program{name="\([^"]*\)".*/\1 \2/p' "$k" |
+	while read -r kind p; do
+		case $kind in
+		atf)	run_atf "$d" "$p" ;;
+		tap)	run_tap "$d" "$p" ;;
+		plain)	run_plain "$d" "$p" ;;
+		*)	result "$d" "$p" "-" broken "unknown interface $kind" ;;
+		esac
+	done
+done
+
+awk -F '\t' '{ n[$4]++; t++ }
+    END {
+	printf "%d test cases:", t;
+	for (r in n) printf " %d %s", n[r], r;
+	printf "\n"
+    }' "$out"

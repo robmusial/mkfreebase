@@ -95,7 +95,7 @@ Operations, run in order:
                    libraries into the stage directory
   build[=group]    build the group's programs (default group: coreutils)
   install[=group]  install the group below the install root
-  tests[=group]    build the group's tests and the test tools
+  tests[=group]    build the group's tests and FreeBSD's ATF
   test[=group]     run the group's tests against the installed programs
   makewrapper      write the bmake wrapper and print its path
   show-params      print the settings
@@ -533,6 +533,72 @@ op_install()
 	done
 }
 
+# tests: build FreeBSD's ATF (the libraries into the stage, atf-sh and
+# atf-check into the test root) and the group's tests, and install the
+# tests below the test root, $objdir/testroot/usr/tests, as FreeBSD
+# installs them below /usr/tests.  Only programs that built are
+# considered.
+op_tests()
+{
+	local g=$1 d testroot logdir results log
+	op_tools
+	testroot=$objdir/testroot
+	logdir=$objdir/logs/$g
+	results=$logdir/results
+	[ -f "$results" ] || die "group $g is not built (build.sh build=$g)"
+	if [ ! -f "$stage/usr/lib/libprivateatf-c++.a" ] ||
+	    [ ! -x "$testroot/usr/libexec/atf-sh" ]; then
+		note "tests: FreeBSD's ATF"
+		mtree_dirs BSD.usr.dist "$testroot/usr"
+		for d in lib/atf/libatf-c lib/atf/libatf-c++; do
+			mk "$d" -j "$jobs" MK_MAN=no all
+			mk "$d" MK_MAN=no DESTDIR="$stage" install
+		done
+		for d in libexec/atf/atf-check libexec/atf/atf-sh; do
+			mk "$d" -j "$jobs" MK_MAN=no all
+			mk "$d" MK_MAN=no DESTDIR="$testroot" install
+		done
+	fi
+	mtree_dirs BSD.tests.dist "$testroot/usr/tests"
+	# Files the tests of a whole tree share (usr.bin's regress.m4).
+	for d in bin/tests usr.bin/tests; do
+		(cd "$src/$d" && "$wrapper" MKFB_TESTS=yes MK_MAN=no \
+		    DESTDIR="$testroot" install) > /dev/null 2>&1 ||
+		    note "tests: $d did not install"
+	done
+	rm -f "$logdir/tests-results"
+	for d in $(sed -n 's/^ok //p' "$results"); do
+		[ -d "$src/$d/tests" ] || continue
+		log=$logdir/tests_$(echo "$d" | tr / _).log
+		if (cd "$src/$d/tests" &&
+		    "$wrapper" -j "$jobs" MKFB_TESTS=yes MK_MAN=no all &&
+		    "$wrapper" MKFB_TESTS=yes MK_MAN=no DESTDIR="$testroot" \
+		    install) > "$log" 2>&1; then
+			echo "ok $d"
+		else
+			echo "FAILED $d"
+		fi >> "$logdir/tests-results"
+	done
+	note "tests: $(grep -c '^ok' "$logdir/tests-results") built," \
+	    "$(grep -c '^FAILED' "$logdir/tests-results") failed;" \
+	    "see $logdir/tests-results"
+}
+
+# test: run the group's tests against the programs in the install
+# root, with scripts/tests.sh.
+op_test()
+{
+	local g=$1 testroot logdir
+	testroot=$objdir/testroot
+	logdir=$objdir/logs/$g
+	[ -f "$logdir/tests-results" ] ||
+	    die "tests of group $g are not built (build.sh tests=$g)"
+	rm -rf "$logdir/test-failures"
+	sh "$top/scripts/tests.sh" -T "$testroot" -R "$destdir$root" \
+	    -o "$logdir/test-results.tsv" -L "$logdir/test-failures" \
+	    $(sed -n 's/^ok //p' "$logdir/tests-results")
+}
+
 op_show_params()
 {
 	cat <<PARAMS
@@ -560,8 +626,8 @@ for op in "$@"; do
 	stage)		op_tools ;;
 	build)		op_build "$arg" ;;
 	install)	op_install "$arg" ;;
-	tests)		op_tools; sh "$top/scripts/tests.sh" build "$wrapper" "$src" "$top" "$arg" ;;
-	test)		sh "$top/scripts/tests.sh" run "$wrapper" "$src" "$top" "$arg" "$destdir$root" "$objdir" ;;
+	tests)		op_tests "$arg" ;;
+	test)		op_test "$arg" ;;
 	makewrapper)	bootstrap_bmake; write_wrapper; echo "$wrapper" ;;
 	check-patches)	op_check_patches ;;
 	bmake-tests)	bootstrap_bmake
