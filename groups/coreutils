@@ -76,7 +76,11 @@ usr.bin/seq
 usr.bin/sort
 usr.bin/split
 usr.bin/stat		# readlink
-usr.bin/stdbuf
+# usr.bin/stdbuf is left out of the first release: it loads FreeBSD's
+# lib/libstdbuf, a shared library, by the literal path
+# /usr/lib/libstdbuf.so through LD_PRELOAD.  It needs shared libraries
+# from share/mk on both hosts, a patch for the path below the install
+# root, and on macOS DYLD_INSERT_LIBRARIES.
 usr.bin/tail
 usr.bin/tee
 usr.bin/touch

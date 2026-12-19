@@ -93,8 +93,10 @@ lib/libc/db/mpool/*
 lib/libc/db/recno/*
 lib/libc/gen/*
 lib/libc/gen/errlst.c
+lib/libc/include/*
 lib/libc/locale/*
 lib/libc/regex/*
+lib/libc/stdio/*
 lib/libc/stdlib/*
 lib/libc/string/*
 lib/libcapsicum/*
@@ -117,6 +119,7 @@ sbin/*
 sbin/md5/
 share/mk/
 sys/amd64/include/*
+sys/arm64/include/*
 sys/conf/newvers.sh
 sys/crypto/chacha20/*
 sys/crypto/sha2/*
@@ -132,6 +135,7 @@ sys/ufs/ufs/*
 sys/x86/include/*
 tests/*
 tools/build/
+tools/install.sh
 usr.bin/*
 usr.bin/awk/
 usr.bin/basename/

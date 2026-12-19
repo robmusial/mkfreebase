@@ -46,6 +46,7 @@
 #include <linux/openat2.h>
 
 #undef openat
+#undef open
 #undef unlinkat
 #undef fchmodat
 #undef fchownat
@@ -73,21 +74,56 @@ openat2_beneath(int dirfd, const char *path, int flags, mode_t mode)
 	return (fd);
 }
 
+/*
+ * Opening a socket fails with ENXIO on Linux and with EOPNOTSUPP on
+ * FreeBSD, where tee(1) and others take EOPNOTSUPP as the sign to
+ * connect(2) to the socket instead.
+ */
+static int
+socket_errno(int dirfd, const char *path, int fd)
+{
+	struct stat sb;
+	int serrno;
+
+	if (fd != -1 || errno != ENXIO)
+		return (fd);
+	serrno = errno;
+	if (fstatat(dirfd, path, &sb, 0) == 0 && S_ISSOCK(sb.st_mode))
+		errno = EOPNOTSUPP;
+	else
+		errno = serrno;
+	return (-1);
+}
+
 int
 mkfb_openat(int dirfd, const char *path, int flags, ...)
 {
 	va_list ap;
 	mode_t mode = 0;
 
-	if (flags & O_CREAT) {
+	if (flags & (O_CREAT | O_TMPFILE)) {
 		va_start(ap, flags);
 		mode = (mode_t)va_arg(ap, int);
 		va_end(ap);
 	}
 	if (flags & O_RESOLVE_BENEATH)
-		return (openat2_beneath(dirfd, path,
-		    flags & ~O_RESOLVE_BENEATH, mode));
-	return (openat(dirfd, path, flags, mode));
+		return (socket_errno(dirfd, path, openat2_beneath(dirfd, path,
+		    flags & ~O_RESOLVE_BENEATH, mode)));
+	return (socket_errno(dirfd, path, openat(dirfd, path, flags, mode)));
+}
+
+int
+mkfb_open(const char *path, int flags, ...)
+{
+	va_list ap;
+	mode_t mode = 0;
+
+	if (flags & (O_CREAT | O_TMPFILE)) {
+		va_start(ap, flags);
+		mode = (mode_t)va_arg(ap, int);
+		va_end(ap);
+	}
+	return (mkfb_openat(AT_FDCWD, path, flags, mode));
 }
 
 /*

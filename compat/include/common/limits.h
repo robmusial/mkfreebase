@@ -50,5 +50,15 @@
 #ifndef SIZE_T_MAX
 #define	SIZE_T_MAX	__SIZE_MAX__
 #endif
+/*
+ * off_t is a signed 64-bit type on both hosts, as on FreeBSD.  FreeBSD's
+ * cross-build headers give OFF_MAX as UINT64_MAX on Linux
+ * (tools/build/cross-build/include/linux/limits.h), with which dd's
+ * check for an offset that overflows never fires.
+ */
+#undef	OFF_MAX
+#undef	OFF_MIN
+#define	OFF_MAX		__INT64_MAX__
+#define	OFF_MIN		(-__INT64_MAX__ - 1)
 
 #endif /* !_MKFB_LIMITS_H_ */

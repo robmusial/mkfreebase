@@ -96,7 +96,15 @@ tmo=$root/bin/timeout
 [ -x "$tmo" ] || tmo=$root/usr/bin/timeout
 # shellcheck disable=SC2016
 reap='"$@"; s=$?; echo $s > "$0"; kill -TERM $PPID 2>/dev/null; exit $s'
-work=${TMPDIR:-/tmp}/mkfb-tests.$$
+# The cases run below $TMPDIR, or /var/tmp when it is not set: /tmp is
+# tmpfs on Fedora, where reading a hole through a shared mapping
+# allocates it (FreeBSD's cmp(1) maps files), so that cp's tests of
+# sparse files would see their files filled in.
+if [ -z "${TMPDIR:-}" ] && [ -d /var/tmp ] && [ -w /var/tmp ]; then
+	work=/var/tmp/mkfb-tests.$$
+else
+	work=${TMPDIR:-/tmp}/mkfb-tests.$$
+fi
 mkdir -p "$work" || exit 1
 # scrub dir: remove a directory that test cases left unreadable or
 # with file flags set (chflags(1) where the host has it).

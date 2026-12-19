@@ -71,6 +71,9 @@ int	chflags(const char *, unsigned long);
 int	lchflags(const char *, unsigned long);
 int	fchflags(int, unsigned long);
 int	chflagsat(int, const char *, unsigned long, int);
+/* On a descriptor opened with O_SEARCH (O_PATH) as well (compat/opath.c). */
+int	mkfb_fchmod(int, mode_t);
+int	mkfb_futimens(int, const struct timespec[2]);
 __END_DECLS
 
 #undef	stat
@@ -81,6 +84,10 @@ __END_DECLS
 #define	lstat		mkfb_lstat
 #define	fstat		mkfb_fstat
 #define	fstatat		mkfb_fstatat
+#undef	fchmod
+#undef	futimens
+#define	fchmod		mkfb_fchmod
+#define	futimens	mkfb_futimens
 
 #define	st_birthtimespec	st_birthtim
 #define	st_birthtime		st_birthtim.tv_sec

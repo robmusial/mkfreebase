@@ -619,14 +619,15 @@ op_tests()
 	mtree_dirs BSD.tests.dist "$testroot/usr/tests"
 	# FreeBSD's programs that the tests call (sh, find, grep and the
 	# rest of groups/testtools), below the test root only.
+	# The build is incremental: it costs little when they are built,
+	# and it rebuilds them after check_inputs has removed the objects.
 	if [ "$g" != testtools ]; then
-		[ -f "$objdir/logs/testtools/results" ] ||
-		    op_build testtools ||
+		op_build testtools ||
 		    note "tests: some of the test tools did not build"
 		mtree_dirs BSD.root.dist "$testroot"
 		for d in $(sed -n 's/^ok //p' \
 		    "$objdir/logs/testtools/results"); do
-			mk "$d" MK_MAN=no DESTDIR="$testroot" install \
+			(mk "$d" MK_MAN=no DESTDIR="$testroot" install) \
 			    > /dev/null 2>&1 ||
 			    note "tests: $d did not install"
 		done
@@ -732,7 +733,7 @@ op_manifest()
 		[ -f "$m" ] && sed -e '/^#/d' "$m"
 		sh "$top/scripts/release-files.sh" "$src" "$makeobj" \
 		    "$wrapper" $dirs
-	} | sort -u > "$objdir/manifest.new"
+	} | LC_ALL=C sort -u > "$objdir/manifest.new"
 	{
 		echo "# The FreeBSD sources in a release of group $g, made by"
 		echo "# build.sh manifest=$g on each target host.  dir/ is a"

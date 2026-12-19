@@ -61,12 +61,23 @@
 #endif
 
 int	mkfb_openat(int, const char *, int, ...);
+int	mkfb_open(const char *, int, ...);
 int	mkfb_unlinkat(int, const char *, int);
 int	mkfb_fchmodat(int, const char *, mode_t, int);
 int	mkfb_fchownat(int, const char *, uid_t, gid_t, int);
 int	mkfb_utimensat(int, const char *, const struct timespec *, int);
 
 #define	openat		mkfb_openat
+/*
+ * Function-like, so that struct members named open are left alone;
+ * not in C++, where calls such as stream.open() would be rewritten.
+ * A call through a member, p->open(), would be rewritten too; none of
+ * the sources built has one.
+ */
+#ifndef __cplusplus
+#undef	open
+#define	open(...)	mkfb_open(__VA_ARGS__)
+#endif
 #define	unlinkat	mkfb_unlinkat
 #define	fchmodat	mkfb_fchmodat
 #define	fchownat	mkfb_fchownat

@@ -68,6 +68,9 @@ trap 'rm -f "$tmp".*' EXIT INT TERM
 	# Read by build.sh, by compat/Makefile and by notices.sh, not
 	# compiled.
 	echo COPYRIGHT
+	# FreeBSD's install(1) in sh, used until FreeBSD's own install(1)
+	# is built.
+	echo tools/install.sh
 	echo sys/conf/newvers.sh
 	echo sys/sys/errno.h
 	echo lib/libc/gen/errlst.c
@@ -81,12 +84,12 @@ trap 'rm -f "$tmp".*' EXIT INT TERM
 # to $src, without "//", "./" or "dir/.." in them.
 belowsrc()
 {
-	tr ' \t\\:"' '\n\n\n\n\n' | sed -n "s|^$src/||p" | awk '{
+	tr ' \t\\:"' '\n\n\n\n\n' | awk '/^\// {
 		n = split($0, c, "/"); k = 0
 		for (i = 1; i <= n; i++) {
 			if (c[i] == "" || c[i] == ".")
 				continue
-			if (c[i] == ".." && k > 0 && p[k] != "..") {
+			if (c[i] == ".." && k > 0) {
 				k--
 				continue
 			}
@@ -94,10 +97,9 @@ belowsrc()
 		}
 		out = ""
 		for (i = 1; i <= k; i++)
-			out = out (i > 1 ? "/" : "") p[i]
-		if (out != "")
-			print out
-	}'
+			out = out "/" p[i]
+		print out
+	}' | sed -n "s|^$src/||p"
 }
 
 # 1. Dependency files.

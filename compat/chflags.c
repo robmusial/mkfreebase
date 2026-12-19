@@ -47,6 +47,9 @@
 
 #include <linux/fs.h>
 
+int	mkfb_is_opath(int);
+void	mkfb_fd_path(char *, size_t, int);
+
 #define	UF_NODUMP	0x00000001
 #define	SF_IMMUTABLE	0x00020000
 #define	SF_APPEND	0x00040000
@@ -124,6 +127,21 @@ fchflags(int fd, unsigned long flags)
 	if (flags & ~(unsigned long)MAPPED) {
 		errno = EOPNOTSUPP;
 		return (-1);
+	}
+	/* An O_SEARCH (O_PATH) descriptor allows no ioctl: reopen it. */
+	if (mkfb_is_opath(fd)) {
+		char path[32];
+		int rfd, rv, serrno;
+
+		mkfb_fd_path(path, sizeof(path), fd);
+		if ((rfd = open(path, O_RDONLY | O_NONBLOCK | O_NOCTTY |
+		    O_CLOEXEC)) == -1)
+			return (-1);
+		rv = setfd(rfd, flags);
+		serrno = errno;
+		(void)close(rfd);
+		errno = serrno;
+		return (rv);
 	}
 	return (setfd(fd, flags));
 }

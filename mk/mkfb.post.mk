@@ -49,8 +49,13 @@ _MKFB_RELDIR=	${RELDIR}
 .else
 _MKFB_RELDIR=	${.CURDIR:S,^${MKFB_TOP}/,,}
 .endif
+# They go into STATIC_CFLAGS, which share/mk's compile rule puts
+# before CFLAGS (bsd.suffixes.mk) and which FreeBSD's own make files
+# leave unset.  Prepending to CFLAGS with := would expand CFLAGS here,
+# and with it share/mk's per-target parts (-MD for the dependency
+# files, per-file warning flags) while .TARGET is still empty.
 .if exists(${MKFB_TOP}/compat/override/${_MKFB_RELDIR})
-CFLAGS:=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR} ${CFLAGS}
+STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR}
 .endif
 
 # A directory with patches (patches/${RELDIR}) builds the patched files
@@ -69,6 +74,18 @@ CFLAGS+=	-I${MKFB_TOP}/compat/include/${_MKFB_OS} \
 CFLAGS+=	-I${MKFB_STAGE}/usr/include
 .if ${_MKFB_OS} == "linux"
 CFLAGS+=	-I${_MKFB_CB}/linux -D_GNU_SOURCE=1
+# FreeBSD's wint_t is signed (int), glibc's unsigned int, and FreeBSD's
+# code compares wint_t values with negative constants: the regex
+# engine's NONCHAR(c), (c) <= OUT with OUT below 0, took every
+# character for a non-character, so that no bracket expression
+# matched.  glibc takes the type from the compiler's __WINT_TYPE__;
+# C compilations get FreeBSD's type and limits.  Size and calling
+# convention are the same, so calls into glibc are unaffected.
+# STATIC_CFLAGS is in the C compile rule only: in C++ the type is
+# part of mangled names, and CXXFLAGS derives from CFLAGS.
+STATIC_CFLAGS+=	-U__WINT_TYPE__ -D__WINT_TYPE__=int \
+		-U__WINT_MAX__ -D__WINT_MAX__=__INT_MAX__ \
+		-U__WINT_MIN__ '-D__WINT_MIN__=(-__INT_MAX__-1)'
 .else
 CFLAGS+=	-I${_MKFB_CB}/mac -D_DARWIN_C_SOURCE=1
 .endif

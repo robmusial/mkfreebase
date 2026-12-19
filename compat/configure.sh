@@ -68,4 +68,11 @@ echo "#ifndef _MKFB_CONFIG_H_"
 echo "#define _MKFB_CONFIG_H_"
 . "$(dirname "$0")/tests.sh"
 echo "#endif"
-} > "$out.tmp" && mv "$out.tmp" "$out"
+} > "$out.tmp" || exit 1
+# Replace the header only when it changes: every source that includes
+# it depends on it, and a new time stamp would rebuild them all.
+if cmp -s "$out.tmp" "$out"; then
+	rm -f "$out.tmp"
+else
+	mv "$out.tmp" "$out"
+fi

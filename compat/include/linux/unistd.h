@@ -36,6 +36,17 @@
 
 #include <sys/types.h>
 
+__BEGIN_DECLS
 int	initgroups(const char *, gid_t);
+__END_DECLS
+
+/* On a descriptor opened with O_SEARCH (O_PATH) as well (compat/opath.c). */
+#ifndef MKFB_UNISTD_REAL
+__BEGIN_DECLS
+int	mkfb_fchown(int, uid_t, gid_t);
+__END_DECLS
+#undef	fchown
+#define	fchown		mkfb_fchown
+#endif
 
 #endif /* !_MKFB_LINUX_UNISTD_H_ */

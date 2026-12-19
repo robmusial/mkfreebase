@@ -70,8 +70,14 @@ __END_DECLS
 #define	err_set_exit(ef)	mkfb_err_set_exit(ef)
 #define	err(...)		mkfb_err(__VA_ARGS__)
 #define	verr(...)		mkfb_verr(__VA_ARGS__)
+/*
+ * Not in C++: libc++ constructs std::errc values as errc(n), which a
+ * macro of that name would rewrite.  C++ code gets the host's errc.
+ */
+#ifndef __cplusplus
 #define	errc(...)		mkfb_errc(__VA_ARGS__)
 #define	verrc(...)		mkfb_verrc(__VA_ARGS__)
+#endif
 #define	errx(...)		mkfb_errx(__VA_ARGS__)
 #define	verrx(...)		mkfb_verrx(__VA_ARGS__)
 #define	warn(...)		mkfb_warn(__VA_ARGS__)
