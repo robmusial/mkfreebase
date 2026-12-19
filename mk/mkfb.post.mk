@@ -92,6 +92,17 @@ CXXFLAGS+=	${CFLAGS:M-[ID]*:N-Werror*}
 CFLAGS+=	-Wno-error=incompatible-pointer-types
 .endif
 
+# install(1) reads from_sb.st_flags uninitialized when the source is
+# "-" or /dev/stdin (usr.bin/xinstall/xinstall.c, install(): from_sb
+# is filled only for named files) and passes it to fchflags(2).  On
+# FreeBSD the stack happens to hold zero there, so the file gets no
+# flags; on macOS it got uchg.  Zeroing local variables gives
+# FreeBSD's behaviour without a patch.  A FreeBSD bug, to be reported
+# when the owner decides.
+.if ${_MKFB_RELDIR} == "usr.bin/xinstall"
+CFLAGS+=	-ftrivial-auto-var-init=zero
+.endif
+
 # Catch functions the compatibility library lacks at compile time, not
 # as implicit declarations.
 CFLAGS+=	-Werror=implicit-function-declaration -Werror=implicit-int \

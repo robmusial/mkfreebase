@@ -33,11 +33,14 @@ Results of the last run:
 
 | Host | Cases | Passed | Failed | Broken | Skipped | Expected failures |
 |---|---|---|---|---|---|---|
-| Fedora | FEDORA_TOTAL | FEDORA_PASSED | FEDORA_FAILED | FEDORA_BROKEN | FEDORA_SKIPPED | 4 |
+| Fedora | 1002 | 895 | 47 | 0 | 56 | 4 |
 | macOS | 911 | 825 | 41 | 2 | 39 | 4 |
 
 The cases are skipped because they require root or programs that are
-not installed (FreeBSD's `require.progs`).
+not installed (FreeBSD's `require.progs`). After these runs, the
+runner's cleanup fix and the xinstall fix below made `cp`'s `unrfile`
+and install's `digest` (Fedora) and `stdin` (macOS) pass; the tables
+show the runs before them.
 
 ### Compatibility bugs found by the tests, all fixed
 
@@ -69,6 +72,14 @@ came from the compatibility library or the runner, and are fixed:
 - **tail -f stopped with "kqueue: Function not implemented".**
   `kqueue()` now returns a descriptor and `kevent()` fails, so tail
   polls once a second, as FreeBSD's tail does on NFS.
+- **install from a pipe left the file immutable on macOS.** A bug in
+  FreeBSD's source: `install()` in `usr.bin/xinstall/xinstall.c`
+  fills `from_sb` only for named files, and for `-` or `/dev/stdin`
+  passes its uninitialized `st_flags` to `fchflags(2)`. On FreeBSD
+  the stack holds zero there; on macOS the file got `uchg`. xinstall
+  is built with `-ftrivial-auto-var-init=zero` (`mk/mkfb.post.mk`),
+  which gives FreeBSD's behaviour without a patch. Not reported to
+  FreeBSD (the owner's decision).
 - **The runner:** paths made absolute; the shared file `regress.m4`
   of `usr.bin/tests` installed, which the TAP tests need; no
   `LC_ALL` (Kyua sets none, and `LC_ALL` overrode the tests' own
@@ -96,6 +107,10 @@ came from the compatibility library or the runner, and are fixed:
   wc's tests use `C.UTF-8`, which macOS lacks.
 - *Host file system:* `du -A` on APFS counts sparse files
   differently.
+- *How the run was started:* timeout's `exit_numbers` failed once on
+  Fedora when the whole run was started as a background job, in which
+  bash ignores `SIGINT` and `SIGQUIT` and atf-sh then prints those
+  traps; it passes when the run is started in the foreground.
 
 **Real behaviour differences from the host's kernel:**
 
@@ -110,6 +125,12 @@ came from the compatibility library or the runner, and are fixed:
 - *tail's broken pipe test* expects tail to see `EPIPE` and print
   "tail: stdout"; on both hosts tail dies of `SIGPIPE`. Not yet
   explained.
+
+**Messages of the host's C library:** `strerror(3)` is the host's,
+so error messages differ in wording where the C libraries differ:
+for `EILSEQ`, wc prints glibc's "Invalid or incomplete multibyte or
+wide character" where FreeBSD prints "Illegal byte sequence"
+(wc's `invalid` case, Fedora).
 
 **Compatibility bugs left:** none known from the tests. stty on
 Linux is a build failure, not a test failure.

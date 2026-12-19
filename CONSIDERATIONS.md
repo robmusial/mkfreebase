@@ -437,6 +437,13 @@ For the owner, from Phases 1 to 4 (2026-12-19):
    NetBSD-derived sources (mtree) need it. Keep it, or define it only
    for those directories? Recommended: only for those directories,
    after checking that nothing else changes.
+8. **Error messages:** `strerror(3)` and with it err(3) and warn(3)
+   give the host C library's wording, which differs from FreeBSD's
+   for some errors (`EILSEQ` on glibc: "Invalid or incomplete
+   multibyte or wide character" for "Illegal byte sequence"). Take
+   FreeBSD's message table into libmkfb so that messages are
+   FreeBSD's on every host? Recommended: yes, as "behave as FreeBSD
+   does" covers messages that scripts and tests match.
 
 ## Prior art to study
 

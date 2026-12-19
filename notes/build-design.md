@@ -113,6 +113,10 @@ after. mkfreebase's `mk/` does the same, without `BOOTSTRAPPING`:
   the link line, the host's archiver, and a check that no installed
   program is built against FreeBSD's kernel or libc headers (the same
   rule as FreeBSD's `Makefile.boot`).
+- `mk/mkfb.post.mk` also holds the few per-directory settings: a
+  warning that is not an error for nmtree, and zeroed local
+  variables for xinstall, which reads one uninitialized (see
+  `notes/coreutils-review.md`).
 - `mk/src.conf`: FreeBSD's build options for other systems
   (`WITH_INSTALL_AS_USER`, `WITHOUT_TESTS` unless tests are built,
   `WITHOUT_AUDIT`, `WITHOUT_MACHDEP_OPTIMIZATIONS` and others), and
