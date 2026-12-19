@@ -1,0 +1,20 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: bin/cat/cat.c
+Same license as the file it changes.
+
+cat -v resynchronises after an invalid multibyte sequence by clearing
+the conversion state inside FreeBSD's FILE (fp->_mbstate).  No other C
+library has that member, so the file does not compile elsewhere.  Clear
+it on FreeBSD only; elsewhere the C library keeps its own state.
+
+--- a/bin/cat/cat.c
++++ b/bin/cat/cat.c
+@@ -348,7 +348,9 @@
+ 				if (ferror(fp) && errno == EILSEQ) {
+ 					clearerr(fp);
+ 					/* Resync attempt. */
++#ifdef __FreeBSD__
+ 					memset(&fp->_mbstate, 0, sizeof(mbstate_t));
++#endif
+ 					if ((ch = getc(fp)) == EOF)
+ 						break;
+ 					wch = ch;

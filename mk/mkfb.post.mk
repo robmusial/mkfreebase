@@ -42,13 +42,31 @@ _MKFB_CB=	${SRCTOP}/tools/build/cross-build/include
 # Per-directory overrides, for configuration headers that FreeBSD
 # generated for itself (lib/libxo/libxo/xo_config.h): they come before
 # the directory's own include path.
-.if exists(${MKFB_TOP}/compat/override/${RELDIR})
-CFLAGS:=	-I${MKFB_TOP}/compat/override/${RELDIR} ${CFLAGS}
+# The compatibility library's own directory is outside SRCTOP; its
+# overrides are in compat/override/compat.
+.if !empty(RELDIR)
+_MKFB_RELDIR=	${RELDIR}
+.else
+_MKFB_RELDIR=	${.CURDIR:S,^${MKFB_TOP}/,,}
+.endif
+.if exists(${MKFB_TOP}/compat/override/${_MKFB_RELDIR})
+CFLAGS:=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR} ${CFLAGS}
 .endif
 
+# A directory with patches (patches/${RELDIR}) builds the patched files
+# from its object directory; their own headers stay in .CURDIR.
+.if exists(${MKFB_TOP}/patches/${RELDIR})
+CFLAGS+=	-I${.CURDIR}
+.endif
+
+# FreeBSD's tools/build (libegacy) is built as FreeBSD builds it, with
+# its cross-build headers only: it comes before the feature tests and
+# the compatibility library, and its functions use the host's types.
+.if ${_MKFB_RELDIR} != "tools/build"
 CFLAGS+=	-I${MKFB_TOP}/compat/include/${_MKFB_OS} \
-		-I${MKFB_TOP}/compat/include/common \
-		-I${MKFB_STAGE}/usr/include
+		-I${MKFB_TOP}/compat/include/common
+.endif
+CFLAGS+=	-I${MKFB_STAGE}/usr/include
 .if ${_MKFB_OS} == "linux"
 CFLAGS+=	-I${_MKFB_CB}/linux -D_GNU_SOURCE=1
 .else
@@ -65,6 +83,14 @@ CFLAGS+=	-I${_MKFB_CB}/common -DHAVE_NBTOOL_CONFIG_H=1
 CFLAGS+=	-UWITH_CASPER -UHAVE_CASPER
 CFLAGS+=	-DMKFB_ROOT=\"${MKFB_ROOT}\"
 CXXFLAGS+=	${CFLAGS:M-[ID]*:N-Werror*}
+
+# NetBSD's mtree (contrib/mtree, built as usr.sbin/nmtree) declares its
+# fts(3) comparison function for the host's fts unless it is built on
+# FreeBSD; libmkfb has FreeBSD's fts, whose function type adds a
+# const.  The two types have the same representation.
+.if ${_MKFB_RELDIR} == "usr.sbin/nmtree"
+CFLAGS+=	-Wno-error=incompatible-pointer-types
+.endif
 
 # Catch functions the compatibility library lacks at compile time, not
 # as implicit declarations.

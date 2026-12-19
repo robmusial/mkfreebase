@@ -1,0 +1,412 @@
+/*-
+ * Copyright (c) 2026 Rob Musial
+ * Author: Rob Musial <rob@musials.net>
+ * SPDX-License-Identifier: BSD-2-Clause
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * FreeBSD's statfs(2), fstatfs(2), getfsstat(2) and getmntinfo(3) on
+ * Linux (see compat/include/linux/sys/statfs.h).  The mounted file
+ * systems come from /proc/self/mountinfo, the numbers from statvfs(3).
+ */
+#ifdef __linux__
+
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/statvfs.h>
+#include <sys/sysmacros.h>
+
+#include <errno.h>
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include <sys/mount.h>
+
+#undef statfs
+#undef fstatfs
+#undef getfsstat
+#undef getmntinfo
+#undef fhstat
+#undef getfh
+
+struct mnt {
+	dev_t	dev;
+	char	type[MFSNAMELEN];
+	char	from[MNAMELEN];
+	char	on[MNAMELEN];
+	uint64_t flags;
+};
+
+/* File systems whose data is not on this machine. */
+static const char *const remote[] = {
+	"9p", "afs", "ceph", "cifs", "coda", "fuse.sshfs", "gfs2",
+	"glusterfs", "lustre", "ncpfs", "nfs", "nfs4", "ocfs2", "smb3",
+	"smbfs", "virtiofs", NULL
+};
+
+/* Undo the octal escapes of /proc/self/mountinfo (\040 and others). */
+static void
+unescape(char *s)
+{
+	char *d = s;
+
+	while (*s != '\0') {
+		if (s[0] == '\\' && s[1] >= '0' && s[1] <= '3' &&
+		    s[2] >= '0' && s[2] <= '7' && s[3] >= '0' && s[3] <= '7') {
+			*d++ = (char)((s[1] - '0') << 6 | (s[2] - '0') << 3 |
+			    (s[3] - '0'));
+			s += 4;
+		} else
+			*d++ = *s++;
+	}
+	*d = '\0';
+}
+
+static uint64_t
+mount_flags(const char *opts, const char *type, const char *on)
+{
+	char buf[1024], *o, *p;
+	uint64_t flags = MNT_LOCAL;
+	int i;
+
+	(void)strlcpy(buf, opts, sizeof(buf));
+	for (p = buf; (o = strsep(&p, ",")) != NULL;) {
+		if (strcmp(o, "ro") == 0)
+			flags |= MNT_RDONLY;
+		else if (strcmp(o, "nosuid") == 0)
+			flags |= MNT_NOSUID;
+		else if (strcmp(o, "noexec") == 0)
+			flags |= MNT_NOEXEC;
+		else if (strcmp(o, "noatime") == 0)
+			flags |= MNT_NOATIME;
+		else if (strcmp(o, "sync") == 0)
+			flags |= MNT_SYNCHRONOUS;
+		else if (strcmp(o, "nosymfollow") == 0)
+			flags |= MNT_NOSYMFOLLOW;
+	}
+	for (i = 0; remote[i] != NULL; i++)
+		if (strcmp(type, remote[i]) == 0)
+			flags &= ~MNT_LOCAL;
+	if (strcmp(on, "/") == 0)
+		flags |= MNT_ROOTFS;
+	return (flags);
+}
+
+/*
+ * Read the mount table.  Returns the number of entries, or -1; *mp is
+ * allocated and must be freed.
+ */
+static int
+read_mounts(struct mnt **mp)
+{
+	char *line = NULL, *f[32], *p, opts[1024];
+	size_t cap = 0;
+	struct mnt *m = NULL, *n;
+	int count = 0, size = 0, nf, sep;
+	unsigned int maj, min;
+	FILE *fp;
+
+	if ((fp = fopen("/proc/self/mountinfo", "re")) == NULL)
+		return (-1);
+	while (getline(&line, &cap, fp) > 0) {
+		line[strcspn(line, "\n")] = '\0';
+		for (nf = 0, p = line; nf < 32 && (f[nf] = strsep(&p, " ")) !=
+		    NULL; nf++)
+			;
+		for (sep = 6; sep < nf && strcmp(f[sep], "-") != 0; sep++)
+			;
+		if (nf < 10 || sep + 2 >= nf ||
+		    sscanf(f[2], "%u:%u", &maj, &min) != 2)
+			continue;
+		if (count == size) {
+			size = size ? size * 2 : 64;
+			if ((n = realloc(m, size * sizeof(*m))) == NULL) {
+				free(m);
+				free(line);
+				(void)fclose(fp);
+				return (-1);
+			}
+			m = n;
+		}
+		unescape(f[4]);
+		unescape(f[sep + 2]);
+		n = &m[count++];
+		memset(n, 0, sizeof(*n));
+		n->dev = makedev(maj, min);
+		(void)strlcpy(n->type, f[sep + 1], sizeof(n->type));
+		(void)strlcpy(n->from, f[sep + 2], sizeof(n->from));
+		(void)strlcpy(n->on, f[4], sizeof(n->on));
+		/* Per-mount options, then the super block's. */
+		(void)snprintf(opts, sizeof(opts), "%s,%s", f[5],
+		    sep + 3 < nf ? f[sep + 3] : "");
+		n->flags = mount_flags(opts, n->type, n->on);
+	}
+	free(line);
+	(void)fclose(fp);
+	*mp = m;
+	return (count);
+}
+
+static void
+fill(struct statfs *sf, const struct mnt *m, const struct statvfs *sv)
+{
+	memset(sf, 0, sizeof(*sf));
+	sf->f_version = STATFS_VERSION;
+	if (m != NULL) {
+		sf->f_flags = m->flags;
+		(void)strlcpy(sf->f_fstypename, m->type,
+		    sizeof(sf->f_fstypename));
+		(void)strlcpy(sf->f_mntfromname, m->from,
+		    sizeof(sf->f_mntfromname));
+		(void)strlcpy(sf->f_mntonname, m->on, sizeof(sf->f_mntonname));
+		memcpy(&sf->f_fsid, &m->dev, sizeof(m->dev) <
+		    sizeof(sf->f_fsid) ? sizeof(m->dev) : sizeof(sf->f_fsid));
+	}
+	if (sv != NULL) {
+		sf->f_bsize = sv->f_frsize ? sv->f_frsize : sv->f_bsize;
+		sf->f_iosize = sv->f_bsize;
+		sf->f_blocks = sv->f_blocks;
+		sf->f_bfree = sv->f_bfree;
+		sf->f_bavail = (int64_t)sv->f_bavail;
+		sf->f_files = sv->f_files;
+		sf->f_ffree = (int64_t)sv->f_ffree;
+		sf->f_namemax = (uint32_t)sv->f_namemax;
+		if (sv->f_flag & ST_RDONLY)
+			sf->f_flags |= MNT_RDONLY;
+		if (sv->f_flag & ST_NOSUID)
+			sf->f_flags |= MNT_NOSUID;
+	}
+}
+
+/*
+ * The mount that holds a file: among the mounts of its device, the one
+ * with the longest mount point that is a prefix of the file's path.
+ */
+static const struct mnt *
+find_mount(const struct mnt *m, int n, dev_t dev, const char *path)
+{
+	const struct mnt *best = NULL;
+	size_t len, bestlen = 0;
+	int i;
+
+	for (i = 0; i < n; i++) {
+		if (m[i].dev != dev)
+			continue;
+		len = strlen(m[i].on);
+		if (path != NULL && strncmp(path, m[i].on, len) == 0 &&
+		    (path[len] == '/' || path[len] == '\0' || len == 1)) {
+			if (best == NULL || len >= bestlen) {
+				best = &m[i];
+				bestlen = len;
+			}
+		} else if (best == NULL)
+			best = &m[i];
+	}
+	return (best);
+}
+
+static int
+statfs_common(const struct stat *sb, const char *path,
+    const struct statvfs *sv, struct statfs *buf)
+{
+	struct mnt *m;
+	int n;
+
+	n = read_mounts(&m);
+	fill(buf, n > 0 ? find_mount(m, n, sb->st_dev, path) : NULL, sv);
+	if (n > 0)
+		free(m);
+	return (0);
+}
+
+int
+mkfb_statfs(const char *path, struct statfs *buf)
+{
+	char real[PATH_MAX];
+	struct statvfs sv;
+	struct stat sb;
+
+	if (stat(path, &sb) == -1 || statvfs(path, &sv) == -1)
+		return (-1);
+	return (statfs_common(&sb, realpath(path, real), &sv, buf));
+}
+
+int
+mkfb_fstatfs(int fd, struct statfs *buf)
+{
+	char link[64], real[PATH_MAX];
+	struct statvfs sv;
+	struct stat sb;
+	ssize_t len;
+
+	if (fstat(fd, &sb) == -1 || fstatvfs(fd, &sv) == -1)
+		return (-1);
+	(void)snprintf(link, sizeof(link), "/proc/self/fd/%d", fd);
+	len = readlink(link, real, sizeof(real) - 1);
+	if (len >= 0)
+		real[len] = '\0';
+	return (statfs_common(&sb, len >= 0 ? real : NULL, &sv, buf));
+}
+
+int
+mkfb_getfsstat(struct statfs *buf, long bufsize, int mode)
+{
+	struct statvfs sv;
+	struct mnt *m;
+	long max;
+	int i, n;
+
+	(void)mode;
+	if ((n = read_mounts(&m)) == -1)
+		return (-1);
+	if (buf == NULL) {
+		free(m);
+		return (n);
+	}
+	max = bufsize / (long)sizeof(*buf);
+	for (i = 0; i < n && i < max; i++)
+		fill(&buf[i], &m[i], statvfs(m[i].on, &sv) == 0 ? &sv : NULL);
+	free(m);
+	return (i);
+}
+
+int
+mkfb_getmntinfo(struct statfs **mntbufp, int mode)
+{
+	static struct statfs *mntbuf;
+	static long bufsize;
+	int n;
+
+	for (;;) {
+		if ((n = mkfb_getfsstat(NULL, 0, mode)) == -1)
+			return (0);
+		if (bufsize < (long)((n + 1) * sizeof(*mntbuf))) {
+			free(mntbuf);
+			bufsize = (n + 1) * sizeof(*mntbuf);
+			if ((mntbuf = malloc(bufsize)) == NULL) {
+				bufsize = 0;
+				return (0);
+			}
+		}
+		if ((n = mkfb_getfsstat(mntbuf, bufsize, mode)) == -1)
+			return (0);
+		if (n * (long)sizeof(*mntbuf) < bufsize)
+			break;
+	}
+	*mntbufp = mntbuf;
+	return (n);
+}
+
+/*
+ * The file system types the kernel knows (/proc/filesystems), as
+ * FreeBSD's sysctl vfs.conflist lists them.  With vfc == NULL, the
+ * size needed.
+ */
+int
+mkfb_vfsconflist(struct xvfsconf *vfc, size_t *lenp)
+{
+	char line[256], *name, *p;
+	size_t n = 0, max;
+	FILE *fp;
+	int i, flags;
+
+	if ((fp = fopen("/proc/filesystems", "re")) == NULL)
+		return (-1);
+	max = vfc == NULL ? SIZE_MAX : *lenp / sizeof(*vfc);
+	while (fgets(line, sizeof(line), fp) != NULL) {
+		line[strcspn(line, "\n")] = '\0';
+		flags = 0;
+		if (strncmp(line, "nodev", 5) == 0)
+			flags |= VFCF_SYNTHETIC;
+		for (p = line; *p != '\0' && *p != '\t'; p++)
+			;
+		name = *p == '\t' ? p + 1 : line;
+		for (i = 0; remote[i] != NULL; i++)
+			if (strcmp(name, remote[i]) == 0) {
+				flags &= ~VFCF_SYNTHETIC;
+				flags |= VFCF_NETWORK;
+			}
+		if (vfc != NULL) {
+			if (n == max)
+				break;
+			memset(&vfc[n], 0, sizeof(vfc[n]));
+			(void)strlcpy(vfc[n].vfc_name, name,
+			    sizeof(vfc[n].vfc_name));
+			vfc[n].vfc_typenum = (int)n + 1;
+			vfc[n].vfc_flags = flags;
+		}
+		n++;
+	}
+	(void)fclose(fp);
+	*lenp = n * sizeof(*vfc);
+	return (0);
+}
+
+int
+getvfsbyname(const char *name, struct xvfsconf *vfc)
+{
+	struct xvfsconf *list;
+	size_t len, i;
+
+	if (mkfb_vfsconflist(NULL, &len) == -1 ||
+	    (list = malloc(len + sizeof(*list))) == NULL)
+		return (-1);
+	if (mkfb_vfsconflist(list, &len) == -1) {
+		free(list);
+		return (-1);
+	}
+	for (i = 0; i < len / sizeof(*list); i++)
+		if (strcmp(list[i].vfc_name, name) == 0) {
+			*vfc = list[i];
+			free(list);
+			return (0);
+		}
+	free(list);
+	errno = ENOENT;
+	return (-1);
+}
+
+int
+mkfb_fhstat(const struct fhandle *fhp, struct stat *sb)
+{
+	(void)fhp;
+	(void)sb;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+int
+mkfb_getfh(const char *path, fhandle_t *fhp)
+{
+	(void)path;
+	(void)fhp;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+#endif /* __linux__ */

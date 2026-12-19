@@ -1,0 +1,21 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/tee/tee.c
+Same license as the file it changes.
+
+tee stores the address length in sun_len, a member that only the BSDs
+have, before it connects to a socket.  connect(2) takes the length as
+its third argument, and FreeBSD's kernel sets sun_len from it, so pass
+SUN_LEN() there instead.
+
+--- a/usr.bin/tee/tee.c
++++ b/usr.bin/tee/tee.c
+@@ -180,9 +180,7 @@
+ 		goto failed;
+ 
+ 	(void)strlcpy(&sun.sun_path[0], path, sizeof(sun.sun_path));
+-	sun.sun_len = SUN_LEN(&sun);
+-
+-	if (connect(fd, (const struct sockaddr *)&sun, sun.sun_len) == 0)
++	if (connect(fd, (const struct sockaddr *)&sun, SUN_LEN(&sun)) == 0)
+ 		return (fd);
+ 
+ failed:

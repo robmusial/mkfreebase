@@ -28,7 +28,35 @@
 # FreeBSD's tree are compiled unchanged through .PATH; the project's
 # own sources are in this directory.
 
+.include <bsd.compiler.mk>
+
 LIB=		mkfb
 SRCS=		mkfb.c
+SRCS+=		acl.c beneath.c cfmakesane.c chflags.c conf.c copy_file_range.c cpuset.c \
+		devname.c getosreldate.c iswrune.c kqueue.c langinfo.c \
+		loginclass.c lpathconf.c mac.c nextwctype.c passwd.c procctl.c \
+		qsort_b.c setutxdb.c signal.c statfs.c sysctl.c undelete.c utmpx.c \
+		dirent.c
+
+# From FreeBSD's C library and libutil, unchanged, where the host
+# lacks them.
+.PATH:		${SRCTOP}/lib/libc/gen ${SRCTOP}/lib/libutil
+.if ${.MAKE.OS} == "Linux"
+SRCS+=		getbsize.c
+.endif
+SRCS+=		_secure_path.c humanize_number.c login_cap.c login_class.c
+
+# FreeBSD's pwcache(3), as in libegacy, but built for the compatibility
+# headers' struct passwd (compat/include/linux/pwd.h).
+.PATH:		${SRCTOP}/contrib/libc-pwcache
+SRCS+=		pwcache.c
+
+# FreeBSD's fts(3): its private headers are replaced by the ones in
+# compat/override/compat, and it is built without blocks (fts_open_b).
+.PATH:		${SRCTOP}/lib/libc/gen
+SRCS+=		fts.c
+.if ${COMPILER_TYPE} == "clang"
+CFLAGS.fts.c+=	-fno-blocks
+.endif
 
 .include <bsd.lib.mk>

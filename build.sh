@@ -101,6 +101,8 @@ Operations, run in order:
   show-params      print the settings
   list-targets     print the targets
   list-groups      print the groups
+  bmake-tests      run the unit tests of the bootstrapped bmake
+  check-patches    check that every patch in patches/ applies
 USAGE
 	exit "${1:-0}"
 }
@@ -307,9 +309,21 @@ bootstrap_bmake()
 	[ -n "$dryrun" ] && { echo "sh $bsrc/boot-strap $args"; return 0; }
 	rm -rf "$bdir"
 	mkdir -p "$bdir"
+	# boot-strap's build and install operations always run bmake's
+	# unit tests.  On macOS the "export" test fails only because the
+	# system adds __CF_USER_TEXT_ENCODING to the environment of every
+	# process, so configure and compile here, install the program by
+	# hand and leave the tests to "build.sh bmake-tests".  The default
+	# system path points at FreeBSD's share/mk, so bmake's own mk files
+	# are not needed.
 	# shellcheck disable=SC2086
-	(cd "$bdir" && sh "$bsrc/boot-strap" $args > boot-strap.log 2>&1 &&
-	    sh "$bsrc/boot-strap" op=install $args >> boot-strap.log 2>&1) ||
+	(cd "$bdir" && sh "$bsrc/boot-strap" op=configure $args \
+	    > boot-strap.log 2>&1 &&
+	    cd ./*/ && [ -f make-bootstrap.sh ] &&
+	    sh ./make-bootstrap.sh >> ../boot-strap.log 2>&1 &&
+	    mkdir -p "$tooldir/bin" &&
+	    cp bmake "$tooldir/bin/bmake.new" &&
+	    mv -f "$tooldir/bin/bmake.new" "$bmake") ||
 	    die "bmake bootstrap failed; see $bdir/boot-strap.log"
 	echo "$want $args" > "$tooldir/.bmake-config"
 }
@@ -366,9 +380,63 @@ op_stage_base()
 	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
 	    die "feature tests failed"
 	note "stage: the compatibility library (libmkfb)"
-	(cd "$top/compat" && run "$wrapper" -j "$jobs" MK_MAN=no all &&
-	    run "$wrapper" MK_MAN=no DESTDIR="$stage" install) ||
+	# compat/ is outside the FreeBSD tree, so FreeBSD's share/mk does
+	# not give it an object directory of its own; name one.
+	run mkdir -p "$makeobj/compat"
+	(cd "$top/compat" &&
+	    run env MAKEOBJDIR="$makeobj/compat" "$wrapper" -j "$jobs" MK_MAN=no all &&
+	    run env MAKEOBJDIR="$makeobj/compat" "$wrapper" MK_MAN=no \
+	    DESTDIR="$stage" install) ||
 	    die "compat: build failed"
+}
+
+# apply_patches dir: put the patched copies of dir's files from
+# patches/dir/*.patch into dir's object directory, where bmake finds a
+# source before the one in the FreeBSD tree.  The FreeBSD tree itself
+# is never changed.  A copy is made again when the patch or the
+# original is newer.
+apply_patches()
+{
+	local d=$1 p f obj
+	[ -d "$top/patches/$d" ] || return 0
+	obj=$("$wrapper" -C "$src/$d" -V '${.OBJDIR}') || return 1
+	run mkdir -p "$obj"
+	for p in "$top/patches/$d"/*.patch; do
+		[ -f "$p" ] || continue
+		f=$(basename "$p" .patch)
+		if [ -f "$obj/$f" ] && [ ! "$p" -nt "$obj/$f" ] &&
+		    [ ! "$src/$d/$f" -nt "$obj/$f" ]; then
+			continue
+		fi
+		run patch -s -f -o "$obj/$f.new" "$src/$d/$f" < "$p" &&
+		    run mv -f "$obj/$f.new" "$obj/$f" ||
+		    { rm -f "$obj/$f.new"; die "patch $p does not apply"; }
+	done
+}
+
+# check-patches: check that every patch applies to the FreeBSD tree.
+op_check_patches()
+{
+	local p rel d f tmp n=0 bad=0
+	tmp=$objdir/check-patches
+	run mkdir -p "$tmp"
+	for p in $(cd "$top/patches" && find . -name '*.patch' | sort); do
+		rel=${p#./}
+		d=$(dirname "$rel")
+		f=$(basename "$rel" .patch)
+		n=$((n + 1))
+		if patch -s -f -o "$tmp/out" "$src/$d/$f" < "$top/patches/$rel" \
+		    > "$tmp/log" 2>&1; then
+			echo "ok $d/$f"
+		else
+			echo "FAILED $d/$f"
+			cat "$tmp/log"
+			bad=$((bad + 1))
+		fi
+		rm -f "$tmp/out" "$tmp/out.orig" "$tmp/out.rej"
+	done
+	note "$n patches, $bad that do not apply"
+	[ "$bad" -eq 0 ]
 }
 
 # group name: print the group's directories, one per line.
@@ -397,6 +465,9 @@ op_build()
 	done
 	note "building $(echo "$progs" | wc -l | tr -d ' ') directories of group $g"
 	[ -n "$dryrun" ] && return 0
+	for d in $progs; do
+		apply_patches "$d"
+	done
 	rm -f "$logdir/results"
 	echo "$progs" | MKFB_WRAPPER=$wrapper MKFB_SRC=$src MKFB_LOGDIR=$logdir \
 	    xargs -n 1 -P "$jobs" sh -c '
@@ -468,6 +539,11 @@ for op in "$@"; do
 	tests)		op_tools; sh "$top/scripts/tests.sh" build "$wrapper" "$src" "$top" "$arg" ;;
 	test)		sh "$top/scripts/tests.sh" run "$wrapper" "$src" "$top" "$arg" "$destdir$root" "$objdir" ;;
 	makewrapper)	bootstrap_bmake; write_wrapper; echo "$wrapper" ;;
+	check-patches)	op_check_patches ;;
+	bmake-tests)	bootstrap_bmake
+			(cd "$tooldir/bmake-build" &&
+			    sh "$src/contrib/bmake/boot-strap" op=test \
+			    $(cut -d' ' -f2- "$tooldir/.bmake-config")) ;;
 	show-params)	op_show_params ;;
 	list-targets)	targets | awk -F '\t' '{ printf "%-22s %s\n", $1, $2 }' ;;
 	list-groups)	ls "$top/groups" ;;

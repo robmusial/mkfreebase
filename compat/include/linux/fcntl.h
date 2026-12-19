@@ -1,0 +1,69 @@
+/*-
+ * Copyright (c) 2026 Rob Musial
+ * Author: Rob Musial <rob@musials.net>
+ * SPDX-License-Identifier: BSD-2-Clause
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * mkfreebase: FreeBSD's O_RESOLVE_BENEATH and AT_RESOLVE_BENEATH on
+ * Linux: the path must not leave the directory it starts from.
+ * compat/beneath.c does the lookup with openat2(2) and RESOLVE_BENEATH
+ * and reports a violation as EACCES, which FreeBSD's cp(1) also
+ * reports for its ENOTCAPABLE.  The calls are renamed only after the
+ * GNU C library has declared them.
+ */
+#include_next <fcntl.h>
+
+#ifndef _MKFB_LINUX_FCNTL_H_
+#define	_MKFB_LINUX_FCNTL_H_
+
+#include <sys/stat.h>
+#include <unistd.h>
+
+/* FreeBSD's O_SEARCH: a directory opened for lookups only. */
+#ifndef O_SEARCH
+#define	O_SEARCH	O_PATH
+#endif
+#ifndef O_RESOLVE_BENEATH
+#define	O_RESOLVE_BENEATH	0x10000000	/* not a flag of Linux's */
+#endif
+#ifndef AT_RESOLVE_BENEATH
+#define	AT_RESOLVE_BENEATH	0x40000000	/* not a flag of Linux's */
+#endif
+
+int	mkfb_openat(int, const char *, int, ...);
+int	mkfb_fstatat(int, const char *, struct stat *, int);
+int	mkfb_unlinkat(int, const char *, int);
+int	mkfb_fchmodat(int, const char *, mode_t, int);
+int	mkfb_fchownat(int, const char *, uid_t, gid_t, int);
+int	mkfb_utimensat(int, const char *, const struct timespec *, int);
+
+#define	openat		mkfb_openat
+#define	fstatat		mkfb_fstatat
+#define	unlinkat	mkfb_unlinkat
+#define	fchmodat	mkfb_fchmodat
+#define	fchownat	mkfb_fchownat
+#define	utimensat	mkfb_utimensat
+
+#endif /* !_MKFB_LINUX_FCNTL_H_ */

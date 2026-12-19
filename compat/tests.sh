@@ -38,3 +38,31 @@ check MKFB_HAVE___ISTHREADED link 'extern int __isthreaded;
 int main(void) { return __isthreaded; }'
 check MKFB_HAVE_DLFUNC link '#include <dlfcn.h>
 int main(void) { return dlfunc(0, "x") != 0; }'
+check MKFB_HAVE_SIG2STR link '#include <signal.h>
+int main(void) { char b[SIG2STR_MAX]; return sig2str(1, b); }'
+check MKFB_HAVE_NEXTWCTYPE link '#include <wctype.h>
+int main(void) { return nextwctype(0, wctype("alpha")) == 0; }'
+check MKFB_HAVE_D_MD_ORDER compile '#include <langinfo.h>
+int x = D_MD_ORDER;'
+check MKFB_HAVE_GETBSIZE link '#include <stdlib.h>
+int main(void) { int h; long b; return getbsize(&h, &b) == 0; }'
+check MKFB_HAVE_DEVNAME link '#include <sys/stat.h>
+#include <stdlib.h>
+int main(void) { return devname(0, S_IFCHR) == 0; }'
+check MKFB_HAVE_FDEVNAME_R link '#include <stdlib.h>
+int main(void) { char b[8]; return fdevname_r(0, b, 8) == 0; }'
+check MKFB_HAVE_COPY_FILE_RANGE link '#define _GNU_SOURCE 1
+#include <unistd.h>
+int main(void) { return copy_file_range(0, 0, 1, 0, 1, 0); }'
+check MKFB_HAVE_LPATHCONF link '#include <unistd.h>
+int main(void) { return lpathconf("/", _PC_NAME_MAX) < 0; }'
+check MKFB_HAVE_GETOSRELDATE link 'int getosreldate(void);
+int main(void) { return getosreldate(); }'
+check MKFB_HAVE_ISWRUNE link '#include <wctype.h>
+int main(void) { return iswrune(65); }'
+check MKFB_HAVE_SETUTXDB link '#include <utmpx.h>
+int main(void) { return setutxdb(0, 0); }'
+check MKFB_HAVE_UNDELETE link '#include <unistd.h>
+int main(void) { return undelete("/"); }'
+check MKFB_HAVE_CFMAKESANE link '#include <termios.h>
+int main(void) { struct termios t; cfmakesane(&t); return 0; }'

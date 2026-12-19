@@ -1,0 +1,20 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/tr/str.c
+Same license as the file it changes.
+
+genrange() fills s->set, a wint_t array, through an int pointer.  On
+FreeBSD wint_t is int; in the GNU C library it is unsigned int, and the
+pointer subtraction "p - s->set" does not compile.  Declare the pointer
+with the set's type.
+
+--- a/usr.bin/tr/str.c
++++ b/usr.bin/tr/str.c
+@@ -237,7 +237,8 @@
+ {
+ 	int stopval, octal;
+ 	char *savestart;
+-	int n, cnt, *p;
++	int n, cnt;
++	wint_t *p;
+ 	size_t clen;
+ 	wchar_t wc;
+ 
