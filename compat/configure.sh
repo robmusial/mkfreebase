@@ -42,11 +42,11 @@ trap 'rm -rf "$tmp"' EXIT INT TERM
 log=$out.log
 : > "$log"
 
-# check name type code: type is "compile" or "link"; code is a C
-# translation unit.
+# check name type code [libs]: type is "compile" or "link"; code is a
+# C translation unit; libs are linked after it.
 check()
 {
-	local name=$1 type=$2 code=$3 flags
+	local name=$1 type=$2 code=$3 libs=${4:-} flags
 	printf '%s\n' "$code" > "$tmp/t.c"
 	if [ "$type" = link ]; then
 		flags="-o $tmp/t"
@@ -55,7 +55,7 @@ check()
 	fi
 	echo "== $name" >> "$log"
 	# shellcheck disable=SC2086
-	if $cc $flags "$tmp/t.c" >> "$log" 2>&1; then
+	if $cc $flags "$tmp/t.c" $libs >> "$log" 2>&1; then
 		echo "#define $name 1"
 	else
 		echo "/* #undef $name */"

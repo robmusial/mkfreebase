@@ -36,6 +36,13 @@
 #ifndef _MKFB_DARWIN_FCNTL_H_
 #define	_MKFB_DARWIN_FCNTL_H_
 
+/*
+ * FreeBSD's O_VERIFY asks mac_veriexec(4) to check the file.  The host
+ * has no veriexec, which on FreeBSD makes the flag a no-op.
+ */
+#ifndef O_VERIFY
+#define	O_VERIFY	0
+#endif
 #ifndef O_DIRECT
 #define	O_DIRECT	0
 #endif

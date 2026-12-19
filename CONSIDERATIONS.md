@@ -220,6 +220,37 @@ As the owner stated them on 2026-12-19:
     `-Z`), parsed with `getopts`, and `-p` for the install root;
   - the default object directory is `obj/<host>-<target>` in the
     checkout, ignored by git; `-M` puts it anywhere else.
+- **Phase 5 decisions** (the owner, 2026-12-19, on the open
+  questions after Phase 4):
+  - the approach is confirmed: Phase 5 goes on from the review of
+    step 17 (`notes/coreutils-review.md`);
+  - **tools for the tests:** FreeBSD's own programs that the tests
+    call are built as a group of their own (`groups/testtools`) and
+    installed below the test root only, and the tests run with
+    FreeBSD's sh (`ATF_SHELL`, and for TAP and plain scripts with
+    `#!/bin/sh`);
+  - **stty on Linux** (left to Claude's judgement): the
+    compatibility headers give FreeBSD's `CCTS_OFLOW` the value of
+    Linux's `CRTSCTS` and `CRTS_IFLOW` a value of its own, which
+    libmkfb's `tcsetattr` folds into `CRTSCTS` and `tcgetattr`
+    reports back when `CRTSCTS` is set. Linux has one flag for both
+    directions, so setting either sets both; `stty -a` shows both
+    when either is set;
+  - **kqueue on Linux:** libmkfb has an emulation of the kqueue
+    filters the ported programs use (`EVFILT_READ`, `EVFILT_WRITE`
+    and `EVFILT_VNODE`) on epoll and inotify, not a host library;
+  - **birth time on Linux:** libmkfb's `stat` family reads it with
+    `statx(2)`; where the file system has none, `st_birthtim` is
+    `{-1, 0}`, FreeBSD's value for an unknown birth time;
+  - **ACLs are left out of the first release** on both hosts;
+  - **`HAVE_NBTOOL_CONFIG_H`** is defined only for the NetBSD-derived
+    directories that need it (`lib/libnetbsd`, `usr.sbin/makefs`,
+    `usr.sbin/nmtree`, `tools/build`);
+  - **error messages are FreeBSD's on every host:** libmkfb has
+    FreeBSD's message table (generated from `sys/sys/errno.h` and
+    `lib/libc/gen/errlst.c`) and its own `strerror`, `strerror_r`,
+    `perror` and err(3) family; an errno that FreeBSD does not have
+    keeps the host's message.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -405,45 +436,8 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-For the owner, from Phases 1 to 4 (2026-12-19):
-
-1. **The approach:** the review of step 17 recommends continuing with
-   Phase 5 (`notes/coreutils-review.md`). Confirm, or revise.
-2. **Tools for the tests:** build FreeBSD's sh, jot, find, grep,
-   sed, bc, mtree, chflags, stdbuf and nc for the test root, and run
-   the tests with FreeBSD's sh, before their own groups are done?
-   Recommended: yes, as most remaining failures come from the
-   host's versions.
-3. **stty on Linux:** FreeBSD has separate CTS and RTS flow control
-   (`CCTS_OFLOW`, `CRTS_IFLOW`), Linux one flag (`CRTSCTS`). Options:
-   a small patch to `print.c` and `modes.c` that treats the two as
-   one on Linux, or values in the compatibility headers that map
-   both to `CRTSCTS` and report them together. Recommended: the
-   header mapping, with the difference recorded.
-4. **kqueue on Linux:** tail -f polls once a second. Write a small
-   emulation of kqueue's file events with inotify in libmkfb, or use
-   the libkqueue project as a host library (its license and
-   packaging not yet checked; macOS has kqueue). Recommended: the
-   small emulation, for tail's needs only.
-5. **Birth time on Linux:** `st_birthtim` is the change time now.
-   Read the real birth time with `statx(2)` in libmkfb's `stat`
-   family? Recommended: yes.
-6. **ACLs:** cp, mv and ls see no ACL support on either host. Map
-   FreeBSD's POSIX.1e ACL calls to Linux's (`libacl`) and macOS's
-   extended ACLs, or leave ACLs out of the first release?
-   Recommended: leave them out of the first release.
-7. **`HAVE_NBTOOL_CONFIG_H`** is still defined for every
-   compilation, as FreeBSD's bootstrap defines it, though only a few
-   NetBSD-derived sources (mtree) need it. Keep it, or define it only
-   for those directories? Recommended: only for those directories,
-   after checking that nothing else changes.
-8. **Error messages:** `strerror(3)` and with it err(3) and warn(3)
-   give the host C library's wording, which differs from FreeBSD's
-   for some errors (`EILSEQ` on glibc: "Invalid or incomplete
-   multibyte or wide character" for "Illegal byte sequence"). Take
-   FreeBSD's message table into libmkfb so that messages are
-   FreeBSD's on every host? Recommended: yes, as "behave as FreeBSD
-   does" covers messages that scripts and tests match.
+None. The eight questions from Phases 1 to 4 were decided on
+2026-12-19; see "Phase 5 decisions" under "Decisions".
 
 ## Prior art to study
 

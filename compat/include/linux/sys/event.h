@@ -26,10 +26,10 @@
  */
 
 /*
- * mkfreebase: FreeBSD's kqueue(2) interface without kqueue.  Linux has
- * no kqueue; kqueue() fails with ENOSYS, and the programs that can do
- * without it (tail -f polls the file instead) do so.  The structure
- * and the constants are FreeBSD's (sys/sys/event.h).
+ * mkfreebase: FreeBSD's kqueue(2) interface on Linux.  compat/kqueue.c
+ * implements the filters for files, pipes and sockets with epoll(7)
+ * and inotify(7); other filters fail with ENOSYS.  The structure and
+ * the constants are FreeBSD's (sys/sys/event.h).
  */
 #ifndef _MKFB_SYS_EVENT_H_
 #define	_MKFB_SYS_EVENT_H_

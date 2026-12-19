@@ -26,36 +26,65 @@
  */
 
 /*
- * mkfreebase: struct stat on Linux has no birth time.  Until the
- * compatibility library reads it with statx(2), st_birthtim names the
- * inode change time, as on FreeBSD file systems that do not record
- * the birth time.  Recorded as a known difference in
- * notes/build-design.md.
+ * mkfreebase: FreeBSD's struct stat on Linux.  The GNU C library's has
+ * no birth time and no file flags, so "stat" is renamed here, struct
+ * tag and functions alike, to libmkfb's (compat/stat.c), which fills
+ * a structure with FreeBSD's members from statx(2): st_birthtim is the
+ * file's birth time where the file system records it, and {-1, 0},
+ * as on FreeBSD, where it does not; st_flags reports Linux's
+ * immutable, append-only and nodump attributes as FreeBSD's flags.
  */
 #include_next <sys/stat.h>
 
-#ifndef _MKFB_SYS_STAT_H_
+#if !defined(_MKFB_SYS_STAT_H_) && !defined(MKFB_STAT_REAL)
 #define	_MKFB_SYS_STAT_H_
 
-#ifndef st_birthtim
-#define	st_birthtim	st_ctim
-#endif
+#include <sys/cdefs.h>
+#include <stdint.h>
+#include <time.h>
+
+struct mkfb_stat {
+	dev_t		st_dev;
+	ino_t		st_ino;
+	nlink_t		st_nlink;
+	mode_t		st_mode;
+	uid_t		st_uid;
+	gid_t		st_gid;
+	dev_t		st_rdev;
+	off_t		st_size;
+	blksize_t	st_blksize;
+	blkcnt_t	st_blocks;
+	struct timespec	st_atim;
+	struct timespec	st_mtim;
+	struct timespec	st_ctim;
+	struct timespec	st_birthtim;
+	uint32_t	st_flags;
+	uint64_t	st_gen;
+};
+
+__BEGIN_DECLS
+int	mkfb_stat(const char * __restrict, struct mkfb_stat * __restrict);
+int	mkfb_lstat(const char * __restrict, struct mkfb_stat * __restrict);
+int	mkfb_fstat(int, struct mkfb_stat *);
+int	mkfb_fstatat(int, const char *, struct mkfb_stat *, int);
+int	chflags(const char *, unsigned long);
+int	lchflags(const char *, unsigned long);
+int	fchflags(int, unsigned long);
+int	chflagsat(int, const char *, unsigned long, int);
+__END_DECLS
+
+#undef	stat
+#undef	lstat
+#undef	fstat
+#undef	fstatat
+#define	stat		mkfb_stat
+#define	lstat		mkfb_lstat
+#define	fstat		mkfb_fstat
+#define	fstatat		mkfb_fstatat
+
 #define	st_birthtimespec	st_birthtim
 #define	st_birthtime		st_birthtim.tv_sec
 #define	st_birthtimensec	st_birthtim.tv_nsec
-
-/*
- * Linux keeps file flags (chattr(1)) outside struct stat, and FreeBSD's
- * flags have no Linux counterpart that chflags(2) could set.  st_flags
- * names a spare member that the kernel leaves zero: no flags set.
- */
-#ifndef st_flags
-#define	st_flags	__glibc_reserved[0]
-#endif
-/* The file's generation number, which FreeBSD shows only to root. */
-#ifndef st_gen
-#define	st_gen		__glibc_reserved[1]
-#endif
 
 /* FreeBSD's whiteouts (union file systems); Linux reports none. */
 #ifndef S_IFWHT
@@ -64,10 +93,5 @@
 #ifndef S_ISWHT
 #define	S_ISWHT(m)	(((m) & 0170000) == S_IFWHT)
 #endif
-
-int	chflags(const char *, unsigned long);
-int	lchflags(const char *, unsigned long);
-int	fchflags(int, unsigned long);
-int	chflagsat(int, const char *, unsigned long, int);
 
 #endif /* !_MKFB_SYS_STAT_H_ */

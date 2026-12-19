@@ -34,9 +34,15 @@
 #define	_MKFB_FTS_H_
 
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <stddef.h>
 
-/* FreeBSD's header names the types by FreeBSD's internal names. */
+/*
+ * FreeBSD's header names the types by FreeBSD's internal names.  It
+ * only declares struct stat, so <sys/stat.h> comes first: on Linux it
+ * renames struct stat to struct mkfb_stat, and fts_statp must have the
+ * renamed type in every file, whichever header it includes first.
+ */
 #define	__size_t	size_t
 #define	__dev_t		dev_t
 #define	__ino_t		ino_t

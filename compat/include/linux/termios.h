@@ -52,12 +52,28 @@
 #ifndef MDMBUF
 #define	MDMBUF		0
 #endif
-#ifndef CCTS_OFLOW
-#define	CCTS_OFLOW	0
-#endif
-#ifndef CRTS_IFLOW
-#define	CRTS_IFLOW	0
-#endif
+
+/*
+ * FreeBSD has two hardware flow control flags, CTS for output and RTS
+ * for input, and CRTSCTS is both; Linux has one flag for both
+ * directions.  CCTS_OFLOW is Linux's CRTSCTS and CRTS_IFLOW a bit
+ * Linux's c_cflag does not use.  tcgetattr(3) and tcsetattr(3)
+ * (compat/termios.c) report both when Linux's flag is on, and turn
+ * Linux's flag on when either is set: ctsflow and rtsflow alone each
+ * give full hardware flow control on Linux.
+ */
+#define	MKFB_CRTS_IFLOW	0x00004000
+#undef	CRTSCTS
+#define	CCTS_OFLOW	0x80000000
+#define	CRTS_IFLOW	MKFB_CRTS_IFLOW
+#define	CRTSCTS		(CCTS_OFLOW | CRTS_IFLOW)
+
+__BEGIN_DECLS
+int	mkfb_tcgetattr(int, struct termios *);
+int	mkfb_tcsetattr(int, int, const struct termios *);
+__END_DECLS
+#define	tcgetattr(fd, t)	mkfb_tcgetattr((fd), (t))
+#define	tcsetattr(fd, a, t)	mkfb_tcsetattr((fd), (a), (t))
 #ifndef CDTR_IFLOW
 #define	CDTR_IFLOW	0
 #endif
@@ -97,15 +113,26 @@
 #define	CERASE2		('h' & 037)
 #endif
 
-/* FreeBSD's line discipline number; Linux's N_TTY is also 0. */
+/* FreeBSD's line discipline numbers, as Linux's (N_TTY, N_SLIP, N_PPP). */
 #ifndef TTYDISC
 #define	TTYDISC		0
 #endif
+#ifndef SLIPDISC
+#define	SLIPDISC	1
+#endif
+#ifndef PPPDISC
+#define	PPPDISC		3
+#endif
 
 #include <mkfb_config.h>
+__BEGIN_DECLS
 #ifndef MKFB_HAVE_CFMAKESANE
 void	cfmakesane(struct termios *);
 #endif
+#ifndef MKFB_HAVE_TCSETSID
+int	tcsetsid(int, pid_t);
+#endif
+__END_DECLS
 
 /* Linux has no TIOCEXT; the request fails with ENOTTY. */
 #ifndef TIOCEXT

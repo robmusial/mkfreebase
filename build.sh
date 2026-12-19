@@ -329,10 +329,29 @@ bootstrap_bmake()
 	echo "$want $args" > "$tooldir/.bmake-config"
 }
 
+# check_inputs: the objects depend on the compatibility headers and
+# the project's make files in ways bmake's dependency files do not
+# all record (libraries built before a header changed).  When any file
+# of compat/, mk/ or patches/ changes, start the objects afresh.
+check_inputs()
+{
+	local sum old
+	sum=$(cd "$top" && find compat mk patches -type f | LC_ALL=C sort |
+	    xargs cksum | cksum)
+	old=$(cat "$objdir/.inputs" 2>/dev/null || true)
+	[ "$sum" = "$old" ] && return 0
+	if [ -n "$old" ]; then
+		note "compat/, mk/ or patches/ changed: rebuilding the objects"
+		run rm -rf "$makeobj" "$stage/usr/lib/libegacy.a"
+	fi
+	[ -n "$dryrun" ] || echo "$sum" > "$objdir/.inputs"
+}
+
 op_tools()
 {
 	bootstrap_bmake
 	write_wrapper
+	check_inputs
 	op_stage_base
 	if [ ! -x "$tooldir/bin/install" ]; then
 		note "FreeBSD's install(1) for the build"
@@ -360,8 +379,23 @@ op_tools()
 		run cp "$("$wrapper" -C "$src/usr.bin/yacc" -V '${.OBJDIR}')/yacc" \
 		    "$tooldir/bin/yacc" || die "cannot copy FreeBSD's yacc"
 	fi
+	# FreeBSD's mktemp(1) and gencat(1), which the Makefiles of sh
+	# (mktemp -t) and bc (its UTF-8 catalogs) run; the host's differ.
+	for t in mktemp gencat; do
+		[ -x "$tooldir/bin/$t" ] && continue
+		note "FreeBSD's $t(1) for the build"
+		mk "usr.bin/$t" -j "$jobs" all
+		run cp "$("$wrapper" -C "$src/usr.bin/$t" -V '${.OBJDIR}')/$t" \
+		    "$tooldir/bin/$t" || die "cannot copy FreeBSD's $t"
+	done
 	mtree_dirs BSD.usr.dist "$stage/usr"
 	mtree_dirs BSD.include.dist "$stage/usr/include"
+	for l in ${need_libs:-}; do
+		note "stage: FreeBSD's lib/$l (the host has none)"
+		mk "lib/$l" -j "$jobs" MK_MAN=no all
+		mk "lib/$l" MK_MAN=no DESTDIR="$stage" install
+	done
+	need_libs=
 }
 
 # mtree_dirs spec dir: create the directories of one mtree
@@ -397,6 +431,18 @@ op_stage_base()
 		    "$stage/usr/include/mkfb_config.h" ||
 		    echo "WITHOUT_OPENSSL="
 	} > "$stage/src.conf.host"
+	# FreeBSD's libedit and libbz2 where the host has none (Fedora
+	# without libedit-devel or bzip2-devel): static, into the stage,
+	# like FreeBSD's other libraries; op_tools builds them once the
+	# build tools exist.
+	need_libs=
+	for l in edit:LIBEDIT bz2:LIBBZ2; do
+		if ! grep -q "^#define MKFB_HAVE_${l#*:} " \
+		    "$stage/usr/include/mkfb_config.h" &&
+		    [ ! -f "$stage/usr/lib/lib${l%:*}.a" ]; then
+			need_libs="$need_libs lib${l%:*}"
+		fi
+	done
 	note "stage: the compatibility library (libmkfb)"
 	# compat/ is outside the FreeBSD tree, so FreeBSD's share/mk does
 	# not give it an object directory of its own; name one.
@@ -560,6 +606,20 @@ op_tests()
 		done
 	fi
 	mtree_dirs BSD.tests.dist "$testroot/usr/tests"
+	# FreeBSD's programs that the tests call (sh, find, grep and the
+	# rest of groups/testtools), below the test root only.
+	if [ "$g" != testtools ]; then
+		[ -f "$objdir/logs/testtools/results" ] ||
+		    op_build testtools ||
+		    note "tests: some of the test tools did not build"
+		mtree_dirs BSD.root.dist "$testroot"
+		for d in $(sed -n 's/^ok //p' \
+		    "$objdir/logs/testtools/results"); do
+			mk "$d" MK_MAN=no DESTDIR="$testroot" install \
+			    > /dev/null 2>&1 ||
+			    note "tests: $d did not install"
+		done
+	fi
 	# Files the tests of a whole tree share (usr.bin's regress.m4).
 	for d in bin/tests usr.bin/tests; do
 		(cd "$src/$d" && "$wrapper" MKFB_TESTS=yes MK_MAN=no \

@@ -26,64 +26,106 @@
  */
 
 /*
- * FreeBSD's chflags(2) family where the host lacks it (Linux).  Linux
- * cannot set FreeBSD's file flags; as on a FreeBSD file system without
- * flags, clearing all flags succeeds and setting any fails with
- * EOPNOTSUPP.
+ * FreeBSD's chflags(2) family on Linux.  The flags Linux has a
+ * counterpart for are set with the FS_IOC_SETFLAGS ioctl: nodump
+ * (FS_NODUMP_FL), schg (FS_IMMUTABLE_FL) and sappnd (FS_APPEND_FL);
+ * compat/stat.c reports the same three in st_flags.  The kernel lets
+ * only a privileged process set the last two, as FreeBSD does for its
+ * system flags.  Other flags, and any flag on a symbolic link, fail
+ * with EOPNOTSUPP, as on a FreeBSD file system without them; clearing
+ * all flags of a file that has none succeeds.
  */
 #ifdef __linux__
 
 #include <sys/types.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
 
 #include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
 
-#undef fstatat
+#include <linux/fs.h>
+
+#define	UF_NODUMP	0x00000001
+#define	SF_IMMUTABLE	0x00020000
+#define	SF_APPEND	0x00040000
+#define	MAPPED		(UF_NODUMP | SF_IMMUTABLE | SF_APPEND)
 
 static int
-check(int rv, unsigned long flags)
+setfd(int fd, unsigned long flags)
 {
-	if (rv == -1)
-		return (-1);
-	if (flags != 0) {
+	int lf, nf;
+
+	if (ioctl(fd, FS_IOC_GETFLAGS, &lf) == -1) {
+		if (errno == ENOTTY || errno == EINVAL)
+			errno = EOPNOTSUPP;
+		return (flags == 0 && errno == EOPNOTSUPP ? 0 : -1);
+	}
+	nf = lf & ~(FS_NODUMP_FL | FS_IMMUTABLE_FL | FS_APPEND_FL);
+	if (flags & UF_NODUMP)
+		nf |= FS_NODUMP_FL;
+	if (flags & SF_IMMUTABLE)
+		nf |= FS_IMMUTABLE_FL;
+	if (flags & SF_APPEND)
+		nf |= FS_APPEND_FL;
+	if (nf == lf)
+		return (0);
+	return (ioctl(fd, FS_IOC_SETFLAGS, &nf));
+}
+
+int
+chflagsat(int dirfd, const char *path, unsigned long flags, int atflag)
+{
+	struct stat sb;
+	int fd, rv, serrno;
+
+	if (flags & ~(unsigned long)MAPPED) {
 		errno = EOPNOTSUPP;
 		return (-1);
 	}
-	return (0);
+	if (fstatat(dirfd, path, &sb, atflag & AT_SYMLINK_NOFOLLOW) == -1)
+		return (-1);
+	if (S_ISLNK(sb.st_mode)) {
+		if (flags == 0)
+			return (0);
+		errno = EOPNOTSUPP;
+		return (-1);
+	}
+	if ((fd = openat(dirfd, path, O_RDONLY | O_NONBLOCK | O_NOCTTY |
+	    O_CLOEXEC | ((atflag & AT_SYMLINK_NOFOLLOW) ? O_NOFOLLOW : 0))) ==
+	    -1)
+		return (-1);
+	rv = setfd(fd, flags);
+	serrno = errno;
+	(void)close(fd);
+	errno = serrno;
+	return (rv);
 }
 
 int
 chflags(const char *path, unsigned long flags)
 {
-	struct stat sb;
 
-	return (check(stat(path, &sb), flags));
+	return (chflagsat(AT_FDCWD, path, flags, 0));
 }
 
 int
 lchflags(const char *path, unsigned long flags)
 {
-	struct stat sb;
 
-	return (check(lstat(path, &sb), flags));
+	return (chflagsat(AT_FDCWD, path, flags, AT_SYMLINK_NOFOLLOW));
 }
 
 int
 fchflags(int fd, unsigned long flags)
 {
-	struct stat sb;
 
-	return (check(fstat(fd, &sb), flags));
-}
-
-int
-chflagsat(int fd, const char *path, unsigned long flags, int atflag)
-{
-	struct stat sb;
-
-	return (check(fstatat(fd, path, &sb, atflag), flags));
+	if (flags & ~(unsigned long)MAPPED) {
+		errno = EOPNOTSUPP;
+		return (-1);
+	}
+	return (setfd(fd, flags));
 }
 
 #endif /* __linux__ */

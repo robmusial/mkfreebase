@@ -47,6 +47,9 @@
 #endif
 
 #include <mkfb_config.h>
+#ifndef MKFB_HAVE_TCSETSID
+int	tcsetsid(int, pid_t);
+#endif
 #ifndef MKFB_HAVE_CFMAKESANE
 void	cfmakesane(struct termios *);
 #endif

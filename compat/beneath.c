@@ -46,7 +46,6 @@
 #include <linux/openat2.h>
 
 #undef openat
-#undef fstatat
 #undef unlinkat
 #undef fchmodat
 #undef fchownat
@@ -96,8 +95,10 @@ mkfb_openat(int dirfd, const char *path, int flags, ...)
  * dirfd, and point *base at that component.  Returns the descriptor,
  * which the caller closes if it is not dirfd, or -1.
  */
-static int
-parent_beneath(int dirfd, const char *path, const char **base)
+int	mkfb_parent_beneath(int, const char *, const char **);
+
+int
+mkfb_parent_beneath(int dirfd, const char *path, const char **base)
 {
 	char dir[PATH_MAX];
 	const char *end, *slash;
@@ -135,7 +136,7 @@ parent_beneath(int dirfd, const char *path, const char **base)
 	if ((flags & AT_RESOLVE_BENEATH) == 0)				\
 		return (call(dirfd, path));				\
 	flags &= ~AT_RESOLVE_BENEATH;					\
-	if ((pfd = parent_beneath(dirfd, path, &base)) == -1)		\
+	if ((pfd = mkfb_parent_beneath(dirfd, path, &base)) == -1)		\
 		return (-1);						\
 	rv = call(pfd, base);						\
 	serrno = errno;							\
@@ -145,17 +146,10 @@ parent_beneath(int dirfd, const char *path, const char **base)
 	return (rv);							\
 } while (0)
 
-#define	FSTATAT(d, p)	fstatat((d), (p), sb, flags)
 #define	UNLINKAT(d, p)	unlinkat((d), (p), flags)
 #define	FCHMODAT(d, p)	fchmodat((d), (p), mode, flags)
 #define	FCHOWNAT(d, p)	fchownat((d), (p), owner, group, flags)
 #define	UTIMENSAT(d, p)	utimensat((d), (p), times, flags)
-
-int
-mkfb_fstatat(int dirfd, const char *path, struct stat *sb, int flags)
-{
-	BENEATH(FSTATAT);
-}
 
 int
 mkfb_unlinkat(int dirfd, const char *path, int flags)

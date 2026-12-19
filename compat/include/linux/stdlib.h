@@ -37,6 +37,7 @@
 #ifndef _MKFB_LINUX_STDLIB_H_
 #define	_MKFB_LINUX_STDLIB_H_
 
+__BEGIN_DECLS
 char	*mkfb_mkdtemp(char *);
 int	mkfb_mkostemp(char *, int);
 int	mkfb_mkostemps(char *, int, int);
@@ -44,6 +45,7 @@ int	mkfb_mkostempsat(int, char *, int, int);
 int	mkfb_mkstemp(char *);
 int	mkfb_mkstemps(char *, int);
 char	*mkfb_mktemp(char *);
+__END_DECLS
 
 #undef	mkdtemp
 #undef	mkostemp

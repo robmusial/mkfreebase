@@ -26,10 +26,10 @@
  */
 
 /*
- * mkfreebase: FreeBSD's struct dirent has d_namlen, the length of
- * d_name; the GNU C library's has not.  For the FreeBSD sources that
- * libmkfb builds (fts.c), readdir(3) returns FreeBSD's members through
- * compat/dirent.c.  Programs do not see this header.
+ * mkfreebase: libc-internal parts of FreeBSD's <dirent.h> for the
+ * FreeBSD sources that libmkfb builds (fts.c).  Programs do not see
+ * this header; FreeBSD's struct dirent is in
+ * compat/include/linux/dirent.h.
  */
 #include_next <dirent.h>
 
@@ -44,27 +44,4 @@
 #define	DTF_REWIND	0x0004
 #define	MKFB_NEED_OPENDIR2
 DIR	*__opendir2(const char *, int);
-#endif
-
-#if defined(__linux__) && !defined(MKFB_DIRENT_REAL)
-#ifndef _MKFB_DIRENT_H_
-#define	_MKFB_DIRENT_H_
-
-#include <sys/types.h>
-
-struct mkfb_dirent {
-	ino_t		d_ino;
-	off_t		d_off;
-	unsigned short	d_reclen;
-	unsigned char	d_type;
-	unsigned short	d_namlen;
-	char		d_name[256];
-};
-
-struct mkfb_dirent	*mkfb_readdir(DIR *);
-
-#define	dirent		mkfb_dirent
-#define	readdir(dirp)	mkfb_readdir(dirp)
-
-#endif /* !_MKFB_DIRENT_H_ */
 #endif

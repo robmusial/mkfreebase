@@ -40,4 +40,21 @@
 int	strverscmp(const char *, const char *);
 #endif
 
+/*
+ * strerror(3) and strerror_r(3) with FreeBSD's messages
+ * (compat/strerror.c); strerror_r(3) is the POSIX one, returning int,
+ * as on FreeBSD.
+ */
+#ifndef MKFB_STRERROR_REAL
+#include <stddef.h>
+__BEGIN_DECLS
+char	*mkfb_strerror(int);
+int	mkfb_strerror_r(int, char *, size_t);
+__END_DECLS
+#undef	strerror
+#undef	strerror_r
+#define	strerror(e)		mkfb_strerror(e)
+#define	strerror_r(e, b, l)	mkfb_strerror_r((e), (b), (l))
+#endif
+
 #endif /* !_MKFB_STRING_H_ */

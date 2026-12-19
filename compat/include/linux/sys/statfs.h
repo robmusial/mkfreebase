@@ -37,6 +37,7 @@
 #define	_MKFB_SYS_STATFS_H_
 
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <stdint.h>
 
 #define	MFSNAMELEN	16

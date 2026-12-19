@@ -36,8 +36,10 @@
 #ifndef _MKFB_LINUX_LIBGEN_H_
 #define	_MKFB_LINUX_LIBGEN_H_
 
+__BEGIN_DECLS
 char	*mkfb_basename(char *);
 char	*mkfb_dirname(char *);
+__END_DECLS
 
 #undef	basename
 #undef	dirname

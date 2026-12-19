@@ -43,6 +43,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
+__BEGIN_DECLS
 wint_t	mkfb_fgetwc(FILE *);
 wchar_t	*mkfb_fgetws(wchar_t * __restrict, int, FILE * __restrict);
 wint_t	mkfb_fputwc(wchar_t, FILE *);
@@ -55,6 +56,7 @@ int	mkfb_vfwprintf(FILE * __restrict, const wchar_t * __restrict,
 	    va_list);
 int	mkfb_vwprintf(const wchar_t * __restrict, va_list);
 int	mkfb_wprintf(const wchar_t * __restrict, ...);
+__END_DECLS
 
 #undef	fgetwc
 #undef	fgetws

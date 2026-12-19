@@ -31,7 +31,8 @@
  * compat/beneath.c does the lookup with openat2(2) and RESOLVE_BENEATH
  * and reports a violation as EACCES, which FreeBSD's cp(1) also
  * reports for its ENOTCAPABLE.  The calls are renamed only after the
- * GNU C library has declared them.
+ * GNU C library has declared them.  fstatat(2) is renamed in
+ * <sys/stat.h> (compat/stat.c).
  */
 #include_next <fcntl.h>
 
@@ -41,6 +42,13 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+/*
+ * FreeBSD's O_VERIFY asks mac_veriexec(4) to check the file.  The host
+ * has no veriexec, which on FreeBSD makes the flag a no-op.
+ */
+#ifndef O_VERIFY
+#define	O_VERIFY	0
+#endif
 /* FreeBSD's O_SEARCH: a directory opened for lookups only. */
 #ifndef O_SEARCH
 #define	O_SEARCH	O_PATH
@@ -53,14 +61,12 @@
 #endif
 
 int	mkfb_openat(int, const char *, int, ...);
-int	mkfb_fstatat(int, const char *, struct stat *, int);
 int	mkfb_unlinkat(int, const char *, int);
 int	mkfb_fchmodat(int, const char *, mode_t, int);
 int	mkfb_fchownat(int, const char *, uid_t, gid_t, int);
 int	mkfb_utimensat(int, const char *, const struct timespec *, int);
 
 #define	openat		mkfb_openat
-#define	fstatat		mkfb_fstatat
 #define	unlinkat	mkfb_unlinkat
 #define	fchmodat	mkfb_fchmodat
 #define	fchownat	mkfb_fchownat

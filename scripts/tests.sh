@@ -76,11 +76,26 @@ case $testroot in /*) ;; *) testroot=$(pwd)/$testroot ;; esac
 case $root in /*) ;; *) root=$(pwd)/$root ;; esac
 
 atfsh=$testroot/usr/libexec/atf-sh
+# The programs under test from the install root come first, then
+# FreeBSD's programs that the tests call (build.sh installs the
+# testtools group below the test root), then the host's.
 tpath=$root/bin:$root/usr/bin:$root/sbin:$root/usr/sbin
-tpath=$tpath:/usr/bin:/bin:/usr/sbin:/sbin
+tpath=$tpath:$testroot/bin:$testroot/usr/bin:$testroot/sbin
+tpath=$tpath:$testroot/usr/sbin:/usr/bin:/bin:/usr/sbin:/sbin
+# FreeBSD's sh runs the test scripts where it is in the test root, as
+# /bin/sh does on FreeBSD; otherwise the host's.
+fsh=$testroot/bin/sh
+[ -x "$fsh" ] || fsh=/bin/sh
 # FreeBSD's timeout(1) from the install root limits each test case.
+# It reaps the processes a case leaves behind and waits for them, so
+# the case runs under a wrapper ($reap) that writes the exit status of
+# the test program to the file named by its $0 and then sends SIGTERM
+# to timeout(1), which passes it to all its descendants: what a case
+# leaves running is ended when the case ends, as Kyua does.
 tmo=$root/bin/timeout
 [ -x "$tmo" ] || tmo=$root/usr/bin/timeout
+# shellcheck disable=SC2016
+reap='"$@"; s=$?; echo $s > "$0"; kill -TERM $PPID 2>/dev/null; exit $s'
 work=${TMPDIR:-/tmp}/mkfb-tests.$$
 mkdir -p "$work" || exit 1
 # scrub dir: remove a directory that test cases left unreadable or
@@ -121,9 +136,9 @@ runenv()
 	local h=$1
 	shift
 	env -i HOME="$h" TMPDIR="$h" PATH="$tpath" TZ=UTC \
-	    USER="$(id -un)" LOGNAME="$(id -un)" SHELL=/bin/sh \
+	    USER="$(id -un)" LOGNAME="$(id -un)" SHELL="$fsh" \
 	    __RUNNING_INSIDE_ATF_RUN=internal-yes-value \
-	    ATF_SHELL=/bin/sh \
+	    ATF_SHELL="$fsh" \
 	    ATF_LIBEXECDIR="$testroot/usr/libexec" \
 	    ATF_PKGDATADIR="$testroot/usr/share/atf" \
 	    "$@"
@@ -185,11 +200,13 @@ run_atf()
 		scrub "$w"
 		mkdir -p "$w"
 		if head -c 2 "$prog" | grep -q '#!'; then
-			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" "$atfsh" \
+			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" \
+			    "$fsh" -c "$reap" "$w/.status" "$atfsh" \
 			    "$prog" -r "$w/.result" -s "$srcdir" "$id" \
 			    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
 		else
-			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" "$prog" \
+			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" \
+			    "$fsh" -c "$reap" "$w/.status" "$prog" \
 			    -r "$w/.result" -s "$srcdir" "$id" \
 			    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
 		fi
@@ -217,6 +234,16 @@ run_atf()
 	done < "$work/cases"
 }
 
+# script program: print the command that runs a TAP or plain test
+# program: FreeBSD's sh for a script whose interpreter is /bin/sh.
+script()
+{
+	case $(head -1 "$1") in
+	'#!/bin/sh'|'#!/bin/sh '*|'#! /bin/sh'*)
+		echo "$fsh" ;;
+	esac
+}
+
 # run_tap dir program
 run_tap()
 {
@@ -225,7 +252,8 @@ run_tap()
 	w=$work/run
 	scrub "$w"
 	mkdir -p "$w"
-	(cd "$w" && runenv "$w" "$tmo" -s KILL "$limit" "$srcdir/$p" \
+	(cd "$w" && runenv "$w" "$tmo" -s KILL "$limit" \
+	    "$fsh" -c "$reap" "$w/.status" $(script "$srcdir/$p") "$srcdir/$p" \
 	    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
 	awk -v d="$d" -v p="$p" '
 		/^ok / || /^not ok / {
@@ -258,16 +286,20 @@ run_tap()
 # run_plain dir program
 run_plain()
 {
-	local d=$1 p=$2 srcdir w
+	local d=$1 p=$2 srcdir w s
 	srcdir=$testroot/usr/tests/$d
 	w=$work/run
 	scrub "$w"
 	mkdir -p "$w"
-	if (cd "$w" && runenv "$w" "$tmo" -s KILL "$limit" "$srcdir/$p" \
-	    > "$w/.stdout" 2> "$w/.stderr" < /dev/null); then
+	(cd "$w" && runenv "$w" "$tmo" -s KILL "$limit" \
+	    "$fsh" -c "$reap" "$w/.status" $(script "$srcdir/$p") "$srcdir/$p" \
+	    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
+	# No status file: timeout(1) ended the program at the time limit.
+	s=$(cat "$w/.status" 2>/dev/null || echo "killed at the time limit")
+	if [ "$s" = 0 ]; then
 		result "$d" "$p" "-" passed ""
 	else
-		result "$d" "$p" "-" failed "exit status $?"
+		result "$d" "$p" "-" failed "exit status $s"
 		keep "$w" "$d" "$p" - failed
 	fi
 }

@@ -36,7 +36,24 @@ SRCS+=		acl.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_file_rang
 		devname.c getosreldate.c iswrune.c kqueue.c langinfo.c \
 		loginclass.c lpathconf.c mac.c nextwctype.c passwd.c procctl.c \
 		qsort_b.c setutxdb.c signal.c statfs.c sysctl.c undelete.c utmpx.c \
-		darwin_sysctl.c dirent.c pipe2.c strftime.c wstdio.c
+		darwin_sysctl.c dirent.c pipe2.c strftime.c wstdio.c \
+		err.c strerror.c stat.c termios.c extattr.c funopen.c getpwent_r.c \
+		ppoll.c
+
+# FreeBSD's regex(3), libc's build (compat/include/common/regex.h).
+.PATH:		${SRCTOP}/lib/libc/regex
+SRCS+=		regcomp.c regerror.c regexec.c regfree.c
+CFLAGS.regcomp.c+=	-DPOSIX_MISTAKE \
+		-include ${.CURDIR}/override/compat/runelocale.h
+CFLAGS.regexec.c+=	-DPOSIX_MISTAKE
+
+# FreeBSD's error messages, keyed by name (compat/errlst.awk).
+SRCS+=		mkfb_errlst.c
+CLEANFILES+=	mkfb_errlst.c
+mkfb_errlst.c: ${.CURDIR}/errlst.awk ${SRCTOP}/sys/sys/errno.h \
+    ${SRCTOP}/lib/libc/gen/errlst.c
+	${AWK:Uawk} -f ${.CURDIR}/errlst.awk ${SRCTOP}/sys/sys/errno.h \
+	    ${SRCTOP}/lib/libc/gen/errlst.c > ${.TARGET}
 
 # From FreeBSD's C library and libutil, unchanged, where the host
 # lacks them.
@@ -59,6 +76,10 @@ SRCS+=		strverscmp.c
 .endif
 SRCS+=		_secure_path.c humanize_number.c login_cap.c login_class.c
 SRCS+=		check_utility_compat.c
+
+# FreeBSD's qsort_s(3), from its qsort.c (compat/qsort_s.c).
+SRCS+=		qsort_s.c
+CFLAGS.qsort_s.c+=	-I${.CURDIR}/override/compat
 
 # FreeBSD's pwcache(3), as in libegacy, but built for the compatibility
 # headers' struct passwd (compat/include/linux/pwd.h).

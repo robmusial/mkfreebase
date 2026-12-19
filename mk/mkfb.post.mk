@@ -72,7 +72,14 @@ CFLAGS+=	-I${_MKFB_CB}/linux -D_GNU_SOURCE=1
 .else
 CFLAGS+=	-I${_MKFB_CB}/mac -D_DARWIN_C_SOURCE=1
 .endif
-CFLAGS+=	-I${_MKFB_CB}/common -DHAVE_NBTOOL_CONFIG_H=1
+CFLAGS+=	-I${_MKFB_CB}/common
+# FreeBSD's bootstrap defines HAVE_NBTOOL_CONFIG_H for everything; only
+# the sources taken from NetBSD read it (mtree, libnetbsd, makefs), so
+# it is defined for those directories only (decided 2026-12-19).
+_MKFB_NBTOOL_DIRS=	lib/libnetbsd usr.sbin/makefs usr.sbin/nmtree tools/build
+.if ${_MKFB_NBTOOL_DIRS:M${_MKFB_RELDIR}} != ""
+CFLAGS+=	-DHAVE_NBTOOL_CONFIG_H=1
+.endif
 
 # libcasper needs FreeBSD's kernel.  FreeBSD 15.2 no longer has a
 # WITHOUT_CASPER option, but its headers keep the code path without
@@ -90,6 +97,15 @@ CXXFLAGS+=	${CFLAGS:M-[ID]*:N-Werror*}
 # const.  The two types have the same representation.
 .if ${_MKFB_RELDIR} == "usr.sbin/nmtree"
 CFLAGS+=	-Wno-error=incompatible-pointer-types
+.endif
+
+# The directories that use FreeBSD's libregex get its names for the
+# regex(3) functions (compat/include/common/regex.h).
+.if ${_MKFB_RELDIR} == "lib/libregex" || ${LIBADD:U:Mregex} != ""
+CFLAGS+=	-DMKFB_LIBREGEX
+.endif
+.if ${_MKFB_RELDIR} == "lib/libregex"
+CFLAGS.regcomp.c+=	-include ${MKFB_TOP}/compat/override/compat/runelocale.h
 .endif
 
 # install(1) reads from_sb.st_flags uninitialized when the source is
@@ -120,6 +136,11 @@ LDADD+=		-lresolv -pthread
 LDADD+=		-lresolv
 .endif
 DPADD+=		${MKFB_STAGE}/usr/lib/libmkfb.a ${MKFB_STAGE}/usr/lib/libegacy.a
+# Helper programs that a directory builds and runs during its build
+# (sh's mknodes and mksyntax) are linked by sys.mk's .c rule, which
+# takes LDLIBS; they see the same headers, so they need the same
+# libraries.
+LDLIBS+=	-lmkfb -legacy
 .endif
 
 # The host's archiver, not one for another target that may come first

@@ -37,8 +37,13 @@
 #   provides: nothing.
 
 # Host libraries.
-_MKFB_HOSTLIBS=	bz2 crypt crypto edit lzma m magic ncursesw pthread \
+_MKFB_HOSTLIBS=	bz2 crypt crypto lzma m magic ncursesw pthread \
 		termcapw tinfow z zstd
+# libedit: the host's, unless build.sh built FreeBSD's into the stage
+# because the host has none.
+.if !exists(${MKFB_STAGE}/usr/lib/libedit.a)
+_MKFB_HOSTLIBS+=	edit
+.endif
 .for _l in ${_MKFB_HOSTLIBS}
 DPADD_${_l}=
 LDADD_${_l}=	-l${_l}
@@ -57,6 +62,11 @@ LDADD_termcapw=	-lncurses
 LDADD_tinfow=	-lncurses
 LDADD_ncursesw=	-lncurses
 LDADD_crypt=
+.endif
+# FreeBSD's libedit in the stage is static and needs the terminal
+# library that FreeBSD's libedit links with.
+.if exists(${MKFB_STAGE}/usr/lib/libedit.a)
+LDADD_edit=	-ledit ${LDADD_tinfow}
 .endif
 
 # Provided by the compatibility library (libmkfb and FreeBSD's

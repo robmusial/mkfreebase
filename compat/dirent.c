@@ -26,8 +26,9 @@
  */
 
 /*
- * readdir(3) with FreeBSD's d_namlen and FreeBSD's __opendir2(3), for
- * the FreeBSD sources in libmkfb (see compat/override/compat/dirent.h).
+ * readdir(3) with FreeBSD's d_namlen (compat/include/linux/dirent.h),
+ * and FreeBSD's __opendir2(3) for the FreeBSD sources in libmkfb
+ * (compat/override/compat/dirent.h).
  */
 #define	MKFB_DIRENT_REAL
 #include <sys/types.h>
@@ -46,6 +47,7 @@ __opendir2(const char *name, int flags)
 
 #ifdef __linux__
 
+#include <stdlib.h>
 
 struct mkfb_dirent {
 	ino_t		d_ino;
@@ -57,29 +59,64 @@ struct mkfb_dirent {
 };
 
 struct mkfb_dirent *mkfb_readdir(DIR *);
+int	mkfb_closedir(DIR *);
 
-/* Valid until the next call in the same thread, which is what fts needs. */
-static __thread struct mkfb_dirent ent;
+/*
+ * One entry for each open directory: readdir(3)'s result stays valid
+ * until the next call on the same directory, as POSIX says, also when
+ * a program reads several directories at once.
+ */
+struct ent {
+	DIR			*dirp;
+	struct mkfb_dirent	de;
+	struct ent		*next;
+};
+static struct ent *ents;
 
 struct mkfb_dirent *
 mkfb_readdir(DIR *dirp)
 {
 	struct dirent *de;
+	struct ent *e;
 	size_t len;
 
 	if ((de = readdir(dirp)) == NULL)
 		return (NULL);
+	for (e = ents; e != NULL; e = e->next)
+		if (e->dirp == dirp)
+			break;
+	if (e == NULL) {
+		if ((e = calloc(1, sizeof(*e))) == NULL)
+			return (NULL);
+		e->dirp = dirp;
+		e->next = ents;
+		ents = e;
+	}
 	len = strlen(de->d_name);
-	if (len >= sizeof(ent.d_name))
-		len = sizeof(ent.d_name) - 1;
-	ent.d_ino = de->d_ino;
-	ent.d_off = de->d_off;
-	ent.d_reclen = de->d_reclen;
-	ent.d_type = de->d_type;
-	ent.d_namlen = (unsigned short)len;
-	memcpy(ent.d_name, de->d_name, len);
-	ent.d_name[len] = '\0';
-	return (&ent);
+	if (len >= sizeof(e->de.d_name))
+		len = sizeof(e->de.d_name) - 1;
+	e->de.d_ino = de->d_ino;
+	e->de.d_off = de->d_off;
+	e->de.d_reclen = de->d_reclen;
+	e->de.d_type = de->d_type;
+	e->de.d_namlen = (unsigned short)len;
+	memcpy(e->de.d_name, de->d_name, len);
+	e->de.d_name[len] = '\0';
+	return (&e->de);
+}
+
+int
+mkfb_closedir(DIR *dirp)
+{
+	struct ent **ep, *e;
+
+	for (ep = &ents; (e = *ep) != NULL; ep = &e->next)
+		if (e->dirp == dirp) {
+			*ep = e->next;
+			free(e);
+			break;
+		}
+	return (closedir(dirp));
 }
 
 #endif /* __linux__ */

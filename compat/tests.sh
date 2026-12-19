@@ -66,10 +66,30 @@ check MKFB_HAVE_UNDELETE link '#include <unistd.h>
 int main(void) { return undelete("/"); }'
 check MKFB_HAVE_CFMAKESANE link '#include <termios.h>
 int main(void) { struct termios t; cfmakesane(&t); return 0; }'
+check MKFB_HAVE_TCSETSID link '#include <termios.h>
+int main(void) { return tcsetsid(0, 0); }'
 check MKFB_HAVE_PIPE2 link '#include <unistd.h>
 int main(void) { int p[2]; return pipe2(p, 0); }'
 check MKFB_HAVE_STRVERSCMP link '#define _GNU_SOURCE 1
 #include <string.h>
 int main(void) { return strverscmp("a", "b"); }'
+check MKFB_HAVE_QSORT_S link '#define __STDC_WANT_LIB_EXT1__ 1
+#include <stdlib.h>
+static int c(const void *a, const void *b, void *t) { return 0; }
+int main(void) { int v[2]; return qsort_s(v, 2, sizeof(int), c, 0); }'
 check MKFB_HAVE_OPENSSL compile '#include <openssl/bn.h>
 int x;'
+# The host's libedit, with the parts FreeBSD's sh uses: histedit.h,
+# filecomplete.h and fn_complete2() (macOS's libedit and the portable
+# libedit have neither).  Without them build.sh builds FreeBSD's
+# lib/libedit into the stage.
+check MKFB_HAVE_LIBEDIT link '#include <stdio.h>
+#include <histedit.h>
+#include <filecomplete.h>
+int main(void) { return el_init("t", stdin, stdout, stderr) == 0 ||
+    fn_complete2 == 0; }' -ledit
+# The host's libbz2 (bzlib.h and -lbz2), which grep needs; without it
+# build.sh builds FreeBSD's lib/libbz2 into the stage.
+check MKFB_HAVE_LIBBZ2 link '#include <stdio.h>
+#include <bzlib.h>
+int main(void) { return BZ2_bzlibVersion() == NULL; }' -lbz2

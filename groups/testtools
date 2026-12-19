@@ -1,0 +1,28 @@
+# The testtools group: FreeBSD programs that the tests of the other
+# groups call, built so that the tests run with FreeBSD's programs
+# and not the host's (decided 2026-12-19).  build.sh tests builds
+# them and installs them below the test root only; they are not
+# installed below the install root until their own groups are done.
+#
+# Not here yet: nc (needs libipsec and libstats) and stdbuf (needs the
+# shared library libstdbuf, which LD_PRELOAD loads).  daemon is left
+# out as well: the only test that calls it (ls's F_flag) also needs
+# nc and pkill.
+
+lib/libnetbsd
+lib/libopenbsd
+lib/libregex
+
+bin/chflags
+bin/sh
+usr.bin/awk
+usr.bin/cmp
+usr.bin/find
+usr.bin/gh-bc
+usr.bin/grep
+usr.bin/jot
+usr.bin/m4
+usr.bin/primes
+usr.bin/sed
+usr.bin/xargs
+usr.sbin/nmtree

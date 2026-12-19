@@ -44,6 +44,11 @@ char	*getbsize(int *, long *);
 char	*devname(dev_t, mode_t);
 char	*devname_r(dev_t, mode_t, char *, int);
 #endif
+#ifndef MKFB_HAVE_QSORT_S
+/* errno_t and rsize_t, written as the types they are. */
+int	qsort_s(void *, size_t, size_t,
+	    int (*)(const void *, const void *, void *), void *);
+#endif
 #ifndef MKFB_HAVE_FDEVNAME_R
 char	*fdevname(int);
 char	*fdevname_r(int, char *, int);
