@@ -1,0 +1,92 @@
+# The coreutils group (roadmap step 7): FreeBSD's equivalents of the
+# commands of GNU coreutils, decided 2026-12-19.  Directories under
+# lib/ are FreeBSD libraries the programs need; build.sh builds them
+# first into the stage directory.  The others are programs, with the
+# names they install as links in the comments.
+#
+# GNU coreutils commands with no FreeBSD program are left out:
+# arch, b2sum, basenc, chcon, dir, dircolors, hostid, numfmt, pinky,
+# ptx, runcon, shred, shuf, tac (FreeBSD has tail -r), vdir.
+# chroot and mknod need root and FreeBSD's kernel interfaces; they
+# are classed kernel (notes/userland.md).
+
+lib/libsbuf
+lib/libxo/libxo
+
+bin/cat
+bin/chmod
+bin/cp
+bin/date
+bin/dd
+bin/df
+bin/echo
+bin/expr
+bin/hostname
+bin/kill
+bin/ln			# link
+bin/ls
+bin/mkdir
+bin/mv
+bin/nproc
+bin/pwd
+bin/realpath
+bin/rm			# unlink
+bin/rmdir
+bin/sleep
+bin/stty
+bin/sync
+bin/test		# [
+bin/timeout
+sbin/md5		# md5sum, sha1sum, sha256sum, sha512sum and others
+usr.bin/basename
+usr.bin/bintrans	# base64, b64encode, b64decode, uuencode, uudecode
+usr.bin/cksum		# sum
+usr.bin/comm
+usr.bin/csplit
+usr.bin/cut
+usr.bin/dirname
+usr.bin/du
+usr.bin/env
+usr.bin/expand
+usr.bin/factor
+usr.bin/false
+usr.bin/fmt
+usr.bin/fold
+usr.bin/head
+usr.bin/hexdump		# od, hd
+usr.bin/id		# groups, whoami
+usr.bin/join
+usr.bin/logname
+usr.bin/mkfifo
+usr.bin/mktemp
+usr.bin/nice
+usr.bin/nl
+usr.bin/nohup
+usr.bin/paste
+usr.bin/pathchk
+usr.bin/pr
+usr.bin/printenv
+usr.bin/printf
+usr.bin/seq
+usr.bin/sort
+usr.bin/split
+usr.bin/stat		# readlink
+usr.bin/stdbuf
+usr.bin/tail
+usr.bin/tee
+usr.bin/touch
+usr.bin/tr
+usr.bin/true
+usr.bin/truncate
+usr.bin/tsort
+usr.bin/tty
+usr.bin/uname
+usr.bin/unexpand
+usr.bin/uniq
+usr.bin/users
+usr.bin/w		# uptime
+usr.bin/wc
+usr.bin/who
+usr.bin/xinstall	# install
+usr.bin/yes
+usr.sbin/chown		# chgrp

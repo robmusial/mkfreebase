@@ -1,0 +1,1 @@
+mkfb.o: mkfb.c /usr/include/stdc-predef.h

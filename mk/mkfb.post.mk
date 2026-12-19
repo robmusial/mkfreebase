@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# mkfreebase: settings read after FreeBSD's bsd.prog.mk or bsd.lib.mk.
+# Modelled on FreeBSD's tools/build/mk/Makefile.boot.
+
+# Headers, first to last: the project's compatibility headers for this
+# system and for all systems, the stage (FreeBSD headers installed by
+# tools/build and FreeBSD's libraries), then FreeBSD's own cross-build
+# headers for this system and for all systems.
+.if ${.MAKE.OS} == "Linux"
+_MKFB_OS=	linux
+.elif ${.MAKE.OS} == "Darwin"
+_MKFB_OS=	darwin
+.else
+.error Unsupported system: ${.MAKE.OS}
+.endif
+_MKFB_CB=	${SRCTOP}/tools/build/cross-build/include
+
+# Per-directory overrides, for configuration headers that FreeBSD
+# generated for itself (lib/libxo/libxo/xo_config.h): they come before
+# the directory's own include path.
+.if exists(${MKFB_TOP}/compat/override/${RELDIR})
+CFLAGS:=	-I${MKFB_TOP}/compat/override/${RELDIR} ${CFLAGS}
+.endif
+
+CFLAGS+=	-I${MKFB_TOP}/compat/include/${_MKFB_OS} \
+		-I${MKFB_TOP}/compat/include/common \
+		-I${MKFB_STAGE}/usr/include
+.if ${_MKFB_OS} == "linux"
+CFLAGS+=	-I${_MKFB_CB}/linux -D_GNU_SOURCE=1
+.else
+CFLAGS+=	-I${_MKFB_CB}/mac -D_DARWIN_C_SOURCE=1
+.endif
+CFLAGS+=	-I${_MKFB_CB}/common -DHAVE_NBTOOL_CONFIG_H=1
+
+# libcasper needs FreeBSD's kernel.  FreeBSD 15.2 no longer has a
+# WITHOUT_CASPER option, but its headers keep the code path without
+# Casper (lib/libcasper/libcasper/libcasper.h and the services'
+# headers, with inline fallbacks) for builds where WITH_CASPER is not
+# defined.  Undefine it after the program's own -DWITH_CASPER; the
+# programs then behave the same, without the sandbox.
+CFLAGS+=	-UWITH_CASPER -UHAVE_CASPER
+CFLAGS+=	-DMKFB_ROOT=\"${MKFB_ROOT}\"
+CXXFLAGS+=	${CFLAGS:M-[ID]*:N-Werror*}
+
+# Catch functions the compatibility library lacks at compile time, not
+# as implicit declarations.
+CFLAGS+=	-Werror=implicit-function-declaration -Werror=implicit-int \
+		-Werror=return-type
+CWARNFLAGS+=	-Wno-system-headers
+CWARNFLAGS.clang+=-Wno-typedef-redefinition
+CFLAGS.gcc+=	-Wno-unused-result
+
+.if defined(PROG) || defined(PROG_CXX) || defined(PROGS) || defined(PROGS_CXX)
+LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
+LDADD+=		-lmkfb -legacy ${MKFB_LDADD}
+.if ${_MKFB_OS} == "linux"
+LDADD+=		-lresolv -pthread
+.else
+LDADD+=		-lresolv
+.endif
+DPADD+=		${MKFB_STAGE}/usr/lib/libmkfb.a ${MKFB_STAGE}/usr/lib/libegacy.a
+.endif
+
+# The host's archiver, not one for another target that may come first
+# in PATH.
+AR:=		/usr/bin/ar
+RANLIB:=	/usr/bin/ranlib
+NM:=		/usr/bin/nm
+.if ${_MKFB_OS} == "darwin"
+ARFLAGS:=	-crs
+RANLIBFLAGS:=
+.endif
+
+UPDATE_DEPENDFILE=	no
+
+# Installed programs must not be built against FreeBSD's kernel or libc
+# headers; FreeBSD's Makefile.boot has the same rule for bootstrap
+# tools.  What a program needs from there goes in the compatibility
+# headers.
+.if !make(obj) && !defined(MKFB_ALLOW_SYS)
+.if !empty(CFLAGS:M*${SRCTOP}/sys) || !empty(CFLAGS:M*${SRCTOP}/include)
+.error ${.CURDIR}: CFLAGS names $${SRCTOP}/sys or $${SRCTOP}/include
+.endif
+.endif

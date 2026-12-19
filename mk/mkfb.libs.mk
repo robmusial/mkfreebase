@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# mkfreebase: what each LIBADD name links on another system.
+#
+# FreeBSD's share/mk/src.libnames.mk sets DPADD_<lib> and LDADD_<lib>
+# with ?=, so the values here take precedence.  Three kinds:
+#
+# - FreeBSD libraries built by build.sh into the stage directory (libxo,
+#   libmd, libsbuf and others): FreeBSD's defaults, found through
+#   LIBDESTDIR and the -L of mkfb.post.mk.
+# - Libraries the host has (decided 2026-12-19: use the host's for
+#   now): no dependency file, the host's name.
+# - FreeBSD libraries whose functions the compatibility library
+#   provides: nothing.
+
+# Host libraries.
+_MKFB_HOSTLIBS=	bz2 crypt crypto edit lzma m magic ncursesw pthread \
+		termcapw tinfow z zstd
+.for _l in ${_MKFB_HOSTLIBS}
+DPADD_${_l}=
+LDADD_${_l}=	-l${_l}
+LIB${_l:tu}=
+.endfor
+# The host's C library and C++ runtime: no dependency file.
+LIBC=
+LIBCPLUSPLUS=
+LIBGCC=
+LIBSSP_NONSHARED=
+.if ${.MAKE.OS} == "Linux"
+LDADD_termcapw=	-ltinfo
+LDADD_tinfow=	-ltinfo
+.elif ${.MAKE.OS} == "Darwin"
+LDADD_termcapw=	-lncurses
+LDADD_tinfow=	-lncurses
+LDADD_ncursesw=	-lncurses
+LDADD_crypt=
+.endif
+
+# Provided by the compatibility library (libmkfb and FreeBSD's
+# libegacy), or by the host's libc.
+_MKFB_COMPATLIBS=	util casper cap_dns cap_fileargs cap_grp cap_net \
+			cap_netdb cap_pwd cap_sysctl cap_syslog
+.for _l in ${_MKFB_COMPATLIBS}
+DPADD_${_l}=
+LDADD_${_l}=
+.endfor

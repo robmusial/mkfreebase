@@ -1,0 +1,476 @@
+#!/bin/sh
+#
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# build.sh: the entry point of mkfreebase, modelled on NetBSD's
+# build.sh.  It bootstraps FreeBSD's bmake, builds the compatibility
+# library and FreeBSD's libraries into a stage directory, and builds
+# and installs FreeBSD's programs with their own Makefiles and
+# FreeBSD's own share/mk, for the host.
+#
+# Run "build.sh -h" for the options and operations.  The design is in
+# notes/build-design.md.
+
+# The shell must have local and $(...); POSIX sh with local is the
+# rule (decided 2026-12-19).  Test it, and re-run under another shell
+# if this one fails.
+if [ "${1:-}" != "--no-re-exec" ] && ! (eval 'f() { local v=2; }; v=1; f && test "$v" = 1 && test "$(echo x)" = x') 2>/dev/null; then
+	for sh in bash ksh mksh dash; do
+		if command -v "$sh" >/dev/null 2>&1; then
+			exec "$sh" "$0" --no-re-exec "$@"
+		fi
+	done
+	echo "build.sh: no shell with 'local' found" >&2
+	exit 1
+fi
+[ "${1:-}" = "--no-re-exec" ] && shift
+
+progname=build.sh
+
+die()
+{
+	echo "$progname: $*" >&2
+	exit 1
+}
+
+note()
+{
+	echo "===> $*"
+}
+
+# run command...: run it, or print it with -n.
+run()
+{
+	if [ -n "$dryrun" ]; then
+		echo "$*"
+	else
+		"$@"
+	fi
+}
+
+usage()
+{
+	cat <<USAGE
+usage: $progname [-hnU] [-D destdir] [-j jobs] [-M objdir] [-m target]
+                [-p root] [-V var=value] [-Z var] operation ...
+
+Options:
+  -D destdir   stage the install below destdir (for packagers)
+  -h           this help
+  -j jobs      parallel jobs (default: number of CPUs)
+  -M objdir    object directory (default: obj/<host>-<target>)
+  -m target    target, a triple or an alias (default: the host)
+  -n           show what would be done
+  -p root      install root (default: \$HOME/.local/mkfb)
+  -U           also write a METALOG with FreeBSD's ownership and modes
+  -V var=value set a make variable in the environment
+  -Z var       unset a make variable
+
+Operations, run in order:
+  tools            bootstrap bmake and the build's own tools
+  stage            build the compatibility library and FreeBSD's
+                   libraries into the stage directory
+  build[=group]    build the group's programs (default group: coreutils)
+  install[=group]  install the group below the install root
+  tests[=group]    build the group's tests and the test tools
+  test[=group]     run the group's tests against the installed programs
+  makewrapper      write the bmake wrapper and print its path
+  show-params      print the settings
+  list-targets     print the targets
+  list-groups      print the groups
+USAGE
+	exit "${1:-0}"
+}
+
+# Targets: triple, aliases, system, FreeBSD MACHINE and MACHINE_ARCH.
+targets()
+{
+	cat <<TARGETS
+x86_64-linux-gnu	linux-amd64	Linux	amd64	amd64
+aarch64-linux-gnu	linux-arm64	Linux	arm64	aarch64
+aarch64-apple-darwin	darwin-arm64,macos-arm64	Darwin	arm64	aarch64
+x86_64-apple-darwin	darwin-amd64,macos-amd64	Darwin	amd64	amd64
+TARGETS
+}
+
+# find_target name: print the table line for a triple or an alias.
+find_target()
+{
+	local name=$1
+	targets | awk -F '\t' -v n="$name" '
+	    { split($2, a, ","); for (i in a) if (a[i] == n) { print; exit } }
+	    $1 == n { print; exit }'
+}
+
+host_target()
+{
+	local os m
+	os=$(uname -s)
+	m=$(uname -m)
+	case $m in
+	x86_64|amd64)	m=amd64 ;;
+	aarch64|arm64)	m=arm64 ;;
+	*)		die "unsupported host CPU: $m" ;;
+	esac
+	targets | awk -F '\t' -v os="$os" -v m="$m" \
+	    '$3 == os && $4 == m { print $1; exit }'
+}
+
+ncpu()
+{
+	getconf _NPROCESSORS_ONLN 2>/dev/null ||
+	    sysctl -n hw.ncpu 2>/dev/null || echo 1
+}
+
+# Clean the environment, as NetBSD's build.sh does.
+unset C_INCLUDE_PATH CPLUS_INCLUDE_PATH MAKEFLAGS MAKEOBJDIR \
+    MAKEOBJDIRPREFIX MAKESYSPATH OBJTOP SRCTOP
+LC_ALL=C
+export LC_ALL
+
+top=$(cd "$(dirname "$0")" && pwd -P) || die "cannot find the source tree"
+src=$top/upstream/freebsd
+[ -f "$src/share/mk/bsd.prog.mk" ] ||
+    die "$src: no FreeBSD sources (git submodule update --init --depth 1)"
+
+destdir=
+dryrun=
+jobs=$(ncpu)
+objdir=
+target=
+root=${HOME:?}/.local/mkfb
+metalog=
+makevars=
+
+while getopts "D:hj:M:m:np:UV:Z:" opt; do
+	case $opt in
+	D)	destdir=$OPTARG ;;
+	h)	usage 0 ;;
+	j)	jobs=$OPTARG ;;
+	M)	objdir=$OPTARG ;;
+	m)	target=$OPTARG ;;
+	n)	dryrun=1 ;;
+	p)	root=$OPTARG ;;
+	U)	metalog=1 ;;
+	V)	case $OPTARG in
+		[A-Za-z_]*=*) makevars="$makevars
+$OPTARG" ;;
+		*) die "-V needs var=value" ;;
+		esac ;;
+	Z)	makevars="$makevars
+-$OPTARG" ;;
+	*)	usage 64 ;;
+	esac
+done
+shift $((OPTIND - 1))
+[ $# -gt 0 ] || usage 64
+
+host=$(host_target)
+[ -n "$host" ] || die "unsupported host: $(uname -s) $(uname -m)"
+[ -n "$target" ] || target=$host
+tline=$(find_target "$target")
+[ -n "$tline" ] || die "unknown target: $target (see list-targets)"
+target=$(echo "$tline" | cut -f 1)
+talias=$(echo "$tline" | cut -f 2 | cut -d , -f 1)
+tos=$(echo "$tline" | cut -f 3)
+machine=$(echo "$tline" | cut -f 4)
+machine_arch=$(echo "$tline" | cut -f 5)
+halias=$(find_target "$host" | cut -f 2 | cut -d , -f 1)
+if [ "$target" != "$host" ]; then
+	die "cross builds ($host to $target) are not implemented yet (roadmap step 23)"
+fi
+
+case $root in
+/*)	;;
+*)	die "-p: the install root must be an absolute path" ;;
+esac
+root=${root%/}
+[ -n "$root" ] || root=/
+case $destdir in
+''|/*)	;;
+*)	die "-D: destdir must be an absolute path" ;;
+esac
+
+[ -n "$objdir" ] || objdir=$top/obj/$halias-$talias
+mkdir -p "$objdir" || die "cannot create $objdir"
+objdir=$(cd "$objdir" && pwd -P)
+case $objdir/ in
+"$src"/*) die "the object directory must not be inside upstream/freebsd" ;;
+esac
+
+tooldir=$objdir/tools
+stage=$objdir/stage
+makeobj=$objdir/o
+wrapper=$tooldir/bin/bmake-$talias
+bmake=$tooldir/bin/bmake
+
+# The bmake environment, one variable per line; the wrapper is written
+# from it.
+makeenv()
+{
+	cat <<ENV
+MAKEFLAGS=-m $top/mk -m $src/share/mk
+MACHINE=$machine
+MACHINE_ARCH=$machine_arch
+MAKEOBJDIRPREFIX=$makeobj
+MK_AUTO_OBJ=yes
+SRCCONF=$top/mk/src.conf
+__MAKE_CONF=/dev/null
+MKFB_TOP=$top
+MKFB_FREEBSD_MK=$src/share/mk
+MKFB_STAGE=$stage
+MKFB_ROOT=$root
+MKFB_TARGET=$target
+PATH=$tooldir/bin:${PATH}
+ENV
+	[ -z "${CC:-}" ] || echo "CC=$CC"
+	[ -z "${CXX:-}" ] || echo "CXX=$CXX"
+	if [ -x "$tooldir/bin/install" ]; then
+		echo "INSTALL=$tooldir/bin/install"
+	else
+		echo "INSTALL=sh $src/tools/install.sh"
+	fi
+	printf '%s\n' "$makevars" | grep -v '^$' || true
+}
+
+# shell_quote word: quote for sh.
+shell_quote()
+{
+	printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+write_wrapper()
+{
+	local line var
+	mkdir -p "$tooldir/bin"
+	{
+		echo "#!/bin/sh"
+		echo "# Written by mkfreebase's build.sh for $target."
+		echo "exec env -u 'BASH_FUNC_which%%' -u 'BASH_FUNC_module%%' \\"
+		makeenv | while IFS= read -r line; do
+			case $line in
+			-*)	echo "    -u $(shell_quote "${line#-}") \\" ;;
+			*)	var=${line%%=*}
+				echo "    $var=$(shell_quote "${line#*=}") \\" ;;
+			esac
+		done
+		echo "    $(shell_quote "$bmake") \"\$@\""
+	} > "$wrapper.tmp" && chmod +x "$wrapper.tmp" &&
+	    mv "$wrapper.tmp" "$wrapper"
+}
+
+# mk dir [args]: run the wrapper in a directory of FreeBSD's tree.
+mk()
+{
+	local d=$1
+	shift
+	(cd "$src/$d" && run "$wrapper" "$@") || die "$d: $* failed"
+}
+
+# 1. tools: bmake from FreeBSD's contrib/bmake, then FreeBSD's install.
+bootstrap_bmake()
+{
+	local bsrc=$src/contrib/bmake bdir=$tooldir/bmake-build args want have
+	want=$(sh -c '. "$0/VERSION"; echo $_MAKE_VERSION' "$bsrc")
+	args="--with-default-sys-path=$top/mk:$src/share/mk"
+	args="$args --with-machine=$machine --with-machine_arch=$machine_arch"
+	args="$args --without-filemon --prefix=$tooldir"
+	have=
+	if [ -x "$bmake" ] && [ -f "$tooldir/.bmake-config" ] &&
+	    [ "$(cat "$tooldir/.bmake-config")" = "$want $args" ]; then
+		return 0
+	fi
+	note "bootstrapping bmake $want"
+	[ -n "$dryrun" ] && { echo "sh $bsrc/boot-strap $args"; return 0; }
+	rm -rf "$bdir"
+	mkdir -p "$bdir"
+	# shellcheck disable=SC2086
+	(cd "$bdir" && sh "$bsrc/boot-strap" $args > boot-strap.log 2>&1 &&
+	    sh "$bsrc/boot-strap" op=install $args >> boot-strap.log 2>&1) ||
+	    die "bmake bootstrap failed; see $bdir/boot-strap.log"
+	echo "$want $args" > "$tooldir/.bmake-config"
+}
+
+op_tools()
+{
+	bootstrap_bmake
+	write_wrapper
+	op_stage_base
+	if [ ! -x "$tooldir/bin/install" ]; then
+		note "FreeBSD's install(1) for the build"
+		mk lib/libmd -j "$jobs" MK_MAN=no all
+		mk lib/libmd MK_MAN=no DESTDIR="$stage" install
+		mk usr.bin/xinstall -j "$jobs" all
+		run cp "$("$wrapper" -C "$src/usr.bin/xinstall" -V '${.OBJDIR}')/xinstall" \
+		    "$tooldir/bin/install" || die "cannot copy FreeBSD's install"
+		write_wrapper
+	fi
+	if [ ! -x "$tooldir/bin/mtree" ]; then
+		note "FreeBSD's mtree(8) for the build"
+		mk lib/libnetbsd -j "$jobs" MK_MAN=no all
+		mk lib/libnetbsd MK_MAN=no DESTDIR="$stage" install
+		mk usr.sbin/nmtree -j "$jobs" all
+		run cp "$("$wrapper" -C "$src/usr.sbin/nmtree" -V '${.OBJDIR}')/mtree" \
+		    "$tooldir/bin/mtree" || die "cannot copy FreeBSD's mtree"
+	fi
+	mtree_dirs BSD.usr.dist "$stage/usr"
+	mtree_dirs BSD.include.dist "$stage/usr/include"
+}
+
+# mtree_dirs spec dir: create the directories of one mtree
+# specification below dir.
+mtree_dirs()
+{
+	run mkdir -p "$2" &&
+	    run "$tooldir/bin/mtree" -deUW -N "$src/etc" \
+	    -f "$src/etc/mtree/$1" -p "$2" > /dev/null ||
+	    die "mtree $1 in $2 failed"
+}
+
+# 2. stage: FreeBSD's tools/build (libegacy and its headers), the
+# feature tests and the compatibility library.
+op_stage_base()
+{
+	if [ ! -f "$stage/usr/lib/libegacy.a" ]; then
+		note "stage: FreeBSD's tools/build (libegacy)"
+		run mkdir -p "$stage/usr/include" "$stage/usr/lib"
+		mk tools/build MK_MAN=no DESTDIR="$stage" installdirs
+		mk tools/build MK_MAN=no DESTDIR="$stage" includes
+		mk tools/build -j "$jobs" MK_MAN=no MK_INCLUDES=no all
+		mk tools/build MK_MAN=no MK_INCLUDES=no DESTDIR="$stage" install
+	fi
+	note "stage: feature tests"
+	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
+	    die "feature tests failed"
+	note "stage: the compatibility library (libmkfb)"
+	(cd "$top/compat" && run "$wrapper" -j "$jobs" MK_MAN=no all &&
+	    run "$wrapper" MK_MAN=no DESTDIR="$stage" install) ||
+	    die "compat: build failed"
+}
+
+# group name: print the group's directories, one per line.
+group_dirs()
+{
+	local f=$top/groups/$1
+	[ -f "$f" ] || die "unknown group: $1 (see list-groups)"
+	sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f"
+}
+
+# build_dir dir: build one directory, with its log in the object
+# directory; used by op_build through xargs.
+op_build()
+{
+	local g=$1 d libs progs logdir
+	op_tools
+	logdir=$objdir/logs/$g
+	run mkdir -p "$logdir"
+	libs=$(group_dirs "$g" | grep '^lib/' || true)
+	progs=$(group_dirs "$g" | grep -v '^lib/' || true)
+	for d in $libs; do
+		note "stage: $d"
+		mk "$d" -j "$jobs" MK_MAN=no all > "$logdir/$(echo "$d" | tr / _).log" 2>&1 ||
+		    die "$d failed; see $logdir"
+		mk "$d" MK_MAN=no DESTDIR="$stage" install >> "$logdir/$(echo "$d" | tr / _).log" 2>&1
+	done
+	note "building $(echo "$progs" | wc -l | tr -d ' ') directories of group $g"
+	[ -n "$dryrun" ] && return 0
+	rm -f "$logdir/results"
+	echo "$progs" | MKFB_WRAPPER=$wrapper MKFB_SRC=$src MKFB_LOGDIR=$logdir \
+	    xargs -n 1 -P "$jobs" sh -c '
+		d=$1; log=$MKFB_LOGDIR/$(echo "$d" | tr / _).log
+		if (cd "$MKFB_SRC/$d" && "$MKFB_WRAPPER" -j1 all) > "$log" 2>&1
+		then echo "ok $d"; else echo "FAILED $d"; fi >> "$MKFB_LOGDIR/results"
+	    ' sh
+	sort -k 2 "$logdir/results" > "$logdir/results.sorted"
+	mv "$logdir/results.sorted" "$logdir/results"
+	note "$(grep -c '^ok' "$logdir/results") built," \
+	    "$(grep -c '^FAILED' "$logdir/results") failed; see $logdir/results"
+	! grep -q '^FAILED' "$logdir/results"
+}
+
+op_install()
+{
+	local g=$1 d dest args
+	dest=$destdir$root
+	[ "$root" != / ] || [ -n "$destdir" ] || [ "$(id -u)" = 0 ] ||
+	    die "installing to / needs root"
+	args="DESTDIR=$dest"
+	if [ -n "$metalog" ]; then
+		run mkdir -p "$dest"
+		args="$args -DNO_ROOT METALOG=$dest/METALOG"
+		args="$args INSTALL=$tooldir/bin/install -U -M $dest/METALOG -D $dest"
+	fi
+	note "installing group $g below $dest"
+	mtree_dirs BSD.root.dist "$dest"
+	mtree_dirs BSD.usr.dist "$dest/usr"
+	for d in $(group_dirs "$g" | grep -v '^lib/'); do
+		# shellcheck disable=SC2086
+		if [ -n "$metalog" ]; then
+			mk "$d" DESTDIR="$dest" -DNO_ROOT METALOG="$dest/METALOG" \
+			    INSTALL="$tooldir/bin/install -U -M $dest/METALOG -D $dest" \
+			    install > /dev/null
+		else
+			mk "$d" DESTDIR="$dest" install > /dev/null
+		fi
+	done
+}
+
+op_show_params()
+{
+	cat <<PARAMS
+source tree:     $top
+FreeBSD sources: $src ($(sed -n 's/^REVISION="\(.*\)"/\1/p' "$src/sys/conf/newvers.sh")-$(sed -n 's/^BRANCH="\(.*\)"/\1/p' "$src/sys/conf/newvers.sh"))
+host:            $host ($halias)
+target:          $target ($talias), MACHINE=$machine MACHINE_ARCH=$machine_arch
+object dir:      $objdir
+stage:           $stage
+install root:    $root
+destdir:         ${destdir:-(none)}
+METALOG:         ${metalog:+yes}${metalog:-no}
+jobs:            $jobs
+bmake wrapper:   $wrapper
+PARAMS
+}
+
+for op in "$@"; do
+	case $op in
+	*=*)	arg=${op#*=}; op=${op%%=*} ;;
+	*)	arg=coreutils ;;
+	esac
+	case $op in
+	tools)		op_tools ;;
+	stage)		op_tools ;;
+	build)		op_build "$arg" ;;
+	install)	op_install "$arg" ;;
+	tests)		op_tools; sh "$top/scripts/tests.sh" build "$wrapper" "$src" "$top" "$arg" ;;
+	test)		sh "$top/scripts/tests.sh" run "$wrapper" "$src" "$top" "$arg" "$destdir$root" "$objdir" ;;
+	makewrapper)	bootstrap_bmake; write_wrapper; echo "$wrapper" ;;
+	show-params)	op_show_params ;;
+	list-targets)	targets | awk -F '\t' '{ printf "%-22s %s\n", $1, $2 }' ;;
+	list-groups)	ls "$top/groups" ;;
+	*)		die "unknown operation: $op (see -h)" ;;
+	esac
+done
