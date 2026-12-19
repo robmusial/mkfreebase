@@ -206,12 +206,15 @@ Claude's design notes for roadmap steps 6 and 8.
    with a patch where it uses a literal string. Part of roadmap
    step 6.
 7. **Versions:** a package made from FreeBSD 15.2-RELEASE has the
-   version 15.2, and one made from a patch level carries the patch
-   level (`15.2-RELEASE-p1` and so on). A second mkfreebase release
-   on the same FreeBSD version takes the suffix FreeBSD's ports use
-   for a port revision: `_1`, then `_2` and so on (`15.2_1`). As in
-   the ports, the count starts again when the FreeBSD version or
-   patch level changes. Decided by the owner on 2026-12-19.
+   version `15.2`, and one made from a patch level carries the patch
+   level without a hyphen: `15.2p1` for 15.2-RELEASE-p1, and so on.
+   A second mkfreebase release on the same FreeBSD version takes the
+   suffix FreeBSD's ports use for a port revision: `_1`, then `_2`
+   and so on (`15.2_1`, `15.2p1_1`). As in the ports, the count
+   starts again when the FreeBSD version or patch level changes. A
+   version has no hyphen because `pkg` and similar tools take the
+   last hyphen in a package name as the start of the version.
+   Decided by the owner on 2026-12-19.
 
 ## FreeBSD and LLM-assisted work
 
