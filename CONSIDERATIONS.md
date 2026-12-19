@@ -207,10 +207,11 @@ Claude's design notes for roadmap steps 6 and 8.
    step 6.
 7. **Versions:** a package made from FreeBSD 15.2-RELEASE has the
    version 15.2, and one made from a patch level carries the patch
-   level (`15.2-RELEASE-p1` and so on). One detail is open: the
-   suffix for a second mkfreebase release on the same FreeBSD
-   version (recommended: the form FreeBSD's ports use for a port
-   revision, `15.2_1`).
+   level (`15.2-RELEASE-p1` and so on). A second mkfreebase release
+   on the same FreeBSD version takes the suffix FreeBSD's ports use
+   for a port revision: `_1`, then `_2` and so on (`15.2_1`). As in
+   the ports, the count starts again when the FreeBSD version or
+   patch level changes. Decided by the owner on 2026-12-19.
 
 ## FreeBSD and LLM-assisted work
 
@@ -284,11 +285,7 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-For the owner:
-
-1. **The version suffix** for a second mkfreebase release on the
-   same FreeBSD version (roadmap step 8). A recommendation is under
-   "Install layout and versioning".
+For the owner: none at present.
 
 ## Prior art to study
 

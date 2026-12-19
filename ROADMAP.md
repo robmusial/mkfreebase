@@ -10,8 +10,6 @@ facts the steps confirm.
 - Planning. Nothing builds yet.
 - Done: step 1.
 - Next: step 2, then steps 3 and 4. Step 5 is waiting on FreeBSD.
-- Open for the owner: the version suffix for the project's own
-  revisions (step 8).
 
 ## First milestone
 
@@ -84,10 +82,10 @@ on it.
    Done when: the coreutils group's program list is fixed.
 8. **Install layout and versioning.** Decided: one install root, by
    default `$HOME/.local/mkfb`, with FreeBSD's layout inside;
-   versions follow FreeBSD's -RELEASE and its patch levels. See
-   "Install layout and versioning" in `CONSIDERATIONS.md`.
-   Done when: the version suffix for the project's own revisions is
-   decided, and the layout is part of the build design (step 6).
+   versions follow FreeBSD's -RELEASE and its patch levels, with a
+   port-revision suffix (`15.2_1`) for the project's own revisions.
+   See "Install layout and versioning" in `CONSIDERATIONS.md`.
+   Done when: the layout is part of the build design (step 6).
 9. **Test strategy:** how FreeBSD's tests (the `tests` directory of
    each program; ATF, TAP and plain tests run by Kyua) run on
    another host against the built programs.
