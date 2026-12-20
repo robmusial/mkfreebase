@@ -30,7 +30,8 @@
  * 32-bit integers, not a struct timeval, so FreeBSD's
  * gettimeofday(&ut.ut_tv, NULL) does not compile.  Choose the function
  * by the argument's type: a struct timeval goes to gettimeofday(2),
- * anything else to compat/utmpx.c, which fills the pair.
+ * anything else to compat/utmpx.c, which fills the pair.  ctime(3)
+ * of ut_tv.tv_sec and FreeBSD's SHUTDOWN_TIME, below, likewise.
  */
 #include_next <utmpx.h>
 
@@ -44,5 +45,43 @@ int	mkfb_gettimeofday_ut(void *, void *);
 	_Generic((tv),							\
 	    struct timeval *: gettimeofday,				\
 	    default: mkfb_gettimeofday_ut)((tv), (tz))
+
+/*
+ * The same for ctime(3) of ut_tv.tv_sec, a 32-bit integer there
+ * (getent utmpx): an argument that is not a time_t is converted.
+ */
+#include <stdint.h>
+#include <time.h>
+
+static __inline char *
+mkfb_ctime_ut(const int32_t *t)
+{
+	time_t tt = *t;
+
+	return (ctime(&tt));
+}
+/* Unsigned in newer versions of the GNU C library (Fedora 44). */
+static __inline char *
+mkfb_ctime_uut(const uint32_t *t)
+{
+	time_t tt = *t;
+
+	return (ctime(&tt));
+}
+#define	ctime(t)							\
+	_Generic((t),							\
+	    const int32_t *: mkfb_ctime_ut,				\
+	    int32_t *: mkfb_ctime_ut,					\
+	    const uint32_t *: mkfb_ctime_uut,				\
+	    uint32_t *: mkfb_ctime_uut,					\
+	    default: ctime)(t)
+
+/*
+ * FreeBSD's record of a shutdown.  Linux writes none; a value that no
+ * Linux record has, so that the programs' cases stay distinct.
+ */
+#ifndef SHUTDOWN_TIME
+#define	SHUTDOWN_TIME	0x7f
+#endif
 
 #endif /* !_MKFB_UTMPX_H_ */

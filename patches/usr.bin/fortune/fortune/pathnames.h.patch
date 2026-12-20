@@ -1,0 +1,19 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/fortune/fortune/pathnames.h
+Same license as the file it changes.
+
+fortune reads its files from /usr/share/games/fortune, where FreeBSD
+installs freebsd-tips.  Below an install root other than / they are
+below that root.  build.sh replaces @MKFB_ROOT@ with the install
+root, which is empty for /, where the path is FreeBSD's again.  The
+header is included in quotes, so no compatibility header can stand
+in for it.
+
+--- a/usr.bin/fortune/fortune/pathnames.h
++++ b/usr.bin/fortune/fortune/pathnames.h
+@@ -29,5 +29,5 @@
+ 
+ #include <paths.h>
+ 
+-#define	FORTDIR		"/usr/share/games/fortune:" \
++#define	FORTDIR		"@MKFB_ROOT@/usr/share/games/fortune:" \
+ 			_PATH_LOCALBASE "/share/games/fortune"

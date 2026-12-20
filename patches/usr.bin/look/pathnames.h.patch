@@ -1,0 +1,18 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/look/pathnames.h
+Same license as the file it changes.
+
+look's default file is FreeBSD's /usr/share/dict/words, which the
+textutils group installs from share/dict.  Below an install root
+other than / it is below that root.  build.sh replaces @MKFB_ROOT@
+with the install root, which is empty for /, where the path is
+FreeBSD's again.  The header is included in quotes, so no
+compatibility header can stand in for it.
+
+--- a/usr.bin/look/pathnames.h
++++ b/usr.bin/look/pathnames.h
+@@ -29,4 +29,4 @@
+  * SUCH DAMAGE.
+  */
+ 
+-#define	_PATH_WORDS	"/usr/share/dict/words"
++#define	_PATH_WORDS	"@MKFB_ROOT@/usr/share/dict/words"

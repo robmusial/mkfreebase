@@ -40,7 +40,7 @@ SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_f
 		err.c strerror.c stat.c termios.c extattr.c funopen.c getpwent_r.c opath.c \
 		stdbuf_env.c strtol.c \
 		ppoll.c procdesc.c recallocarray.c darwin_open.c \
-		devfd.c
+		devfd.c crypt.c darwin_stat.c
 
 # FreeBSD's regex(3), libc's build (compat/include/common/regex.h).
 .PATH:		${SRCTOP}/lib/libc/regex
@@ -80,7 +80,18 @@ CFLAGS.mktemp.c+=	'-D__warn_references(sym,msg)='
 SRCS+=		strverscmp.c
 .endif
 SRCS+=		_secure_path.c humanize_number.c login_cap.c login_class.c
+# getlocalbase(3): LOCALBASE from the environment, or FreeBSD's
+# /usr/local; the host has no sysctl user.localbase.
+SRCS+=		getlocalbase.c
+CFLAGS.getlocalbase.c+=	-DLOCALBASE_CTL_LEN=0
 SRCS+=		check_utility_compat.c
+
+# FreeBSD's uuid(3), from its C library, with uuidgen(2)
+# (compat/uuidgen.c).
+.PATH:		${SRCTOP}/lib/libc/uuid
+SRCS+=		uuidgen.c uuid_compare.c uuid_create.c uuid_create_nil.c \
+		uuid_equal.c uuid_from_string.c uuid_hash.c uuid_is_nil.c \
+		uuid_stream.c uuid_to_string.c
 
 # FreeBSD's qsort_s(3), from its qsort.c (compat/qsort_s.c).
 SRCS+=		qsort_s.c

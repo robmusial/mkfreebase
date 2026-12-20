@@ -51,6 +51,7 @@ long	lpathconf(const char *, int);
 #ifndef MKFB_HAVE_GETOSRELDATE
 int	getosreldate(void);
 #endif
+int	crypt_set_format(const char *);
 int	getloginclass(char *, size_t);
 int	setloginclass(const char *);
 #ifdef __linux__

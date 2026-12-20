@@ -45,6 +45,14 @@
 #undef _PATH_RM
 #define	_PATH_RM	MKFB_ROOT "/bin/rm"
 
+/*
+ * FreeBSD's prefix of the ports, where calendar(1) and fortune(6) look
+ * for more data files (getlocalbase(3) reads LOCALBASE first).
+ */
+#ifndef _PATH_LOCALBASE
+#define	_PATH_LOCALBASE	"/usr/local"
+#endif
+
 /* FreeBSD's default tape device, which pax's tar mode names. */
 #ifndef _PATH_DEFTAPE
 #define	_PATH_DEFTAPE	"/dev/sa0"

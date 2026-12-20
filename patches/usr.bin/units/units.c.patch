@@ -1,0 +1,21 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/units/units.c
+Same license as the file it changes.
+
+units reads its unit definitions from
+/usr/share/misc/definitions.units, which units' Makefile installs.
+Below an install root other than / they are below that root.
+build.sh replaces @MKFB_ROOT@ with the install root, which is empty
+for /, where the path is FreeBSD's again.  units.c defines the path
+itself, so no compatibility header can change it.
+
+--- a/usr.bin/units/units.c
++++ b/usr.bin/units/units.c
+@@ -31,7 +31,7 @@
+ #include <capsicum_helpers.h>
+ 
+ #ifndef UNITSFILE
+-#define UNITSFILE "/usr/share/misc/definitions.units"
++#define UNITSFILE "@MKFB_ROOT@/usr/share/misc/definitions.units"
+ #endif
+ 
+ #define MAXUNITS 1000

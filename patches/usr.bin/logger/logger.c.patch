@@ -1,0 +1,23 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/logger/logger.c
+Same license as the file it changes.
+
+With -S, logger binds its socket to the source address, with the
+length from the ss_len member of struct sockaddr_storage.  Linux's
+socket addresses have no length member, and no header can add one.
+The address is an IPv4 or an IPv6 one (logger takes only those
+families), so its length follows from the family, which is what
+ss_len holds on FreeBSD.
+
+--- a/usr.bin/logger/logger.c
++++ b/usr.bin/logger/logger.c
+@@ -335,7 +335,9 @@
+ 			
+ 		if (ss_src[res->ai_family]) {
+ 			error = bind(s, sstosa(ss_src[res->ai_family]),
+-				    ss_src[res->ai_family]->ss_len);
++				    res->ai_family == AF_INET6 ?
++				    sizeof(struct sockaddr_in6) :
++				    sizeof(struct sockaddr_in));
+ 			if (error < 0)
+ 				err(1, "bind");
+ 		}

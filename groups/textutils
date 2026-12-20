@@ -61,3 +61,4 @@ usr.bin/unifdef
 usr.bin/unvis
 usr.bin/vis
 usr.bin/what
+share/dict		# web2 and the others, for look

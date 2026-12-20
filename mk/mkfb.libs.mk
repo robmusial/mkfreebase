@@ -74,8 +74,9 @@ LDADD_edit=	-ledit ${LDADD_tinfow}
 .if exists(${MKFB_STAGE}/usr/lib/liblzma.a)
 LDADD_lzma=	-llzma -lmd -lpthread
 .endif
-.if exists(${MKFB_STAGE}/usr/lib/libzstd.a)
-LDADD_zstd=	-lzstd -lpthread
+# FreeBSD builds libzstd as a private library (libprivatezstd).
+.if exists(${MKFB_STAGE}/usr/lib/libprivatezstd.a)
+LDADD_zstd=	-lprivatezstd -lpthread
 .endif
 
 # Provided by the compatibility library (libmkfb and FreeBSD's

@@ -40,8 +40,20 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/*
+ * openpty(3), forkpty(3) and login_tty(3), which FreeBSD declares
+ * here: the GNU C library in <pty.h> and <utmp.h>, macOS in <util.h>.
+ */
+#ifdef __linux__
+#include <pty.h>
+#include <utmp.h>
+#elif defined(__APPLE__)
+#include <util.h>
+#endif
+
 int	humanize_number(char *, size_t, int64_t, const char *, int, int);
 int	_secure_path(const char *, uid_t, gid_t);
+const char *getlocalbase(void);
 
 #ifndef HN_DECIMAL
 #define	HN_DECIMAL		0x01

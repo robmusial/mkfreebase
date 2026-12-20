@@ -26,7 +26,8 @@
  */
 
 /*
- * mkfreebase: macOS names FreeBSD's st_birthtim st_birthtimespec.
+ * mkfreebase: macOS names FreeBSD's st_birthtim st_birthtimespec, and
+ * FreeBSD's /dev/std* are character devices.
  */
 #include_next <sys/stat.h>
 
@@ -46,5 +47,14 @@
 #endif
 
 int	chflagsat(int, const char *, unsigned long, int);
+
+/*
+ * FreeBSD's /dev/stdin, /dev/stdout and /dev/stderr are character
+ * devices whatever the descriptor is open on (compat/darwin_stat.c).
+ */
+#ifndef __cplusplus
+int	mkfb_stat(const char * __restrict, struct stat * __restrict);
+#define	stat(path, sb)	mkfb_stat(path, sb)
+#endif
 
 #endif /* !_MKFB_SYS_STAT_H_ */

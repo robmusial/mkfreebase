@@ -454,6 +454,17 @@ op_stage_base()
 		mk tools/build -j "$jobs" MK_MAN=no MK_INCLUDES=no all
 		mk tools/build MK_MAN=no MK_INCLUDES=no DESTDIR="$stage" install
 	fi
+	# The headers of the other Casper services, which libegacy does
+	# not install (it has cap_fileargs and cap_net).  Without
+	# WITH_CASPER they are inline calls of the plain functions
+	# (mkfb.post.mk), which the programs then use without a sandbox.
+	for h in cap_dns cap_grp cap_netdb cap_pwd cap_sysctl cap_syslog; do
+		[ -f "$stage/usr/include/casper/$h.h" ] && continue
+		run mkdir -p "$stage/usr/include/casper" &&
+		    run cp "$src/lib/libcasper/services/$h/$h.h" \
+		    "$stage/usr/include/casper/$h.h" ||
+		    die "cannot stage casper/$h.h"
+	done
 	note "stage: feature tests"
 	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
 	    die "feature tests failed"
@@ -474,7 +485,8 @@ op_stage_base()
 	for l in edit:LIBEDIT bz2:LIBBZ2 lzma:LIBLZMA zstd:LIBZSTD; do
 		if ! grep -q "^#define MKFB_HAVE_${l#*:} " \
 		    "$stage/usr/include/mkfb_config.h" &&
-		    [ ! -f "$stage/usr/lib/lib${l%:*}.a" ]; then
+		    [ ! -f "$stage/usr/lib/lib${l%:*}.a" ] &&
+		    [ ! -f "$stage/usr/lib/libprivate${l%:*}.a" ]; then
 			need_libs="$need_libs lib${l%:*}"
 		fi
 	done
@@ -618,6 +630,21 @@ op_build()
 		if (cd "$MKFB_SRC/$d" && "$MKFB_WRAPPER" -j1 all) > "$log" 2>&1
 		then echo "ok $d"; else echo "FAILED $d"; fi >> "$MKFB_LOGDIR/results"
 	    ' sh
+	# A directory that needs another's program (fortune's datfiles
+	# run strfile) may have been built before it: the directories that
+	# failed are built once more, one at a time, in the group's order.
+	if grep -q '^FAILED' "$logdir/results"; then
+		for d in $progs; do
+			grep -qx "FAILED $d" "$logdir/results" || continue
+			if (cd "$src/$d" && "$wrapper" -j1 all) \
+			    >> "$logdir/$(echo "$d" | tr / _).log" 2>&1; then
+				grep -vx "FAILED $d" "$logdir/results" \
+				    > "$logdir/results.new"
+				echo "ok $d" >> "$logdir/results.new"
+				mv "$logdir/results.new" "$logdir/results"
+			fi
+		done
+	fi
 	sort -k 2 "$logdir/results" > "$logdir/results.sorted"
 	mv "$logdir/results.sorted" "$logdir/results"
 	note "$(grep -c '^ok' "$logdir/results") built," \

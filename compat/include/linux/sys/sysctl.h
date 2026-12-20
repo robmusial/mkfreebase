@@ -29,7 +29,7 @@
  * mkfreebase: FreeBSD's sysctl(3) on Linux, for the names that
  * FreeBSD's portable programs read: the kernel's name, release,
  * version and host name, the machine, the number of CPUs, the page
- * size and the size of memory.  The answers come from uname(2) and
+ * size, the size of memory, the clock rates and the standard PATH.  The answers come from uname(2) and
  * sysconf(3); other names fail with ENOENT.  This header takes the
  * place of FreeBSD's cross-build <sys/sysctl.h>, which answers one
  * name only.
@@ -78,6 +78,23 @@
 #define	HW_FLOATINGPT	10
 #define	HW_MACHINE_ARCH	11
 #define	HW_REALMEM	12
+
+#define	USER_CS_PATH	1
+
+/*
+ * kern.clockrate, from FreeBSD's <sys/time.h>.  Linux has no such
+ * clock rates; the answer is FreeBSD's on amd64 (compat/sysctl.c).
+ */
+#ifndef _MKFB_STRUCT_CLOCKINFO
+#define	_MKFB_STRUCT_CLOCKINFO
+struct clockinfo {
+	int	hz;		/* clock frequency */
+	int	tick;		/* micro-seconds per hz tick */
+	int	spare;
+	int	stathz;		/* statistics clock frequency */
+	int	profhz;		/* profiling clock frequency */
+};
+#endif
 
 int	mkfb_sysctl(const int *, u_int, void *, size_t *, const void *, size_t);
 int	mkfb_sysctlbyname(const char *, void *, size_t *, const void *,

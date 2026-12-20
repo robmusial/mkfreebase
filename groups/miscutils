@@ -1,0 +1,78 @@
+#
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The miscutils group: FreeBSD's small general commands that no other
+# group holds: calculators and calendars, the games of the base
+# system, and tools for scripts.
+#
+# Not here yet: pwait, which waits for any process with kqueue(2)'s
+# EVFILT_PROC and reports its exit status; Linux cannot give the
+# status of a process that is not a child.
+
+lib/libnetbsd
+lib/libopenbsd
+lib/libcalendar
+
+bin/domainname
+bin/uuidgen
+sbin/rcorder
+usr.bin/alias		# the sh builtins as programs: cd, command and others
+usr.bin/banner
+usr.bin/biff
+usr.bin/caesar		# rot13
+usr.bin/calendar
+usr.bin/cap_mkdb
+usr.bin/enigma
+usr.bin/file2c
+usr.bin/fortune/fortune
+usr.bin/fortune/strfile
+usr.bin/fortune/unstr
+usr.bin/fortune/datfiles
+usr.bin/fsync
+usr.bin/getconf
+usr.bin/getent
+usr.bin/gh-bc		# bc, dc
+usr.bin/jot
+usr.bin/leave
+usr.bin/lockf
+usr.bin/logger
+usr.bin/mesg
+usr.bin/ministat
+usr.bin/morse
+usr.bin/ncal		# cal
+usr.bin/number
+usr.bin/pagesize
+usr.bin/perror
+usr.bin/pom
+usr.bin/primes
+usr.bin/random
+usr.bin/renice
+usr.bin/script
+usr.bin/time
+usr.bin/ts
+usr.bin/units
+usr.bin/whereis
+usr.bin/which

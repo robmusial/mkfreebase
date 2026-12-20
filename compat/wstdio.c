@@ -46,7 +46,6 @@
 
 wint_t	mkfb_fgetwc(FILE *);
 wchar_t	*mkfb_fgetws(wchar_t * __restrict, int, FILE * __restrict);
-wchar_t	*fgetwln(FILE * __restrict, size_t * __restrict);
 wint_t	mkfb_fputwc(wchar_t, FILE *);
 int	mkfb_fputws(const wchar_t * __restrict, FILE * __restrict);
 int	mkfb_fwprintf(FILE * __restrict, const wchar_t * __restrict, ...);
@@ -134,42 +133,6 @@ mkfb_fgetws(wchar_t * __restrict ws, int n, FILE * __restrict fp)
 	}
 	*p = L'\0';
 	return (ws);
-}
-
-/*
- * FreeBSD's fgetwln(3): the next line of the stream, newline included,
- * in a buffer that the next call overwrites, not terminated with a
- * null character.  FreeBSD keeps a buffer per stream; one buffer is
- * shared here, which the programs that call it (rev) never notice,
- * since they use a line before reading the next.
- */
-wchar_t *
-fgetwln(FILE * __restrict fp, size_t * __restrict lenp)
-{
-	static wchar_t *buf;
-	static size_t size;
-	wchar_t *nb;
-	size_t len;
-	wint_t wc;
-
-	len = 0;
-	while ((wc = mkfb_fgetwc(fp)) != WEOF) {
-		if (len == size) {
-			nb = reallocarray(buf, size == 0 ? 128 : size * 2,
-			    sizeof(*buf));
-			if (nb == NULL)
-				break;
-			buf = nb;
-			size = size == 0 ? 128 : size * 2;
-		}
-		buf[len++] = (wchar_t)wc;
-		if (wc == L'\n')
-			break;
-	}
-	*lenp = len;
-	if (len == 0 || (wc == WEOF && ferror(fp)))
-		return (NULL);
-	return (buf);
 }
 
 wint_t
@@ -292,3 +255,53 @@ mkfb_wprintf(const wchar_t * __restrict fmt, ...)
 }
 
 #endif /* __GLIBC__ */
+
+#if defined(__GLIBC__) || defined(__APPLE__)
+#ifdef __GLIBC__
+#define	FGETWLN	fgetwln
+#define	GETWC	mkfb_fgetwc
+#else
+#define	FGETWLN	mkfb_fgetwln
+#define	GETWC	fgetwc
+#endif
+
+wchar_t	*FGETWLN(FILE * __restrict, size_t * __restrict);
+
+/*
+ * FreeBSD's fgetwln(3): the next line of the stream, newline included,
+ * in a buffer that the next call overwrites, not terminated with a
+ * null character.  FreeBSD keeps a buffer per stream; one buffer is
+ * shared here, which the programs that call it (rev) never notice,
+ * since they use a line before reading the next.  On macOS it
+ * replaces Apple's, which returns the part of a line before an
+ * invalid sequence instead of failing as FreeBSD's does.
+ */
+wchar_t *
+FGETWLN(FILE * __restrict fp, size_t * __restrict lenp)
+{
+	static wchar_t *buf;
+	static size_t size;
+	wchar_t *nb;
+	size_t len;
+	wint_t wc;
+
+	len = 0;
+	while ((wc = GETWC(fp)) != WEOF) {
+		if (len == size) {
+			nb = reallocarray(buf, size == 0 ? 128 : size * 2,
+			    sizeof(*buf));
+			if (nb == NULL)
+				break;
+			buf = nb;
+			size = size == 0 ? 128 : size * 2;
+		}
+		buf[len++] = (wchar_t)wc;
+		if (wc == L'\n')
+			break;
+	}
+	*lenp = len;
+	if (len == 0 || (wc == WEOF && ferror(fp)))
+		return (NULL);
+	return (buf);
+}
+#endif /* __GLIBC__ || __APPLE__ */

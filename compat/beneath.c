@@ -33,6 +33,7 @@
 
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/file.h>
 #include <sys/syscall.h>
 
 #include <errno.h>
@@ -128,6 +129,7 @@ nofollow_errno(int dirfd, const char *path, int flags, int fd)
 
 int	mkfb_devfd(const char *, int);
 int	mkfb_devfd_open(int, int);
+static int lock_open(int, const char *, int, mode_t);
 
 int
 mkfb_openat(int dirfd, const char *path, int flags, ...)
@@ -144,12 +146,39 @@ mkfb_openat(int dirfd, const char *path, int flags, ...)
 	if (path != NULL && path[0] == '/' &&
 	    (n = mkfb_devfd(path, (flags & O_NOFOLLOW) != 0)) != -1)
 		return (mkfb_devfd_open(n, flags));
+	if ((flags & (O_SHLOCK | O_EXLOCK)) != 0)
+		return (lock_open(dirfd, path, flags, mode));
 	if (flags & O_RESOLVE_BENEATH)
 		return (nofollow_errno(dirfd, path, flags,
 		    socket_errno(dirfd, path, openat2_beneath(dirfd, path,
 		    flags & ~O_RESOLVE_BENEATH, mode))));
 	return (nofollow_errno(dirfd, path, flags,
 	    socket_errno(dirfd, path, openat(dirfd, path, flags, mode))));
+}
+
+/*
+ * FreeBSD's O_SHLOCK and O_EXLOCK: open, then lock the file with
+ * flock(2), without waiting when O_NONBLOCK is given; the open fails
+ * when the lock does.
+ */
+static int
+lock_open(int dirfd, const char *path, int flags, mode_t mode)
+{
+	int fd, op, serrno;
+
+	op = (flags & O_EXLOCK) != 0 ? LOCK_EX : LOCK_SH;
+	if ((flags & O_NONBLOCK) != 0)
+		op |= LOCK_NB;
+	fd = mkfb_openat(dirfd, path, flags & ~(O_SHLOCK | O_EXLOCK), mode);
+	if (fd == -1)
+		return (-1);
+	if (flock(fd, op) == -1) {
+		serrno = errno;
+		(void)close(fd);
+		errno = serrno;
+		return (-1);
+	}
+	return (fd);
 }
 
 int

@@ -59,6 +59,17 @@
 #ifndef O_SEARCH
 #define	O_SEARCH	O_PATH
 #endif
+/*
+ * FreeBSD's O_SHLOCK and O_EXLOCK: take a flock(2) lock on the file
+ * as it is opened (compat/beneath.c).  Bits that Linux's open(2) does
+ * not use; libmkfb removes them before the call.
+ */
+#ifndef O_SHLOCK
+#define	O_SHLOCK	0x01000000
+#endif
+#ifndef O_EXLOCK
+#define	O_EXLOCK	0x02000000
+#endif
 #ifndef O_RESOLVE_BENEATH
 #define	O_RESOLVE_BENEATH	0x10000000	/* not a flag of Linux's */
 #endif

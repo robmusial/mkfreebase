@@ -73,6 +73,8 @@ tmp=$tmpdir/f
 	echo share/mk/
 	echo contrib/bmake/
 	echo tools/build/
+	# The Casper services' headers, staged by build.sh.
+	echo lib/libcasper/
 	echo etc/mtree/
 	# Read by build.sh, by compat/Makefile and by notices.sh, not
 	# compiled.

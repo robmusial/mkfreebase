@@ -27,7 +27,7 @@
 
 /*
  * mkfreebase: the magnetic tape requests of FreeBSD's <sys/mtio.h>
- * that dd(1) uses (sys/sys/mtio.h).  macOS has no tape driver; the
+ * that dd(1) and pax(1) use (sys/sys/mtio.h).  macOS has no tape driver; the
  * requests are made only on a device that FIODTYPE reports as a tape,
  * which never happens there.
  */
@@ -51,5 +51,35 @@ struct mtop {
 #define	MTBSR		4
 
 #define	MTIOCTOP	_IOW('m', 1, struct mtop)
+
+/*
+ * FreeBSD's tape status, which pax(1) asks for to tell a tape from
+ * another character device: the request fails on every device here.
+ */
+struct mtget {
+	short	mt_type;
+	short	mt_dsreg;
+	short	mt_erreg;
+	short	mt_resid;
+	int32_t	mt_blksiz;
+	int32_t	mt_density;
+	uint32_t mt_comp;
+	int32_t	mt_blksiz0;
+	int32_t	mt_blksiz1;
+	int32_t	mt_blksiz2;
+	int32_t	mt_blksiz3;
+	int32_t	mt_density0;
+	int32_t	mt_density1;
+	int32_t	mt_density2;
+	int32_t	mt_density3;
+	uint32_t mt_comp0;
+	uint32_t mt_comp1;
+	uint32_t mt_comp2;
+	uint32_t mt_comp3;
+	int32_t	mt_fileno;
+	int32_t	mt_blkno;
+};
+
+#define	MTIOCGET	_IOR('m', 2, struct mtget)
 
 #endif /* !_MKFB_SYS_MTIO_H_ */

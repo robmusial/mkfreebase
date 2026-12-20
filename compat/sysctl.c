@@ -57,6 +57,8 @@ static const struct name {
 	{ "kern.hostname",	{ CTL_KERN, KERN_HOSTNAME } },
 	{ "kern.argmax",	{ CTL_KERN, KERN_ARGMAX } },
 	{ "kern.osreldate",	{ CTL_KERN, KERN_OSRELDATE } },
+	{ "kern.clockrate",	{ CTL_KERN, KERN_CLOCKRATE } },
+	{ "user.cs_path",	{ CTL_USER, USER_CS_PATH } },
 	{ "hw.machine",		{ CTL_HW, HW_MACHINE } },
 	{ "hw.machine_arch",	{ CTL_HW, HW_MACHINE_ARCH } },
 	{ "hw.ncpu",		{ CTL_HW, HW_NCPU } },
@@ -124,6 +126,23 @@ mkfb_sysctl(const int *name, u_int namelen, void *oldp, size_t *oldlenp,
 	case CTL_KERN << 8 | KERN_OSRELDATE:
 		ival = 0;
 		return (answer(oldp, oldlenp, &ival, sizeof(ival)));
+	case CTL_KERN << 8 | KERN_CLOCKRATE: {
+		/* FreeBSD's on amd64: hz 1000, stathz 127, profhz 8128. */
+		struct clockinfo ci = { 1000, 1000, 0, 127, 8128 };
+
+		return (answer(oldp, oldlenp, &ci, sizeof(ci)));
+	}
+	case CTL_USER << 8 | USER_CS_PATH: {
+		char path[1024];
+		size_t n;
+
+		if ((n = confstr(_CS_PATH, path, sizeof(path))) == 0 ||
+		    n > sizeof(path)) {
+			errno = ENOENT;
+			return (-1);
+		}
+		return (answer(oldp, oldlenp, path, n));
+	}
 	case CTL_HW << 8 | HW_NCPU:
 		ival = (int)sysconf(_SC_NPROCESSORS_ONLN);
 		return (answer(oldp, oldlenp, &ival, sizeof(ival)));
