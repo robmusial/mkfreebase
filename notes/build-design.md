@@ -276,13 +276,17 @@ source directory, and adds `-I${.CURDIR}` for the file's own headers.
 A copy is made again when the patch or the original is newer.
 `build.sh check-patches` checks that every patch applies.
 
-The patches at the end of Phase 4:
+The patches at the end of Phase 5:
 
 | File | Reason |
 |---|---|
 | `bin/cat/cat.c` | clears `fp->_mbstate`, a member of FreeBSD's `FILE` only |
 | `usr.bin/tee/tee.c` | sets `sun_len`, a member the BSDs only have; the length goes to `connect(2)` instead |
-| `usr.bin/tr/str.c` | fills a `wint_t` array through an `int *`; `wint_t` is unsigned in the GNU C library |
+
+Phase 4 also had a patch for `usr.bin/tr/str.c`, which fills a
+`wint_t` array through an `int *`. Since C is compiled with FreeBSD's
+signed `wint_t` on Linux (Phase 5), the types agree and the patch is
+gone.
 
 ## Installing
 

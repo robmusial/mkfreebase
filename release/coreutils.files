@@ -40,6 +40,8 @@ contrib/bc/gen/*
 contrib/bc/include/*
 contrib/bc/locales/*
 contrib/bc/manuals/*
+contrib/bc/manuals/bc/*
+contrib/bc/manuals/dc/*
 contrib/bc/scripts/*
 contrib/bc/src/*
 contrib/bc/tests/*
@@ -63,12 +65,16 @@ contrib/libxo/libxo/*
 contrib/mknod/*
 contrib/mtree/*
 contrib/netbsd-tests/bin/cat/*
+contrib/netbsd-tests/bin/dd/*
+contrib/netbsd-tests/bin/expr/*
 contrib/netbsd-tests/lib/libc/regex/*
 contrib/netbsd-tests/lib/libc/regex/data/*
 contrib/netbsd-tests/lib/libc/regex/data/att/*
 contrib/netbsd-tests/usr.bin/awk/*
+contrib/netbsd-tests/usr.bin/basename/*
 contrib/netbsd-tests/usr.bin/cmp/*
 contrib/netbsd-tests/usr.bin/cut/*
+contrib/netbsd-tests/usr.bin/dirname/*
 contrib/netbsd-tests/usr.bin/grep/*
 contrib/netbsd-tests/usr.bin/pr/*
 contrib/netbsd-tests/usr.bin/sed/*

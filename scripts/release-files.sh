@@ -54,7 +54,7 @@ src=$1 makeobj=$2 wrapper=$3
 shift 3
 
 tmp=${TMPDIR:-/tmp}/mkfb-files.$$
-trap 'rm -f "$tmp".*' EXIT INT TERM
+trap 'rm -rf "$tmp".*' EXIT INT TERM
 : > "$tmp.files"
 
 # Trees that the build uses whole: FreeBSD's make files, bmake's
@@ -146,18 +146,35 @@ searchpath()
 # A source that a rule copies or generates from a file elsewhere
 # (tools/build's explicit_bzero.c on macOS) is in neither: bmake's
 # dependency graph (-dg1) names every prerequisite with its path.
+# Directories are named too; only files say what to keep.
+filesonly()
+{
+	while read -r f; do
+		[ -d "$src/$f" ] || echo "$f"
+	done
+}
 graph()
 {
-	(cd "$1" && "$wrapper" -n -dg1 all 2>&1) | belowsrc |
-	    while read -r f; do
-		# Directories are nodes too; only files say what to keep.
-		[ -d "$src/$f" ] || echo "$f"
-	    done
+	(cd "$1" && "$wrapper" -n -dg1 all 2>&1) | belowsrc | filesonly
+}
+# A file named only in a rule's commands (gh-bc copies its manual from
+# contrib/bc/manuals/bc) or in a test's TESTSRC (contrib/netbsd-tests)
+# shows in the commands of a dry run, which print nothing for what is
+# already built: run it against an empty object tree, with a copy of
+# the wrapper that points there, and with the tests.
+sed "s|MAKEOBJDIRPREFIX='[^']*'|MAKEOBJDIRPREFIX='$tmp.obj'|" \
+    "$wrapper" > "$tmp.wrap"
+chmod +x "$tmp.wrap"
+dryrun()
+{
+	(cd "$1" && "$tmp.wrap" -n MKFB_TESTS=yes DESTDIR="$tmp.dest" \
+	    all install 2>/dev/null) | belowsrc | filesonly
 }
 for d in "$src/../../compat" $(printf "$src/%s " "$@"); do
 	[ -d "$d" ] || continue
 	searchpath "$d" | sed 's|$|/x|' >> "$tmp.files"
 	graph "$d" >> "$tmp.files"
+	dryrun "$d" >> "$tmp.files"
 done
 for d in "$@"; do
 	[ -d "$src/$d" ] || continue
