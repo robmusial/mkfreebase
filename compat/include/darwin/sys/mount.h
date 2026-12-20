@@ -59,6 +59,30 @@ struct xvfsconf {
 #ifndef VFCF_SYNTHETIC
 #define	VFCF_SYNTHETIC	0x00080000
 #endif
+#ifndef VFCF_STATIC
+#define	VFCF_STATIC	0x00010000
+#endif
+#ifndef VFCF_READONLY
+#define	VFCF_READONLY	0x00040000
+#endif
+#ifndef VFCF_LOOPBACK
+#define	VFCF_LOOPBACK	0x00100000
+#endif
+#ifndef VFCF_UNICODE
+#define	VFCF_UNICODE	0x00200000
+#endif
+#ifndef VFCF_JAIL
+#define	VFCF_JAIL	0x00400000
+#endif
+#ifndef VFCF_DELEGADMIN
+#define	VFCF_DELEGADMIN	0x00800000
+#endif
+#ifndef VFCF_SBDRY
+#define	VFCF_SBDRY	0x01000000
+#endif
+#ifndef VFCF_FILEMOUNT
+#define	VFCF_FILEMOUNT	0x02000000
+#endif
 
 int	fhstat(const fhandle_t *, struct stat *);
 
