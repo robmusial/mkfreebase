@@ -1,0 +1,3 @@
+unstr: nothing to do -- table in file order
+nosuch: No such file or directory
+strfile [-Ciorsx] [-c char] source_file [output_file]

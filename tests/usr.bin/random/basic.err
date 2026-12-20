@@ -1,0 +1,3 @@
+random: denominator is not valid.
+random: illegal option -- x
+usage: random [-elrUuw] [-f filename] [denominator]

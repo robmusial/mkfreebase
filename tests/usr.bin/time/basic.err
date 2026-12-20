@@ -1,0 +1,2 @@
+time: illegal option -- x
+usage: time [-al] [-h | -p] [-o file] utility [argument ...]

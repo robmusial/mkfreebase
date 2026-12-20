@@ -1,0 +1,4 @@
+script: nosuch: No such file or directory
+script: illegal option -- x
+usage: script [-aeFfkpqrw] [-t time] [file [command ...]]
+       script -p [-deq] [-T fmt] [file]

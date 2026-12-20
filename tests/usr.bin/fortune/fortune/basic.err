@@ -1,0 +1,2 @@
+fortune: illegal option -- x
+fortune [-aDefilosw] [-m pattern] [[N%] file/directory/all]

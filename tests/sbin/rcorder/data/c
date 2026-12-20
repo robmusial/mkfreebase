@@ -1,0 +1,4 @@
+#!/bin/sh
+# PROVIDE: c
+# BEFORE: d
+# KEYWORD: nojail

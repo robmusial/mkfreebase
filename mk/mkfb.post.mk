@@ -147,6 +147,12 @@ CFLAGS+=	-UDEFAULT_DIFF_PROGRAM \
 		-DDEFAULT_DIFF_PROGRAM=\"${MKFB_ROOT}/usr/bin/diff\"
 .endif
 
+# perror(1) takes a FreeBSD error number, not the host's
+# (compat/override/compat/perror_errnum.h).
+.if ${_MKFB_RELDIR} == "usr.bin/perror"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/perror_errnum.h
+.endif
+
 # libdiff's own portability header (contrib/libdiff/compat/include,
 # which its Makefile puts first) declares strlcpy(3) and strlcat(3);
 # with _FORTIFY_SOURCE, which Apple's clang defines, macOS's

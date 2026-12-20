@@ -1,0 +1,4 @@
+#!/bin/sh
+# PROVIDE: a
+# REQUIRE: b c
+# KEYWORD: shutdown

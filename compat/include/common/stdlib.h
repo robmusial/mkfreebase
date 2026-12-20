@@ -27,7 +27,7 @@
 
 /*
  * mkfreebase: functions of FreeBSD's <stdlib.h> that the host's may
- * lack.
+ * lack, and FreeBSD's qsort(3).
  */
 #include_next <stdlib.h>
 
@@ -55,6 +55,20 @@ void	*recallocarray(void *, size_t, size_t, size_t);
 #ifndef MKFB_HAVE_FDEVNAME_R
 char	*fdevname(int);
 char	*fdevname_r(int, char *, int);
+#endif
+
+
+/*
+ * FreeBSD's qsort(3) on every host (compat/qsort.c).  qsort is not
+ * stable: elements that compare equal come out in an order that
+ * depends on the algorithm, and programs print that order (rcorder(8)
+ * among them).  C only: C++ code names it std::qsort.
+ */
+#ifndef __cplusplus
+void	mkfb_qsort(void *, size_t, size_t,
+	    int (*)(const void *, const void *));
+#undef	qsort
+#define	qsort	mkfb_qsort
 #endif
 
 #endif /* !_MKFB_STDLIB_H_ */

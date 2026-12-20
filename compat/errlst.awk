@@ -31,6 +31,9 @@
 #
 # with both files from FreeBSD's tree.  errno.h gives the name of each
 # number; errlst.c gives the messages in the order of the numbers.
+# mkfb_errmsg() takes the host's number of an error;
+# mkfb_errmsg_freebsd() takes FreeBSD's, for perror(1), whose argument
+# is a FreeBSD error number.
 
 FNR == 1 { file++ }
 
@@ -49,6 +52,9 @@ file == 2 && intable && /^[ \t]*("|__uprefix)/ {
 		sub(/",.*$/, "", msg)
 		if (n in name)
 			entry[++count] = name[n] "\t" msg
+		num[n] = msg
+		if (n > maxn)
+			maxn = n
 	}
 	n++
 }
@@ -73,6 +79,21 @@ END {
 		print "\t\treturn (\"" f[2] "\");"
 		print "#endif"
 	}
+	print "\treturn (NULL);"
+	print "}"
+	print ""
+	print "/* The message of FreeBSD's error number e, not the host's. */"
+	print "const char\t*mkfb_errmsg_freebsd(int);"
+	print ""
+	print "const char *"
+	print "mkfb_errmsg_freebsd(int e)"
+	print "{"
+	print ""
+	print "\tswitch (e) {"
+	for (i = 0; i <= maxn; i++)
+		if (i in num)
+			print "\tcase " i ":\n\t\treturn (\"" num[i] "\");"
+	print "\t}"
 	print "\treturn (NULL);"
 	print "}"
 }

@@ -1,0 +1,3 @@
+usage: uuidgen [-1] [-r] [-n count] [-o filename]
+uuidgen: illegal option -- x
+usage: uuidgen [-1] [-r] [-n count] [-o filename]

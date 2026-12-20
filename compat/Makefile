@@ -96,6 +96,9 @@ SRCS+=		uuidgen.c uuid_compare.c uuid_create.c uuid_create_nil.c \
 # FreeBSD's qsort_s(3), from its qsort.c (compat/qsort_s.c).
 SRCS+=		qsort_s.c
 CFLAGS.qsort_s.c+=	-I${.CURDIR}/override/compat
+# FreeBSD's qsort(3), from the same file (compat/qsort.c).
+SRCS+=		qsort.c
+CFLAGS.qsort.c+=	-I${.CURDIR}/override/compat
 
 # FreeBSD's pwcache(3), as in libegacy, but built for the compatibility
 # headers' struct passwd (compat/include/linux/pwd.h).

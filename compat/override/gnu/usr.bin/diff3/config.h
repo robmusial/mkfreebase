@@ -29,7 +29,8 @@
  * mkfreebase: FreeBSD's contrib/diff/config.h, GNU diff's configure
  * result for FreeBSD, says that stdio has the *_unlocked functions.
  * macOS lacks five of them; GNU diff's unlocked-io.h then uses the
- * plain ones.
+ * plain ones.  macOS's <ucontext.h> refuses to be included without
+ * _XOPEN_SOURCE; c-stack.c only includes it.
  */
 #include_next <config.h>
 
@@ -44,4 +45,5 @@
 #define	HAVE_DECL_FREAD_UNLOCKED 0
 #undef	HAVE_DECL_FWRITE_UNLOCKED
 #define	HAVE_DECL_FWRITE_UNLOCKED 0
+#undef	HAVE_UCONTEXT_H
 #endif

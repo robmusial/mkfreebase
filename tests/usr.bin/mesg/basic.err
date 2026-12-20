@@ -1,0 +1,4 @@
+mesg: ttyname: Inappropriate ioctl for device
+mesg: ttyname: Inappropriate ioctl for device
+mesg: illegal option -- x
+usage: mesg [n | y]

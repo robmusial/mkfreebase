@@ -1,0 +1,9 @@
+rcorder: Circular dependency on file `loop2'.
+rcorder: Circular dependency on provision `loop1': loop1 -> loop2 -> loop1.
+rcorder: `loop2' was seen in circular dependencies 1 time.
+rcorder: `loop1' was seen in circular dependencies 1 time.
+rcorder: `loop2' was seen in circular dependencies 1 time.
+rcorder: Circular dependency on file `loop1'.
+rcorder: `loop1' was seen in circular dependencies 1 time.
+rcorder: could not open nosuch: No such file or directory
+rcorder: illegal option -- x

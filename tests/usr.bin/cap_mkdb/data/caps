@@ -1,0 +1,4 @@
+one|first:\
+	:co#80:tc=two:
+two|second:\
+	:li#24:am:

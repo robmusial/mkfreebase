@@ -26,8 +26,9 @@
  */
 
 /*
- * mkfreebase: FreeBSD's <sys/types.h> brings struct timespec in
- * (through <sys/select.h>); macOS's does not.
+ * mkfreebase: FreeBSD's <sys/types.h> brings struct timespec and
+ * sigset_t in (through <sys/select.h>); macOS's does not.
  */
 #include_next <sys/types.h>
 #include <sys/_types/_timespec.h>
+#include <sys/_types/_sigset_t.h>

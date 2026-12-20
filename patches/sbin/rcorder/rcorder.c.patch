@@ -1,0 +1,21 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: sbin/rcorder/rcorder.c
+Same license as the file it changes.
+
+make_fake_provision() allocates the head node of the provision that a
+BEFORE: line makes and leaves its sequence member uninitialized; the
+other place that makes a head node sets it to 0.  On FreeBSD the
+memory happens to be zero, so a file named in BEFORE: gets its place
+from its requirements.  With the GNU C library's malloc(3) it holds
+earlier data, and the file was put last.  A FreeBSD bug, to be
+reported when the owner decides.
+
+--- a/sbin/rcorder/rcorder.c
++++ b/sbin/rcorder/rcorder.c
+@@ -558,6 +558,7 @@
+ 	head->head = SET;
+ 	head->in_progress = RESET;
+ 	head->fnode = NULL;
++	head->sequence = 0;
+ 	head->last = head->next = NULL;
+ 	Hash_SetValue(entry, head);
+ 

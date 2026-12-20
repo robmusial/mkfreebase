@@ -39,7 +39,9 @@
 #include <string.h>
 
 const char	*mkfb_errmsg(int);
+const char	*mkfb_errmsg_freebsd(int);
 char	*mkfb_strerror(int);
+char	*mkfb_strerror_freebsd(int);
 int	mkfb_strerror_r(int, char *, size_t);
 void	mkfb_perror(const char *);
 
@@ -67,6 +69,25 @@ mkfb_strerror(int errnum)
 	static char buf[128];
 
 	(void)mkfb_strerror_r(errnum, buf, sizeof(buf));
+	return (buf);
+}
+
+/*
+ * strerror(3) of FreeBSD's error number errnum, as FreeBSD's C library
+ * gives it, for perror(1) (compat/override/compat/perror_errnum.h).
+ */
+char *
+mkfb_strerror_freebsd(int errnum)
+{
+	static char buf[128];
+	const char *msg;
+
+	if ((msg = mkfb_errmsg_freebsd(errnum)) == NULL) {
+		(void)snprintf(buf, sizeof(buf), "Unknown error: %d", errnum);
+		errno = EINVAL;
+		return (buf);
+	}
+	(void)strlcpy(buf, msg, sizeof(buf));
 	return (buf);
 }
 

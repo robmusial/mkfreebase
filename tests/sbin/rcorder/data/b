@@ -1,0 +1,3 @@
+#!/bin/sh
+# PROVIDE: b
+# REQUIRE: c

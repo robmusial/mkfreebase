@@ -1,0 +1,2 @@
+# PROVIDE: loop2
+# REQUIRE: loop1

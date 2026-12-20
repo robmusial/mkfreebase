@@ -1,0 +1,3 @@
+usage: ts [-i | -s] [-m] [format]
+ts: illegal option -- x
+usage: ts [-i | -s] [-m] [format]
