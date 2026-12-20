@@ -72,6 +72,10 @@ trap 'rm -f "$tmp".*' EXIT INT TERM
 	# is built.
 	echo tools/install.sh
 	echo sys/conf/newvers.sh
+	# The user and group databases that build.sh's mtree reads
+	# (mtree -N).
+	echo etc/group
+	echo etc/master.passwd
 	echo sys/sys/errno.h
 	echo lib/libc/gen/errlst.c
 	# The directories built, with their tests.
@@ -129,6 +133,32 @@ if [ -n "$missing" ]; then
 fi
 
 # 2. Makefiles read, and 3. headers installed into the stage.
+# The dependency files name a source found through .PATH by its bare
+# name, without its directory.  The manifest lists directories, so the
+# directories of .PATH are listed (as a file in each, which the
+# directory list below turns into dir/*).  compat/ is outside the
+# FreeBSD tree and takes its sources from it the same way.
+searchpath()
+{
+	(cd "$1" && "$wrapper" -V .PATH 2>/dev/null) |
+	    tr ' ' '\n' | sed -n 's|^/.*[^/]$|&/.|p' | belowsrc
+}
+# A source that a rule copies or generates from a file elsewhere
+# (tools/build's explicit_bzero.c on macOS) is in neither: bmake's
+# dependency graph (-dg1) names every prerequisite with its path.
+graph()
+{
+	(cd "$1" && "$wrapper" -n -dg1 all 2>&1) | belowsrc |
+	    while read -r f; do
+		# Directories are nodes too; only files say what to keep.
+		[ -d "$src/$f" ] || echo "$f"
+	    done
+}
+for d in "$src/../../compat" $(printf "$src/%s " "$@"); do
+	[ -d "$d" ] || continue
+	searchpath "$d" | sed 's|$|/x|' >> "$tmp.files"
+	graph "$d" >> "$tmp.files"
+done
 for d in "$@"; do
 	[ -d "$src/$d" ] || continue
 	(cd "$src/$d" && "$wrapper" -V .MAKE.MAKEFILES 2>/dev/null) |

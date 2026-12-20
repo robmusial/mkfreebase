@@ -36,7 +36,10 @@ contrib/atf/atf-c++/detail/*
 contrib/atf/atf-c/*
 contrib/atf/atf-c/detail/*
 contrib/atf/atf-sh/*
+contrib/bc/gen/*
 contrib/bc/include/*
+contrib/bc/locales/*
+contrib/bc/manuals/*
 contrib/bc/scripts/*
 contrib/bc/src/*
 contrib/bc/tests/*
@@ -54,6 +57,7 @@ contrib/bzip2/*
 contrib/libc-pwcache/*
 contrib/libc-vis/*
 contrib/libedit/*
+contrib/libedit/TEST/*
 contrib/libedit/readline/*
 contrib/libxo/libxo/*
 contrib/mknod/*
@@ -79,6 +83,8 @@ crypto/krb5/src/lib/gssapi/generic/*
 crypto/krb5/src/lib/gssapi/krb5/*
 crypto/krb5/src/util/et/*
 crypto/krb5/src/util/verto/*
+etc/group
+etc/master.passwd
 etc/mtree/
 include/*
 krb5/include/gssrpc/*
@@ -87,6 +93,7 @@ lib/atf/*
 lib/atf/libatf-c++/
 lib/atf/libatf-c/
 lib/libbz2/
+lib/libc/*
 lib/libc/db/*
 lib/libc/db/btree/*
 lib/libc/db/db/*
@@ -121,6 +128,7 @@ libexec/atf/atf-sh/
 sbin/*
 sbin/md5/
 share/mk/
+sys/*
 sys/amd64/include/*
 sys/arm64/include/*
 sys/conf/newvers.sh
@@ -128,8 +136,10 @@ sys/crypto/*
 sys/crypto/chacha20/*
 sys/crypto/sha2/*
 sys/crypto/skein/*
+sys/crypto/skein/amd64/*
 sys/fs/msdosfs/*
 sys/kern/*
+sys/libkern/*
 sys/rpc/*
 sys/sys/*
 sys/sys/disk/*
