@@ -11,8 +11,9 @@ source packages that build with the host's C compiler and install
 without root, whatever the kernel or the system C library. It does
 not replace FreeBSD.
 
-The coreutils group builds on both first targets; there is no
-release yet. `ROADMAP.md` has the steps, with the current state and
+The coreutils group builds on both first targets, and its first
+release, `coreutils-15.2`, is published on the repository's GitHub
+Releases. `ROADMAP.md` has the steps, with the current state and
 the next step at its top.
 `CONSIDERATIONS.md` has the decisions, their reasons, the open
 questions and the facts confirmed so far.
@@ -136,6 +137,12 @@ and contribute to it, so the work has to stay acceptable to them.
   bmake).
 - Neither source tree has file names that differ only by case, so a
   checkout on a case-insensitive file system is safe.
+- `notes/build-design.md` describes the build, how the Mac's copy
+  is kept in step with the workstation's ("Test hosts") and how a
+  release is made ("Making a release"). Fixes made after a release
+  are on `main` only; a new release of the same FreeBSD version
+  takes the next revision in `release/REVISION` and is the owner's
+  decision.
 - Project knowledge belongs in the repository: rules in this file,
   decisions and confirmed facts in `CONSIDERATIONS.md`, steps and
   their state in `ROADMAP.md`, longer study notes and data in

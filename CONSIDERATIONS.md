@@ -305,9 +305,9 @@ instruction of 2026-12-19 to go on by recommendation:
   statically and the host's C library dynamically. The exception is
   a library that programs load at run time, `libstdbuf` (see "Phase
   5 decisions").
-- **FreeBSD's `install`, `mtree` and `yacc` are build tools,** built
-  first, as FreeBSD's bootstrap does. Directories come from
-  `etc/mtree/BSD.*.dist`.
+- **FreeBSD's `install`, `mtree`, `yacc`, `mktemp` and `gencat` are
+  build tools,** built first, as FreeBSD's bootstrap does.
+  Directories come from `etc/mtree/BSD.*.dist`.
 - **The compatibility library, libmkfb,** prefers FreeBSD's own
   sources compiled unchanged (fts, pwcache, login_cap, mktemp and
   others), then headers that add to the host's with
@@ -332,8 +332,9 @@ instruction of 2026-12-19 to go on by recommendation:
 - **`usr.bin/w` and `uptime` move out of the coreutils group** to the
   group of ps and top, as they read the process table through
   libkvm.
-- **stty is left out on Linux** until its flow-control flags have a
-  faithful mapping (see "Open questions").
+- **stty was left out on Linux** in Phase 4, until its flow-control
+  flags had a mapping. It builds since Phase 5 (see "Phase 5
+  decisions").
 - **The Mac's checkout** is a git repository the workstation pushes
   to over ssh, because the GitHub repository is private.
 
@@ -466,8 +467,26 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-None. The eight questions from Phases 1 to 4 were decided on
-2026-12-19; see "Phase 5 decisions" under "Decisions".
+The eight questions from Phases 1 to 4 were decided on 2026-12-19;
+see "Phase 5 decisions" under "Decisions". Open since Phase 5:
+
+- **The form of the release tags,** `<group>-<version>`
+  (`coreutils-15.2`), is Claude's choice; the owner has not confirmed
+  it.
+- **A second coreutils release, `15.2_1`:** the check before Phase 6
+  fixed defects on `main` that the published `coreutils-15.2`
+  tarball still has (`notes/coreutils-review.md`, "Check before
+  Phase 6"). None of them changes what the released programs do in
+  FreeBSD's tests. Whether and when to release `15.2_1` is the
+  owner's decision.
+- **Tests for the programs without FreeBSD tests** (df, id, uname
+  and the others in `notes/coreutils-review.md`): decided by
+  recommendation to be project tests with outputs recorded on a
+  FreeBSD 15.2 system. Not started; it needs a FreeBSD machine or
+  virtual machine.
+- **Whether `pkg` orders these versions as an upgrade needs**
+  (`15.2` before `15.2_1` before `15.2p1`): not checked; test with
+  `pkg version -t` when packaging starts (roadmap step 28).
 
 ## Prior art to study
 
@@ -714,6 +733,32 @@ Run on the Fedora workstation; details in `notes/`.
   libnbcompat's (`#include "nbtool_config.h"` in every program), but
   its `grep` of the host's headers should become real compile tests.
 
+## Confirmed by the build and the tests (Phases 3 to 5, 2026-12-19)
+
+These were listed under "From memory" before; the coreutils group
+settled them on both hosts. The details are in
+`notes/build-design.md` and `notes/coreutils-review.md`.
+
+- **`libegacy` and the cross-build headers do not give the full
+  programs FreeBSD's behaviour at run time.** They are written for
+  the bootstrap tools. What the tests showed is covered by libmkfb:
+  the stub of `check_utility_compat()` that returns 1 (expr), an
+  unsigned `OFF_MAX` (dd), glibc's unsigned `wint_t` (regular
+  expressions), wide-character stdio on byte streams, `dirname`,
+  `mkstemp`, the host's error messages and others.
+- **What holds for building on Linux holds on macOS,** with macOS's
+  own list of missing interfaces (`pipe2`, `ppoll`,
+  `copy_file_range`, `strverscmp`, `getpwent_r` and others). The
+  whole group builds there, also with a plain `PATH`.
+- **FreeBSD's test scripts find the program under test through
+  `PATH`,** so they run against an install root. The few that name
+  a path do not (echo's `append_c_output` runs `/bin/echo`). The
+  tests run under FreeBSD's ATF built on the host, with the
+  project's runner in place of Kyua, and they need FreeBSD's own sh
+  and tools around them (`groups/testtools`).
+- **macOS's `man` is mandoc** and formats FreeBSD's mdoc pages
+  through `MANPATH`, as Fedora's man-db with groff does.
+
 ## Confirmed from the NetBSD 11.1 sources (2026-12-19)
 
 Checked against `reference/netbsd/11.1/src`. Only what bears on the
@@ -756,19 +801,10 @@ build infrastructure is kept here.
 
 ## From memory; check before relying on it
 
-- Whether `libegacy` and the cross-build headers, written for the
-  bootstrap tools, give the full programs FreeBSD's behaviour at run
-  time on each host. Building is covered (see "Results of roadmap
-  steps 2 to 4"); run-time behaviour is not, and `jot` already shows
-  a difference. Roadmap step 13.
-- That everything said about building on Linux also holds on macOS:
-  the survey was run on Fedora only. Roadmap steps 10 to 12.
-- Whether FreeBSD's test scripts find the program under test through
-  `PATH`, so that they can run against a build in another prefix, and
-  whether they run under the current ATF and Kyua releases outside
-  FreeBSD. Kyua and ATF are now developed under FreeBSD's GitHub
+- That Kyua and ATF are now developed under FreeBSD's GitHub
   organisation (`https://github.com/freebsd/kyua`,
-  `https://github.com/freebsd/atf`). Roadmap step 9.
+  `https://github.com/freebsd/atf`). The project builds the ATF in
+  FreeBSD's tree (`contrib/atf`) and does not build Kyua.
 - That the ports framework assumes FreeBSD (`OPSYS` and `OSVERSION`
   checks, base libraries, FreeBSD tool behaviour), has no bootstrap
   for other systems, and that DragonFly BSD needs a translation layer
@@ -781,8 +817,6 @@ build infrastructure is kept here.
   copyright holder is the Regents the clause no longer applies even
   where the text still shows it. The notices file (roadmap step 18)
   needs this checked per file.
-- That macOS's `man` formats FreeBSD's mdoc pages (it is said to use
-  mandoc). Fedora's does; see "Installing". Roadmap step 19.
 
 ## Name availability (checked 2026-12-19)
 

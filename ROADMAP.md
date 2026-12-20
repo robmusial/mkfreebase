@@ -7,8 +7,10 @@ facts the steps confirm.
 
 ## Current state (2026-12-19)
 
-- The coreutils group (77 directories) builds from the FreeBSD 15.2
-  sources on Fedora and macOS, installs below `$HOME/.local/mkfb`
+- The coreutils group (76 programs and the shared library
+  libstdbuf, 77 directories built and installed, with two static
+  libraries) builds from the FreeBSD 15.2 sources on Fedora and
+  macOS, installs below `$HOME/.local/mkfb`
   and passes FreeBSD's tests except for 12 cases on Fedora and 8 on
   macOS, which come from the kernels, file systems and locale data
   (`notes/coreutils-review.md`). The patch set has two patches.
@@ -19,6 +21,14 @@ facts the steps confirm.
   `coreutils-15.2` is signed with the release signing key and
   published on the repository's GitHub Releases; the repository is
   still private, so only its collaborators can see it.
+- A check of the code and the documents before Phase 6
+  (2026-12-19) fixed defects in `build.sh`, the scripts and the
+  compatibility library on `main`
+  (`notes/coreutils-review.md`, "Check before Phase 6"). The
+  published tarball does not have these fixes.
+- Open, for the owner (`CONSIDERATIONS.md`, "Open questions"): the
+  form of the release tags; whether to release `15.2_1` with the
+  fixes; a FreeBSD system for the tests of programs that have none.
 - Next: Phase 6, after the owner has reviewed Phase 5.
 
 ## First milestone
@@ -107,6 +117,8 @@ on it.
    Done when: the coreutils group's program list is fixed.
    Done 2026-12-19: `groups/coreutils`, 76 program directories and
    two libraries. `w` and `uptime` move to the group of ps and top.
+   Since Phase 5 stdbuf and its library are in the group as well
+   (the owner's decision).
 8. **Install layout and versioning.** Decided: one install root, by
    default `$HOME/.local/mkfb`, with FreeBSD's layout inside;
    versions follow FreeBSD's -RELEASE and its patch levels, with a
@@ -158,7 +170,7 @@ on it.
     Done when: the patch set applies cleanly to the pinned release.
     Done 2026-12-19: `patches/`, applied by `build.sh` into the
     object directory and checked by `build.sh check-patches`; three
-    patches.
+    patches, two since Phase 5.
 
 ## Phase 4: first milestone
 
@@ -182,8 +194,9 @@ on it.
     is large, revise the approach before adding more programs.
     Done when: the review is written down and the decision to
     continue is recorded.
-    Done 2026-12-19: `notes/coreutils-review.md`; continue, for the
-    owner to confirm.
+    Done 2026-12-19: `notes/coreutils-review.md`; continue. The
+    owner confirmed it the same day ("Phase 5 decisions" in
+    `CONSIDERATIONS.md`).
 
 ## Phase 5: first release
 
@@ -220,6 +233,10 @@ on it.
     the owner makes the repository public.
 
 ## Phase 6: more groups
+
+Before or with the first new group: project tests for the coreutils
+programs that have no FreeBSD tests (step 16), which need a FreeBSD
+15.2 system to record the expected outputs.
 
 22. Add groups one at a time, each with its tests: a findutils
     equivalent (`find`, `xargs`), text tools (`grep`, `sed`, `sort`,

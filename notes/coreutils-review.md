@@ -204,7 +204,10 @@ and as the shell of TAP and plain test scripts.
 At the end of Phase 4 the numbers were 895 passed and 47 failed
 (Fedora) and 825 passed and 41 failed of 911 cases (macOS). stty
 now builds on Linux, and stdbuf and libstdbuf are in the group
-(below), which has 77 directories.
+(below). "Built" counts the directories `build.sh build` builds and
+installs: the 76 programs and libstdbuf. The group's two static
+libraries, libsbuf and libxo, go to the stage before them and are
+not counted.
 
 The new tools found these compatibility bugs, all fixed:
 
@@ -296,5 +299,135 @@ stdbuf is in the group (the owner's decision). Its library,
 is unchanged. `stdbuf -o0` unbuffers a host program's output on both
 hosts, except, on macOS, Apple's own programs in `/bin` and
 `/usr/bin`, for which System Integrity Protection removes
-`DYLD_INSERT_LIBRARIES`. The group now has 77 directories (75
-programs before, stdbuf and libstdbuf).
+`DYLD_INSERT_LIBRARIES`. The group now builds and installs 77
+directories (75 programs before, stdbuf and libstdbuf).
+
+### Measures at the end of Phase 5
+
+The table of step 17, measured again on 2026-12-19:
+
+| Measure | Size |
+|---|---|
+| Patches to FreeBSD files | 2 patches, 5 changed lines |
+| Compatibility library | 43 C files and 68 headers, about 9,900 lines with license headers, about 7,100 without |
+| FreeBSD sources compiled into libmkfb unchanged | 17 files (the regex library, fts, pwcache, login_cap, qsort, mktemp and others) |
+| Build infrastructure | `build.sh`, `mk/`, the feature tests and the runner: about 1,600 lines without license headers |
+| Release scripts | manifest, notices, tarball and signing: about 500 lines |
+
+The patch set shrank while the group grew by stty and stdbuf; the
+library grew by about half, mostly for the Phase 5 decisions (kqueue,
+`statx`, error messages, ACL stubs, the `O_PATH` calls).
+
+## Check before Phase 6
+
+A review of the code and the documents on 2026-12-19, after the
+release was published, on the owner's request. The fixes are on
+`main`; the published `coreutils-15.2` tarball does not have them.
+
+### Defects found and fixed
+
+- **`build.sh` hid failures in its exit status.** The status was
+  that of the last operation, so `build.sh build install` exited
+  with 0 when a program had not built, and `build.sh test` with 0
+  whatever the tests did, because `scripts/tests.sh` always exited
+  with 0. Now `build.sh` exits with 1 when any operation failed, and
+  the runner with 1 when a case failed or was broken, as Kyua does.
+  With the known failures below, `build.sh test` now exits with 1 on
+  both hosts.
+- **A signal did not stop the test run.** The runner's trap for
+  `SIGINT` and `SIGTERM` removed the work directory and returned, so
+  the shell went on with the next case. The traps now exit. The
+  same trap was in `scripts/notices.sh`, `scripts/release-files.sh`
+  and `compat/configure.sh`.
+- **Temporary files had predictable names** (`/tmp/mkfb-*.$$`) in
+  those four scripts, which another user of the machine could have
+  put a symbolic link in place of. They now use `mktemp -d`.
+- **A failure of a static library was silent.** When a library of a
+  group did not build, `build.sh` exited with its message in the
+  log only. The message now reaches the terminal.
+- **`openat` with `O_DIRECTORY` read a mode that was not passed**
+  (`compat/beneath.c`, Linux). `O_TMPFILE` includes `O_DIRECTORY`'s
+  bit, and the wrapper tested for any bit of it, so every
+  `O_DIRECTORY` open read a variable argument that the caller had
+  not given. With `O_RESOLVE_BENEATH` that value went to
+  `openat2(2)`, which fails with `EINVAL` on a mode without
+  `O_CREAT`. No program of the group opens a directory with
+  `O_RESOLVE_BENEATH` and three arguments, so no test showed it; a
+  small test program did. The wrapper now tests as the GNU C library
+  does.
+- **The kqueue emulation could spin** (`compat/kqueue.c`, Linux).
+  epoll reports an error or a hangup whatever was asked for, and a
+  write filter did not take it as ready, so `kevent` would have
+  called `epoll_wait` in a loop without sleeping. Both filters now
+  return the event with `EV_EOF`, as kqueue does. A long timeout
+  could also overflow the millisecond count, and a queue closed with
+  `close(2)` left its inotify descriptor open; both are fixed. tail,
+  the one user so far, registers no write filter.
+- **`perror` flushed standard output** (`compat/strerror.c`).
+  FreeBSD's `perror(3)` does not, so with standard output buffered
+  the order of the two streams could differ from FreeBSD's.
+- **stdbuf on macOS** wrote `DYLD_INSERT_LIBRARIES=:<library>` when
+  the variable was set and empty.
+- **White space in a path** (the checkout, `-M`, `-p`, `-D`) broke
+  the build in the middle; `build.sh` now refuses it at the start.
+- `build.sh -h` did not list `notices`, `manifest` and `version`;
+  `op_install` built an argument list it never used; the comment
+  above `op_build` described another function.
+
+### Looked at and left
+
+- **`fchmodat`, `fchownat`, `utimensat` and `fstatat` with
+  `AT_RESOLVE_BENEATH` on Linux** resolve the directory part beneath
+  the descriptor and then act on the last component, so a symbolic
+  link as the last component is followed out of the tree where
+  FreeBSD refuses it. cp uses these calls on files it has just
+  created.
+- **`statx(2)` refused by a sandbox** with `EPERM` (old container
+  runtimes) is not taken as "missing"; only `ENOSYS` falls back to
+  `fstatat(2)`, as in the GNU C library.
+- **`NOTE_LINK`** is reported for every attribute change of a file
+  that still has links; inotify does not tell a link count change
+  from a `chmod`.
+- **Compiler warnings** in the compatibility library with `-Wall
+  -Wextra`: comparisons of the signed `wint_t` with glibc's unsigned
+  `WEOF`, which compare equal as intended, and nothing else of
+  substance.
+- **The license header in small data files:** `groups/coreutils`,
+  `groups/testtools` and `release/REVISION` have a describing
+  comment and no license header, where `CLAUDE.md` asks for the
+  header in new files. Left for the owner to decide.
+
+### Documents
+
+Corrected: the status lines in `README.md` and `CLAUDE.md`, which
+still said that no release existed; the count of the group's
+directories; stty's state in "Build design"; the manifest's sources
+in `notes/build-design.md` and in `release-files.sh`; step 17's
+"for the owner to confirm", which the owner had done. Four entries
+under "From memory" in `CONSIDERATIONS.md` that the build and the
+tests have settled moved to a section of confirmed facts, and the
+points that wait for the owner are under "Open questions" there.
+`notes/build-design.md` gained the exit status, "Making a release"
+and "Test hosts". The MacBook's copy was a checkout of an old commit
+with newer files copied over it; its git state now follows the
+workstation's (`notes/build-design.md`, "Test hosts").
+
+### Results after the fixes
+
+Both hosts were rebuilt from the changed tree (a change to `compat/`
+rebuilds everything but bmake) and the tests run again, on macOS with
+a plain `PATH`:
+
+| Host | Built | Cases | Passed | Failed | Skipped | Expected failures |
+|---|---|---|---|---|---|---|
+| Fedora | 77 of 77 | 1002 | 932 | 12 | 54 | 4 |
+| macOS | 77 of 77 | 1002 | 942 | 8 | 48 | 4 |
+
+The numbers and the failing cases are those of the release
+("Remaining failures" above); `build.sh` now ends such a run with
+exit status 1. A manifest made afresh on both hosts with the changed
+`release-files.sh` has the same 223 entries as the committed one.
+`SIGTERM` ends the runner with status 143 and removes its work
+directory. The signed tag `coreutils-15.2` verifies against
+`release/signing-key.asc` and points at the commit the tarball was
+made from.

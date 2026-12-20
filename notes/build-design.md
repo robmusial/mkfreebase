@@ -55,6 +55,18 @@ Operations run in the order given: `tools`, `stage`, `build[=group]`,
 `bmake-tests`, `makewrapper`, `show-params`, `list-targets`,
 `list-groups`. The default group is `coreutils`.
 
+Every operation runs, also after one that failed: a group is
+installed and tested without the directories that did not build. The
+exit status is 1 when a directory did not build, a test program did
+not build or a test case failed or was broken (`scripts/tests.sh`
+exits as Kyua does), and 0 otherwise. A failure of the build's own
+steps (bmake, the stage, a build tool) stops `build.sh` at once.
+
+The source tree, the object directory, the install root and `-D`'s
+directory must not have white space in their names: they go into
+`MAKEFLAGS`, compiler options and FreeBSD's make files, which split
+them there. `build.sh` refuses such a path.
+
 Targets are compiler triples with short aliases (`x86_64-linux-gnu`,
 alias `linux-amd64`; `aarch64-apple-darwin`, alias `darwin-arm64`
 and `macos-arm64`; and the other two combinations). Each gives
@@ -440,14 +452,28 @@ The manifest is made by `build.sh manifest=<group>`
 tools are built, on each target host; each run adds to it. It lists
 `share/mk`, `contrib/bmake`, `tools/build`, `etc/mtree` and the
 directories built, whole, and for every other file the build read
-(from the dependency files, bmake's `.MAKE.MAKEFILES` and the output
-of `bmake -n install`) the files directly in its directory.
+the files directly in its directory. The files the build read come
+from six records:
+
+- the compiler's dependency files, for every source and header
+  compiled;
+- the directories of `.PATH`, since the dependency files name a
+  source found there without its directory;
+- bmake's dependency graph (`-n -dg1 all`), for a source that a rule
+  copies from elsewhere (`sys/libkern/explicit_bzero.c` on macOS);
+- the commands of a dry run against an empty object tree, with the
+  tests, for files named only in commands (gh-bc's manuals) or in a
+  test's `TESTSRC` (`contrib/netbsd-tests`);
+- bmake's `.MAKE.MAKEFILES`, for the make files read;
+- the output of `bmake -n install`, for the files installed.
+
 The dependency files must come from a complete build:
 `release-files.sh` stops when a directory it lists has sources but
 no dependency files in the object tree, as happened when the staged
 libraries outlived a rebuild. For the same reason, a change to
-`compat/`, `mk/` or `patches/` removes the objects, the stage and the
-build tools (everything but bmake), which were all built with them.
+`compat/`, `mk/` or `patches/`, or another install root (it is
+compiled in), removes the objects, the stage and the build tools
+(everything but bmake), which were all built with them.
 
 The version is `build.sh version`: FreeBSD's version from
 `sys/conf/newvers.sh` with the patch level and without a hyphen,
@@ -456,5 +482,71 @@ and the revision in `release/REVISION` when it is above 0
 tar (names sorted, owner 0, every file with the time of the commit).
 `CHECKSUM.SHA512-<name>` holds its SHA512 sum in the form of FreeBSD's
 `CHECKSUM.SHA512` files; `scripts/sign-release.sh` makes detached
-GnuPG signatures with the owner's key (roadmap step 20).
+GnuPG signatures with the release signing key (roadmap step 20;
+`release/signing-key.asc`, and "Release signing key" in
+`CONSIDERATIONS.md`).
+
+### Making a release
+
+As the first release, `coreutils-15.2`, was made. Publishing is the
+owner's decision each time.
+
+1. Set `release/REVISION` (0 for the first release of a FreeBSD
+   version and patch level, then 1, 2 and so on) and commit
+   everything; `mkrelease.sh` refuses a tree with uncommitted
+   changes.
+2. On each target host, from an empty object directory:
+   `./build.sh build install tests test`, then
+   `./build.sh manifest`. To make the manifest afresh, delete
+   `release/<group>.files` first; each host's run adds to the file,
+   so carry the file from one host to the next, or join the hosts'
+   files with `LC_ALL=C sort -u` below one copy of the header.
+   Commit the manifest when it changed.
+3. `sh scripts/mkrelease.sh <group>` on the workstation (GNU tar),
+   after a build of that commit, which the notices file comes from.
+   It writes the tarball and the checksum file to `obj/release`.
+4. Test the tarball alone on each host: unpack it outside the
+   checkout and run `./build.sh -p <root> build install tests test`
+   in it, on macOS with a plain `PATH`
+   (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`). The
+   results must be those of the build from git. A file missing from
+   the manifest shows here and nowhere else.
+5. `sh scripts/sign-release.sh -u <fingerprint> <tarball>
+   <checksum file>`, and check both signatures against a keyring
+   that holds only `release/signing-key.asc`.
+6. Tag the commit the tarball was made from, signed with the same
+   key: `git tag -s -u <fingerprint> <group>-<version>`, and push
+   the branch and the tag.
+7. Create the release for that tag on GitHub with the four files
+   (tarball, checksum file, two signatures). The GitHub CLI (`gh`,
+   free software, MIT license) does it with `gh release create`;
+   without it, GitHub's REST API does (`POST
+   /repos/<owner>/<repo>/releases`, then one `POST` per file to the
+   release's upload URL). Download the files again and verify them.
+8. Record the release in `ROADMAP.md`.
+
+A released tarball is never replaced. Fixes after a release go to
+`main`, and reach users with the next revision (`15.2_1`).
+
+## Test hosts
+
+The Fedora workstation holds the working checkout. The MacBook
+(`robs-m5`, over ssh) has a copy at the same path below the home
+directory, with the submodule from FreeBSD's public mirror and its
+own object directory.
+
+- To test a working tree that is not committed yet, the tree is
+  copied: `rsync -a --delete --exclude obj --exclude upstream
+  --exclude .git --exclude reference ./ robs-m5:<path>/`.
+- After a commit, the Mac's git state follows, so that the copy is a
+  clean checkout of the same commit: `git push robs-m5:<path>
+  main:refs/remotes/ws/main` on the workstation, then on the Mac
+  `git symbolic-ref HEAD refs/heads/main` and `git reset -q
+  ws/main`, which moves the branch and the index and leaves the
+  files, already the same, alone. `git status` must then be clean.
+
+The builds on the Mac are run with a plain `PATH`
+(`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`), since
+Homebrew's GNU tools come first in the owner's own `PATH` and a
+stock Mac has none of them.
 

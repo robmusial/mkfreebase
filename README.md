@@ -16,10 +16,11 @@ The aim is that every command behaves the same, with the same
 options, on every system it is installed on. That behaviour is
 FreeBSD's. A package's version is the FreeBSD release it comes from.
 
-Status: early development; the first release, of the coreutils group
-(cat, ls, cp, date, sort and the rest), is being prepared. It builds
-from FreeBSD 15.2 on Fedora Linux and macOS and passes most of
-FreeBSD's own tests. See
+Status: early development. The first release, `coreutils-15.2`, has
+the coreutils group (cat, ls, cp, date, sort and the rest, 76
+programs). It builds from FreeBSD 15.2 on Fedora Linux and macOS and
+passes FreeBSD's own tests except for a few cases that depend on
+FreeBSD's kernel or file systems (`notes/coreutils-review.md`). See
 `CONSIDERATIONS.md` for the decisions so far and `ROADMAP.md` for the
 steps.
 
@@ -86,7 +87,8 @@ builds the coreutils group and installs it below `$HOME/.local/mkfb`
 runs FreeBSD's tests for it, with FreeBSD's sh, find, grep and the
 other programs the tests call, built for the tests only.
 `./build.sh -h` lists the operations and options;
-`notes/build-design.md` describes the build.
+`notes/build-design.md` describes the build. `build.sh` exits with
+status 1 when a program did not build or a test case failed.
 
 To use the programs and their manual pages:
 
