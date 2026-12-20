@@ -192,7 +192,26 @@ tried in this order of preference:
 
 `compat/configure.sh` runs the feature tests in `compat/tests.sh`
 with the target compiler (a sh script, decided 2026-12-19) and writes
-`stage/usr/include/mkfb_config.h` with `MKFB_HAVE_*` macros.
+`stage/usr/include/mkfb_config.h` with `MKFB_HAVE_*` macros. It
+replaces the header only when its contents change, since every
+source that includes it depends on it.
+
+**`wint_t` on Linux:** FreeBSD's `wint_t` is `int`, glibc's
+`unsigned int`. FreeBSD's code compares `wint_t` values with negative
+constants; in the regex engine, `NONCHAR(c)` is `(c) <= OUT` with
+`OUT` below zero, which with an unsigned `wint_t` is true for every
+character, so that no bracket expression matched (sort's `-k`, expr,
+split's patterns). `mkfb.post.mk` compiles C with FreeBSD's type
+(`-D__WINT_TYPE__=int`, and `WINT_MAX` and `WINT_MIN` to match);
+glibc takes the type from that macro, and size and calling
+convention do not change.
+
+**Flags that must come first** (the per-directory override
+directories) go into `STATIC_CFLAGS`, which share/mk's compile rule
+puts before `CFLAGS` and which FreeBSD leaves unset. Prepending to
+`CFLAGS` with `:=` expanded share/mk's per-target parts of `CFLAGS`
+too early and lost the compiler's dependency files (`-MD`) in those
+directories.
 
 What libmkfb covers, by host:
 
@@ -209,7 +228,10 @@ What libmkfb covers, by host:
 | `cpuset_getaffinity` | `sched_getaffinity` | online CPUs | |
 | `FIODTYPE` | device numbers | native, mapped | |
 | `O_RESOLVE_BENEATH`, `AT_RESOLVE_BENEATH` | `openat2` | native | |
-| `O_SEARCH` | `O_PATH` | native | |
+| `O_SEARCH` | `O_PATH`; `fchmod`, `fchown`, `futimens`, `fchflags` work on it | native | `/proc/self/fd`, `AT_EMPTY_PATH` |
+| `open` of a socket | `EOPNOTSUPP` | native | Linux gives `ENXIO` |
+| `wint_t` | signed, as FreeBSD's | native (signed) | `__WINT_TYPE__` for C |
+| `OFF_MAX`, `OFF_MIN` | `INT64_MAX`, `INT64_MIN` | same | the cross-build header has `UINT64_MAX` |
 | `chflags` family | `nodump`, `schg`, `sappnd` | `chflagsat` | `FS_IOC_SETFLAGS` |
 | `struct stat` with `st_birthtim`, `st_flags` | yes | native | `statx(2)`; struct renamed |
 | `struct dirent` with `d_namlen` | yes | native | struct renamed |
@@ -316,9 +338,12 @@ root, then the host's directories; ATF scripts run with FreeBSD's sh
 `#!/bin/sh`. When a case ends, what it left running is ended, as Kyua
 does: the case runs under a wrapper that writes its exit status and
 then sends SIGTERM to timeout(1), which passes it to all its
-descendants. Cases that require root
-or missing programs are skipped. Kyua itself (C++, Lua and SQLite) is
-not built.
+descendants. The cases run below `$TMPDIR`, or `/var/tmp` when it is
+not set: `/tmp` is tmpfs on Fedora, where reading a hole through a
+shared mapping allocates it, and FreeBSD's cmp maps the files it
+compares, which filled in the sparse files of cp's tests. Cases that
+require root or missing programs are skipped. Kyua itself (C++, Lua
+and SQLite) is not built.
 
 ## Known differences from FreeBSD
 
@@ -372,6 +397,18 @@ What the programs do differently from FreeBSD's, and why:
   fail as on FreeBSD without MAC or login classes.
 - **uptime** is missing from the coreutils group: `usr.bin/w`
   installs it and moves to the process tools group.
+- **stdbuf** is left out of the first release: it preloads FreeBSD's
+  shared `libstdbuf` from the literal path `/usr/lib/libstdbuf.so`,
+  which needs shared libraries from share/mk on both hosts, a patch
+  for the path and, on macOS, `DYLD_INSERT_LIBRARIES`.
+- **Kernel differences the tests show:** a write to a pipe whose
+  reader exits part-way returns the bytes written on FreeBSD and
+  raises `SIGPIPE` on Linux and macOS (tail's `broken_pipe`);
+  symbolic links have no mode on Linux (chmod's `-h`, `-RH`, `-RP`)
+  and mode 0777 in a METALOG (install's `metalog`); `touch -t
+  196912312359.59` succeeds on both hosts, where FreeBSD's VFS
+  refuses the time -1; Linux has no user-settable immutable flag
+  (`uchg`) and neither host has `uarch`.
 
 ## Releases
 
@@ -391,6 +428,12 @@ tools are built, on each target host; each run adds to it. It lists
 directories built, whole, and for every other file the build read
 (from the dependency files, bmake's `.MAKE.MAKEFILES` and the output
 of `bmake -n install`) the files directly in its directory.
+The dependency files must come from a complete build:
+`release-files.sh` stops when a directory it lists has sources but
+no dependency files in the object tree, as happened when the staged
+libraries outlived a rebuild. For the same reason, a change to
+`compat/`, `mk/` or `patches/` removes the objects, the stage and the
+build tools (everything but bmake), which were all built with them.
 
 The version is `build.sh version`: FreeBSD's version from
 `sys/conf/newvers.sh` with the patch level and without a hyphen,

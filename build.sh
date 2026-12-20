@@ -341,8 +341,12 @@ check_inputs()
 	old=$(cat "$objdir/.inputs" 2>/dev/null || true)
 	[ "$sum" = "$old" ] && return 0
 	if [ -n "$old" ]; then
-		note "compat/, mk/ or patches/ changed: rebuilding the objects"
-		run rm -rf "$makeobj" "$stage/usr/lib/libegacy.a"
+		# Everything but bmake was built with libmkfb and mk/: the
+		# objects, the staged libraries and the build tools.
+		note "compat/, mk/ or patches/ changed: rebuilding everything but bmake"
+		run rm -rf "$makeobj" "$stage" "$tooldir/bin/install" \
+		    "$tooldir/bin/mtree" "$tooldir/bin/yacc" \
+		    "$tooldir/bin/mktemp" "$tooldir/bin/gencat"
 	fi
 	[ -n "$dryrun" ] || echo "$sum" > "$objdir/.inputs"
 }
@@ -350,8 +354,10 @@ check_inputs()
 op_tools()
 {
 	bootstrap_bmake
-	write_wrapper
 	check_inputs
+	# After check_inputs, which can remove FreeBSD's install(1): the
+	# wrapper names it only when it exists.
+	write_wrapper
 	op_stage_base
 	if [ ! -x "$tooldir/bin/install" ]; then
 		note "FreeBSD's install(1) for the build"

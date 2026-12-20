@@ -51,10 +51,16 @@ __BEGIN_DECLS
 char	*mkfb_strerror(int);
 int	mkfb_strerror_r(int, char *, size_t);
 __END_DECLS
+/*
+ * C only: C++ code names these std::strerror, which the renaming would
+ * break, and keeps the host's messages (the test framework, ATF).
+ */
+#ifndef __cplusplus
 #undef	strerror
 #undef	strerror_r
 #define	strerror(e)		mkfb_strerror(e)
 #define	strerror_r(e, b, l)	mkfb_strerror_r((e), (b), (l))
+#endif
 #endif
 
 #endif /* !_MKFB_STRING_H_ */

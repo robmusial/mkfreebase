@@ -32,7 +32,9 @@ bin/tests/
 bin/timeout/
 contrib/atf/*
 contrib/atf/atf-c++/*
+contrib/atf/atf-c++/detail/*
 contrib/atf/atf-c/*
+contrib/atf/atf-c/detail/*
 contrib/atf/atf-sh/*
 contrib/bc/include/*
 contrib/bc/scripts/*
@@ -45,6 +47,7 @@ contrib/bc/tests/dc/*
 contrib/bc/tests/dc/errors/*
 contrib/bc/tests/dc/scripts/*
 contrib/bmake/
+contrib/byacc/*
 contrib/byacc/test/*
 contrib/byacc/test/yacc/*
 contrib/bzip2/*
@@ -121,6 +124,7 @@ share/mk/
 sys/amd64/include/*
 sys/arm64/include/*
 sys/conf/newvers.sh
+sys/crypto/*
 sys/crypto/chacha20/*
 sys/crypto/sha2/*
 sys/crypto/skein/*
@@ -180,7 +184,6 @@ usr.bin/seq/
 usr.bin/sort/
 usr.bin/split/
 usr.bin/stat/
-usr.bin/stdbuf/
 usr.bin/tail/
 usr.bin/tee/
 usr.bin/tests/

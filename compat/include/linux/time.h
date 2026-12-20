@@ -38,8 +38,13 @@
 
 #include <stddef.h>
 
+__BEGIN_DECLS
 size_t	mkfb_strftime(char * __restrict, size_t, const char * __restrict,
 	    const struct tm * __restrict);
+__END_DECLS
+/* C only: C++ code names it std::strftime. */
+#ifndef __cplusplus
 #define	strftime	mkfb_strftime
+#endif
 
 #endif

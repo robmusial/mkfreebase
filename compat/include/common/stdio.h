@@ -36,6 +36,9 @@
 __BEGIN_DECLS
 void	mkfb_perror(const char *);
 __END_DECLS
+/* C only, as strerror in <string.h>. */
+#ifndef __cplusplus
 #define	perror(s)	mkfb_perror(s)
+#endif
 
 #endif

@@ -106,6 +106,28 @@ belowsrc()
 find "$makeobj" -name '.depend.*' -type f -exec cat {} + |
     belowsrc >> "$tmp.files"
 
+# Every directory with sources must have been compiled in this object
+# tree, or the headers and sources it reads are missing from the list.
+# FreeBSD's libedit and libbz2 are built only where the host has none.
+missing=
+for d in "$@"; do
+	[ -d "$src/$d" ] || continue
+	s=$(cd "$src/$d" && "$wrapper" -V SRCS 2>/dev/null) || s=
+	[ -n "$s" ] || continue
+	o=$(cd "$src/$d" && "$wrapper" -V .OBJDIR 2>/dev/null) || o=
+	[ -n "$o" ] && ls "$o"/.depend.* > /dev/null 2>&1 && continue
+	case $d in
+	lib/libedit|lib/libbz2)
+		echo "release-files.sh: $d: not built on this host" >&2 ;;
+	*)	missing="$missing $d" ;;
+	esac
+done
+if [ -n "$missing" ]; then
+	echo "release-files.sh: not compiled in $makeobj:$missing" >&2
+	echo "release-files.sh: run a full build first" >&2
+	exit 1
+fi
+
 # 2. Makefiles read, and 3. headers installed into the stage.
 for d in "$@"; do
 	[ -d "$src/$d" ] || continue
