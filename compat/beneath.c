@@ -52,6 +52,16 @@
 #undef fchownat
 #undef utimensat
 
+/*
+ * Whether open(2) takes a mode with these flags.  O_TMPFILE includes
+ * O_DIRECTORY's bit, so all of its bits must be set: testing for any
+ * of them would read a mode that the caller of an O_DIRECTORY open
+ * did not pass, and openat2(2) fails with EINVAL on a mode without
+ * O_CREAT or O_TMPFILE.
+ */
+#define	NEEDS_MODE(flags)						\
+	(((flags) & O_CREAT) != 0 || ((flags) & O_TMPFILE) == O_TMPFILE)
+
 static int
 openat2_beneath(int dirfd, const char *path, int flags, mode_t mode)
 {
@@ -65,7 +75,7 @@ openat2_beneath(int dirfd, const char *path, int flags, mode_t mode)
 	 * which open(2) and FreeBSD's kernel ignore; cp(1) passes st_mode
 	 * with the file type in it.
 	 */
-	if (flags & (O_CREAT | O_TMPFILE))
+	if (NEEDS_MODE(flags))
 		how.mode = mode & 07777;
 	how.resolve = RESOLVE_BENEATH;
 	fd = (int)syscall(SYS_openat2, dirfd, path, &how, sizeof(how));
@@ -101,7 +111,7 @@ mkfb_openat(int dirfd, const char *path, int flags, ...)
 	va_list ap;
 	mode_t mode = 0;
 
-	if (flags & (O_CREAT | O_TMPFILE)) {
+	if (NEEDS_MODE(flags)) {
 		va_start(ap, flags);
 		mode = (mode_t)va_arg(ap, int);
 		va_end(ap);
@@ -118,7 +128,7 @@ mkfb_open(const char *path, int flags, ...)
 	va_list ap;
 	mode_t mode = 0;
 
-	if (flags & (O_CREAT | O_TMPFILE)) {
+	if (NEEDS_MODE(flags)) {
 		va_start(ap, flags);
 		mode = (mode_t)va_arg(ap, int);
 		va_end(ap);

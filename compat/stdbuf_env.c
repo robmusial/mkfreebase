@@ -74,8 +74,8 @@ mkfb_stdbuf_putenv(char *string)
 #ifdef __APPLE__
 	cur = getenv("DYLD_INSERT_LIBRARIES");
 	if (asprintf(&dyld, "DYLD_INSERT_LIBRARIES=%s%s%s%s",
-	    cur != NULL ? cur : "", cur != NULL ? ":" : "", MKFB_ROOT,
-	    LIBSTDBUF) < 0) {
+	    cur != NULL ? cur : "", cur != NULL && *cur != '\0' ? ":" : "",
+	    MKFB_ROOT, LIBSTDBUF) < 0) {
 		free(moved);
 		return (-1);
 	}

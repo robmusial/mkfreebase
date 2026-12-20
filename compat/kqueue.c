@@ -71,6 +71,7 @@ struct knote {
 	int		isfile;		/* EVFILT_READ on a regular file */
 	unsigned int	pending;	/* NOTE_* seen, not yet returned */
 	int		ready;		/* epoll reported it */
+	int		eof;		/* with an error or a hangup */
 };
 
 struct kq {
@@ -103,10 +104,16 @@ kqueue(void)
 
 	if ((fd = epoll_create1(EPOLL_CLOEXEC)) == -1)
 		return (-1);
-	/* A descriptor number reused after close(2) of an old queue. */
-	if (findkq(fd) != NULL) {
-		free(findkq(fd)->kn);
-		*findkq(fd) = kqs[--nkqs];
+	/*
+	 * A descriptor number reused after close(2) of an old queue: the
+	 * old queue's inotify descriptor, which only this file knows, is
+	 * still open.
+	 */
+	if ((n = findkq(fd)) != NULL) {
+		if (n->infd != -1)
+			(void)close(n->infd);
+		free(n->kn);
+		*n = kqs[--nkqs];
 	}
 	if ((n = realloc(kqs, (nkqs + 1) * sizeof(*kqs))) == NULL) {
 		(void)close(fd);
@@ -325,6 +332,9 @@ collect(struct kq *q, struct kevent *ev, int nev)
 			if (!k->ready)
 				continue;
 			k->ready = 0;
+			if (k->eof)
+				ev[n].flags |= EV_EOF;
+			k->eof = 0;
 			if (k->filter == EVFILT_READ &&
 			    ioctl((int)k->ident, FIONREAD, &avail) == 0)
 				ev[n].data = avail;
@@ -346,6 +356,7 @@ kevent(int kqfd, const struct kevent *changes, int nchanges,
 	struct timespec now, end;
 	struct knote *k;
 	struct kq *q;
+	long long left;
 	int i, j, n, ms;
 
 	if ((q = findkq(kqfd)) == NULL)
@@ -373,8 +384,9 @@ kevent(int kqfd, const struct kevent *changes, int nchanges,
 			if (now.tv_sec > end.tv_sec || (now.tv_sec ==
 			    end.tv_sec && now.tv_nsec >= end.tv_nsec))
 				return (0);
-			ms = (int)((end.tv_sec - now.tv_sec) * 1000 +
-			    (end.tv_nsec - now.tv_nsec) / 1000000) + 1;
+			left = (long long)(end.tv_sec - now.tv_sec) * 1000 +
+			    (end.tv_nsec - now.tv_nsec) / 1000000 + 1;
+			ms = left > INT_MAX ? INT_MAX : (int)left;
 		}
 		if ((n = epoll_wait(q->epfd, ee, 16, ms)) == -1)
 			return (-1);
@@ -386,8 +398,17 @@ kevent(int kqfd, const struct kevent *changes, int nchanges,
 				if ((int)k->ident != ee[i].data.fd ||
 				    k->isfile || k->filter == EVFILT_VNODE)
 					continue;
-				if ((k->filter == EVFILT_READ &&
-				    (ee[i].events & (EPOLLIN | EPOLLHUP))) ||
+				/*
+				 * epoll reports an error or a hangup
+				 * whatever was asked for, and goes on
+				 * reporting it: both filters are ready
+				 * then, as kqueue returns them with
+				 * EV_EOF, or this loop would not sleep.
+				 */
+				if (ee[i].events & (EPOLLERR | EPOLLHUP))
+					k->ready = k->eof = 1;
+				else if ((k->filter == EVFILT_READ &&
+				    (ee[i].events & EPOLLIN)) ||
 				    (k->filter == EVFILT_WRITE &&
 				    (ee[i].events & EPOLLOUT)))
 					k->ready = 1;

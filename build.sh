@@ -97,12 +97,19 @@ Operations, run in order:
   install[=group]  install the group below the install root
   tests[=group]    build the group's tests and FreeBSD's ATF
   test[=group]     run the group's tests against the installed programs
+  notices[=group]  write the group's NOTICES file from its build
+  manifest[=group] add the FreeBSD sources this build read to the
+                   manifest of the group's release
+  version          print the version of a release from these sources
   makewrapper      write the bmake wrapper and print its path
   show-params      print the settings
   list-targets     print the targets
   list-groups      print the groups
   bmake-tests      run the unit tests of the bootstrapped bmake
   check-patches    check that every patch in patches/ applies
+
+The exit status is 0 when every operation succeeded, and 1 when a
+directory did not build or a test case failed.
 USAGE
 	exit "${1:-0}"
 }
@@ -221,6 +228,13 @@ mkdir -p "$objdir" || die "cannot create $objdir"
 objdir=$(cd "$objdir" && pwd -P)
 case $objdir/ in
 "$src"/*) die "the object directory must not be inside upstream/freebsd" ;;
+esac
+
+# The paths go into MAKEFLAGS, compiler options and FreeBSD's make
+# files, which split them at white space.
+case "$top$objdir$root$destdir" in
+*" "*|*"	"*)
+	die "white space in a path is not supported (source tree, -M, -p, -D)" ;;
 esac
 
 tooldir=$objdir/tools
@@ -527,8 +541,10 @@ group_dirs()
 	sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f"
 }
 
-# build_dir dir: build one directory, with its log in the object
-# directory; used by op_build through xargs.
+# build group: stage the group's static libraries, then build its
+# other directories in parallel, each with its log in the object
+# directory, and write "ok dir" or "FAILED dir" to the results file.
+# Fails when a directory did not build.
 op_build()
 {
 	local g=$1 d libs progs logdir
@@ -550,9 +566,12 @@ op_build()
 	progs=$(printf '%s\n' $progs)
 	for d in $libs; do
 		note "stage: $d"
-		mk "$d" -j "$jobs" MK_MAN=no all > "$logdir/$(echo "$d" | tr / _).log" 2>&1 ||
+		# In a subshell: mk's own message on failure goes to the
+		# log with the rest.
+		(mk "$d" -j "$jobs" MK_MAN=no all &&
+		    mk "$d" MK_MAN=no DESTDIR="$stage" install) \
+		    > "$logdir/$(echo "$d" | tr / _).log" 2>&1 ||
 		    die "$d failed; see $logdir"
-		mk "$d" MK_MAN=no DESTDIR="$stage" install >> "$logdir/$(echo "$d" | tr / _).log" 2>&1
 	done
 	note "building $(echo "$progs" | wc -l | tr -d ' ') directories of group $g"
 	[ -n "$dryrun" ] && return 0
@@ -575,16 +594,11 @@ op_build()
 
 op_install()
 {
-	local g=$1 d dest args results
+	local g=$1 d dest results
 	dest=$destdir$root
 	[ "$root" != / ] || [ -n "$destdir" ] || [ "$(id -u)" = 0 ] ||
 	    die "installing to / needs root"
-	args="DESTDIR=$dest"
-	if [ -n "$metalog" ]; then
-		run mkdir -p "$dest"
-		args="$args -DNO_ROOT METALOG=$dest/METALOG"
-		args="$args INSTALL=$tooldir/bin/install -U -M $dest/METALOG -D $dest"
-	fi
+	[ -z "$metalog" ] || run mkdir -p "$dest"
 	note "installing group $g below $dest"
 	mtree_dirs BSD.root.dist "$dest"
 	mtree_dirs BSD.usr.dist "$dest/usr"
@@ -681,10 +695,11 @@ op_tests()
 	note "tests: $(grep -c '^ok' "$logdir/tests-results") built," \
 	    "$(grep -c '^FAILED' "$logdir/tests-results") failed;" \
 	    "see $logdir/tests-results"
+	! grep -q '^FAILED' "$logdir/tests-results"
 }
 
 # test: run the group's tests against the programs in the install
-# root, with scripts/tests.sh.
+# root, with scripts/tests.sh.  Fails when a test case failed.
 op_test()
 {
 	local g=$1 testroot logdir
@@ -787,6 +802,10 @@ bmake wrapper:   $wrapper
 PARAMS
 }
 
+# Every operation runs, also after one that failed (a group installs
+# and is tested without the directories that did not build); the exit
+# status says whether all of them succeeded.
+status=0
 for op in "$@"; do
 	case $op in
 	*=*)	arg=${op#*=}; op=${op%%=*} ;;
@@ -812,5 +831,6 @@ for op in "$@"; do
 	list-targets)	targets | awk -F '\t' '{ printf "%-22s %s\n", $1, $2 }' ;;
 	list-groups)	ls "$top/groups" ;;
 	*)		die "unknown operation: $op (see -h)" ;;
-	esac
+	esac || status=1
 done
+exit "$status"

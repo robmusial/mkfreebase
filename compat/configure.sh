@@ -36,9 +36,10 @@
 set -u
 cc=$1
 out=$2
-tmp=${TMPDIR:-/tmp}/mkfb-configure.$$
-mkdir -p "$tmp" || exit 1
-trap 'rm -rf "$tmp"' EXIT INT TERM
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkfb-configure.XXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 log=$out.log
 : > "$log"
 

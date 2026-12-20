@@ -44,8 +44,11 @@ set -eu
 top=$1 src=$2 title=$3
 shift 3
 
-tmp=${TMPDIR:-/tmp}/mkfb-notices.$$
-trap 'rm -f "$tmp".*' EXIT INT TERM
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/mkfb-notices.XXXXXX")
+trap 'rm -rf "$tmpdir"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+tmp=$tmpdir/n
 
 # The source files, relative to the project's top directory.
 for o in "$@"; do

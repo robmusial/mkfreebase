@@ -32,6 +32,12 @@
 # The records it reads:
 # - the compiler's dependency files (.depend.*) in the object
 #   directory, for every source file and header compiled;
+# - the directories of .PATH in every directory built, since the
+#   dependency files name a source found there without its directory;
+# - bmake's dependency graph (-dg1), for a source that a rule copies
+#   or generates from a file elsewhere;
+# - the commands of a dry run against an empty object tree, with the
+#   tests, for files named only in commands or in a test's TESTSRC;
 # - bmake's .MAKE.MAKEFILES, for every Makefile and share/mk file
 #   read, in every directory built;
 # - "bmake -n install" of every directory built, for the headers it
@@ -53,8 +59,11 @@ set -eu
 src=$1 makeobj=$2 wrapper=$3
 shift 3
 
-tmp=${TMPDIR:-/tmp}/mkfb-files.$$
-trap 'rm -rf "$tmp".*' EXIT INT TERM
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/mkfb-files.XXXXXX")
+trap 'rm -rf "$tmpdir"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+tmp=$tmpdir/f
 : > "$tmp.files"
 
 # Trees that the build uses whole: FreeBSD's make files, bmake's

@@ -78,7 +78,6 @@ mkfb_perror(const char *s)
 
 	serrno = errno;
 	(void)mkfb_strerror_r(serrno, msg, sizeof(msg));
-	(void)fflush(stdout);
 	if (s != NULL && *s != '\0')
 		(void)fprintf(stderr, "%s: %s\n", s, msg);
 	else

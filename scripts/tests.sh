@@ -43,6 +43,9 @@
 # With -L, the standard output and error of each case that did not
 # pass are kept below that directory.
 #
+# The exit status is 1 when a case failed or was broken, as Kyua's is,
+# and 0 otherwise.
+#
 # Usage: tests.sh -T testroot -R installroot -o results [-L logdir]
 #            [-t seconds] directory ...
 
@@ -101,11 +104,11 @@ reap='"$@"; s=$?; echo $s > "$0"; kill -TERM $PPID 2>/dev/null; exit $s'
 # allocates it (FreeBSD's cmp(1) maps files), so that cp's tests of
 # sparse files would see their files filled in.
 if [ -z "${TMPDIR:-}" ] && [ -d /var/tmp ] && [ -w /var/tmp ]; then
-	work=/var/tmp/mkfb-tests.$$
+	work=/var/tmp
 else
-	work=${TMPDIR:-/tmp}/mkfb-tests.$$
+	work=${TMPDIR:-/tmp}
 fi
-mkdir -p "$work" || exit 1
+work=$(mktemp -d "$work/mkfb-tests.XXXXXX") || exit 1
 # scrub dir: remove a directory that test cases left unreadable or
 # with file flags set (chflags(1) where the host has it).
 scrub()
@@ -114,7 +117,11 @@ scrub()
 	chmod -R u+rwx "$1" 2>/dev/null
 	rm -rf "$1"
 }
-trap 'scrub "$work"' EXIT INT TERM
+# A signal ends the run; without the exit the shell would go on with
+# the next case after the trap.
+trap 'scrub "$work"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 : > "$out"
 
 # result dir prog case result reason
@@ -334,4 +341,5 @@ awk -F '\t' '{ n[$4]++; t++ }
 	printf "%d test cases:", t;
 	for (r in n) printf " %d %s", n[r], r;
 	printf "\n"
+	exit (n["failed"] + n["broken"] > 0)
     }' "$out"
