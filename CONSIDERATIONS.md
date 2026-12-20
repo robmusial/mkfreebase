@@ -329,7 +329,40 @@ As the owner stated them on 2026-12-19:
   - **a FreeBSD bug that crashes only off FreeBSD is patched:**
     `cut -b -n` (`patches/usr.bin/cut/cut.c.patch`), under the rule
     of 2026-12-19 that every program behaves as it does on FreeBSD.
-    Nothing is sent to FreeBSD.
+    Nothing is sent to FreeBSD. The same holds for a bug that
+    FreeBSD's malloc(3) hides by returning zeroed memory: rcorder's
+    uninitialized `sequence` (`patches/sbin/rcorder/rcorder.c.patch`);
+  - **the groups after findutils** (2026-12-20): textutils (grep,
+    sed, awk, diff, GNU diff3 as FreeBSD builds it, patch, m4, ed and
+    the smaller text filters, with `share/dict` for look),
+    archivers (pax, gzip, bzip2, xz, compress) and miscutils (the
+    remaining small general commands, FreeBSD's games among them,
+    since the default build installs them). Each group file lists
+    its directories and the ones left out with the reason;
+  - **coreutils is a test requirement of every other group:** a
+    group's tests run with the install root first in `PATH`, and
+    FreeBSD's tests call cat, stat, tr, wc and timeout. A release of
+    another group is tested with `coreutils-15.2_1` installed first;
+  - **a failed directory is built once more alone,** after the
+    parallel pass, in the group's order: a directory that runs a
+    program of the same group while it builds (fortune's data files
+    need strfile) then finds it;
+  - **FreeBSD's `/dev/stdin`, `/dev/stdout` and `/dev/stderr`:** on
+    FreeBSD they are devfs character devices that duplicate the
+    descriptor whatever it is open on. Linux reopens the file the
+    descriptor names (a new offset, and a pipe or socket may not
+    reopen), and macOS's stat(2) reports the underlying file; libmkfb
+    gives FreeBSD's behaviour on both (`compat/devfd.c`,
+    `compat/darwin_stat.c`), since compress, gzip and others name
+    them;
+  - **FreeBSD's qsort(3) on every host:** qsort is not stable, and
+    programs print elements that compare equal in the order it
+    leaves them; libmkfb has FreeBSD's (`compat/qsort.c`);
+  - **perror(1) takes FreeBSD's error numbers,** as on FreeBSD, not
+    the host's (`compat/override/compat/perror_errnum.h`);
+  - **pwait is left out:** it waits for any process with kqueue's
+    `EVFILT_PROC`, and Linux gives the exit status only of a child.
+    It returns when the kernels can be matched.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".

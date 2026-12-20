@@ -153,6 +153,14 @@ CFLAGS+=	-UDEFAULT_DIFF_PROGRAM \
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/perror_errnum.h
 .endif
 
+# calendar(1) opens its working directory with O_DIRECTORY | O_PATH,
+# to read calendar files from it with openat(2).  macOS has no O_PATH;
+# its O_SEARCH opens a directory for the same use.  Not defined for
+# every program: others test O_PATH and use it on regular files.
+.if ${_MKFB_RELDIR} == "usr.bin/calendar" && ${.MAKE.OS} == "Darwin"
+CFLAGS+=	-DO_PATH=O_SEARCH
+.endif
+
 # libdiff's own portability header (contrib/libdiff/compat/include,
 # which its Makefile puts first) declares strlcpy(3) and strlcat(3);
 # with _FORTIFY_SOURCE, which Apple's clang defines, macOS's

@@ -29,7 +29,7 @@
  * mkfreebase: macOS has no O_DIRECT (its counterpart is the F_NOCACHE
  * request of fcntl(2)).  As a flag with no bits, dd(1)'s iflag=direct
  * and oflag=direct read and write through the cache; the data are the
- * same.  O_PATH is O_SEARCH (below).
+ * same.
  */
 #include_next <fcntl.h>
 
@@ -45,15 +45,6 @@
 #endif
 #ifndef O_DIRECT
 #define	O_DIRECT	0
-#endif
-
-/*
- * FreeBSD's O_PATH opens a file only to name it in the *at(2) calls.
- * macOS has no O_PATH; O_SEARCH, which it has, opens a directory for
- * the same use, with search permission.
- */
-#ifndef O_PATH
-#define	O_PATH		O_SEARCH
 #endif
 
 /*
