@@ -1,0 +1,77 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: lib/libfetch/ftp.c
+Same license as the file it changes.
+
+FTP's data connections set and read the length member of struct
+sockaddr (sin_len, ss_len), which the BSDs and macOS have and Linux
+does not.  Where the system has no such member (no SIN6_LEN), the
+length is taken from the address family.
+
+An active (PORT) data connection asks for a port range with
+IP_PORTRANGE, which Linux does not have.  The IPv6 case already does
+without its IPV6_PORTRANGE where the system lacks it; the IPv4 case
+does the same, and the kernel picks the port from its own range.
+
+--- a/lib/libfetch/ftp.c
++++ b/lib/libfetch/ftp.c
+@@ -77,6 +77,14 @@
+ #include "common.h"
+ #include "ftperr.h"
+ 
++/* Systems without a length in struct sockaddr (Linux). */
++#ifdef SIN6_LEN
++#define	FTP_SA_LEN(ss)	((ss)->ss_len)
++#else
++#define	FTP_SA_LEN(ss)	((ss)->ss_family == AF_INET6 ?		\
++	sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in))
++#endif
++
+ #define FTP_ANONYMOUS_USER	"anonymous"
+ 
+ #define FTP_CONNECTION_ALREADY_OPEN	125
+@@ -133,7 +141,9 @@
+ 	sin4->sin_addr.s_addr = addr;
+ 	sin4->sin_port = port;
+ 	sin4->sin_family = AF_INET;
++#ifdef SIN6_LEN
+ 	sin4->sin_len = sizeof(struct sockaddr_in);
++#endif
+ }
+ 
+ /*
+@@ -770,7 +780,7 @@
+ 		if (bindaddr != NULL && *bindaddr != '\0' &&
+ 		    (e = fetch_bind(sd, sa.ss_family, bindaddr)) != 0)
+ 			goto ouch;
+-		if (connect(sd, (struct sockaddr *)&sa, sa.ss_len) == -1)
++		if (connect(sd, (struct sockaddr *)&sa, FTP_SA_LEN(&sa)) == -1)
+ 			goto sysouch;
+ 
+ 		/* make the server initiate the transfer */
+@@ -799,15 +809,17 @@
+ 			break;
+ 		case AF_INET:
+ 			((struct sockaddr_in *)&sa)->sin_port = 0;
++#ifdef IP_PORTRANGE
+ 			arg = low ? IP_PORTRANGE_DEFAULT : IP_PORTRANGE_HIGH;
+ 			if (setsockopt(sd, IPPROTO_IP, IP_PORTRANGE,
+ 				(char *)&arg, sizeof(arg)) == -1)
+ 				goto sysouch;
++#endif
+ 			break;
+ 		}
+ 		if (verbose)
+ 			fetch_info("binding data socket");
+-		if (bind(sd, (struct sockaddr *)&sa, sa.ss_len) == -1)
++		if (bind(sd, (struct sockaddr *)&sa, FTP_SA_LEN(&sa)) == -1)
+ 			goto sysouch;
+ 		if (listen(sd, 1) == -1)
+ 			goto sysouch;
+@@ -830,7 +842,7 @@
+ 			e = -1;
+ 			sin6 = (struct sockaddr_in6 *)&sa;
+ 			sin6->sin6_scope_id = 0;
+-			if (getnameinfo((struct sockaddr *)&sa, sa.ss_len,
++			if (getnameinfo((struct sockaddr *)&sa, FTP_SA_LEN(&sa),
+ 				hname, sizeof(hname),
+ 				NULL, 0, NI_NUMERICHOST) == 0) {
+ 				e = ftp_cmd(conn, "EPRT |%d|%s|%d|", 2, hname,

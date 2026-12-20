@@ -1,0 +1,3 @@
+ftp: illegal option -- x
+usage: ftp [-46AadefginpRtVv] [-N netrc] [-o outfile] [-P port] [-q quittime]
+           [-r retry] [-s srcaddr] [-T dir,max[,inc]]

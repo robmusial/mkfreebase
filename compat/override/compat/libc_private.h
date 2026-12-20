@@ -27,7 +27,7 @@
 
 /*
  * The parts of FreeBSD's lib/libc/include/libc_private.h that
- * compat/qsort_s.c needs: C11's Annex K types, under names that do
+ * libmkfb's copies of libc sources need (qsort.c, readpassphrase.c): C11's Annex K types, under names that do
  * not clash with a host's own typedefs, and the runtime-constraint
  * handler.  libmkfb has no set_constraint_handler_s(3), so the
  * handler is the one FreeBSD has until a program sets one: none.
@@ -45,5 +45,9 @@
 #endif
 
 #define	__throw_constraint_handler_s(msg, error)	((void)(msg), (void)(error))
+
+/* sigaction(2) without the threading library's wrapper
+ * (compat/readpassphrase: lib/libc/gen/readpassphrase.c). */
+#define	__libc_sigaction	sigaction
 
 #endif /* !_MKFB_LIBC_PRIVATE_H_ */

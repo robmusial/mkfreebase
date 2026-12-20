@@ -26,7 +26,7 @@
  */
 
 /*
- * FreeBSD's setutxdb(3): choose the database that getutxent(3) and
+ * FreeBSD's setutxdb(3) and getutxuser(3): choose the database that getutxent(3) and
  * the others read.  The host's active sessions and its log have
  * FreeBSD's meaning; the host has no database of last logins in
  * utmpx format.
@@ -34,6 +34,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stddef.h>
+#include <string.h>
 #include <unistd.h>
 #include <utmpx.h>
 
@@ -89,6 +90,22 @@ setutxdb(int db, const char *file)
 #endif
 	setutxent();
 	return (0);
+}
+
+/*
+ * FreeBSD's getutxuser(3): the next entry of a user's session in the
+ * database setutxdb(3) chose (lib/libc/gen/getutxent.c).
+ */
+struct utmpx *
+getutxuser(const char *user)
+{
+	struct utmpx *ut;
+
+	while ((ut = getutxent()) != NULL)
+		if (ut->ut_type == USER_PROCESS &&
+		    strncmp(ut->ut_user, user, sizeof(ut->ut_user)) == 0)
+			return (ut);
+	return (NULL);
 }
 
 #endif /* !MKFB_HAVE_SETUTXDB */

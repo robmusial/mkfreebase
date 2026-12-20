@@ -81,6 +81,13 @@ LDADD_zstd=	-lprivatezstd -lpthread
 
 # Provided by the compatibility library (libmkfb and FreeBSD's
 # libegacy), or by the host's libc.
+# libfetch is static: the program links its libraries too.
+.if exists(${MKFB_STAGE}/usr/lib/libfetch.a)
+LDADD_fetch=	-lfetch -lssl -lcrypto -lmd
+.endif
+# FreeBSD's libipsec is not built (nc is built without IPsec).
+DPADD_ipsec=
+LDADD_ipsec=
 _MKFB_COMPATLIBS=	util casper cap_dns cap_fileargs cap_grp cap_net \
 			cap_netdb cap_pwd cap_sysctl cap_syslog
 .for _l in ${_MKFB_COMPATLIBS}

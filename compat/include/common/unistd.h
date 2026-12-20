@@ -51,6 +51,11 @@ long	lpathconf(const char *, int);
 #ifndef MKFB_HAVE_GETOSRELDATE
 int	getosreldate(void);
 #endif
+/*
+ * FreeBSD's setproctitle(3), which neither host has: a no-op
+ * (compat/setproctitle.c).  fetch(1) shows its progress in the title.
+ */
+void	setproctitle(const char *, ...);
 int	crypt_set_format(const char *);
 int	getloginclass(char *, size_t);
 int	setloginclass(const char *);

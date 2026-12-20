@@ -40,7 +40,7 @@ SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_f
 		err.c strerror.c stat.c termios.c extattr.c funopen.c getpwent_r.c opath.c \
 		stdbuf_env.c strtol.c \
 		ppoll.c procdesc.c recallocarray.c darwin_open.c \
-		devfd.c crypt.c darwin_stat.c
+		devfd.c crypt.c darwin_stat.c setproctitle.c gai_strerror.c
 
 # FreeBSD's regex(3), libc's build (compat/include/common/regex.h).
 .PATH:		${SRCTOP}/lib/libc/regex
@@ -70,6 +70,10 @@ SRCS+=		basename.c dirname.c
 # FreeBSD's scandir(3) family for libmkfb's struct dirent
 # (compat/include/linux/dirent.h).
 SRCS+=		scandir.c
+.PATH:		${SRCTOP}/lib/libc/string
+SRCS+=		strnstr.c
+SRCS+=		readpassphrase.c
+CFLAGS.readpassphrase.c+=	-I${.CURDIR}/override/compat -D_PASSWORD_LEN=128
 .PATH:		${SRCTOP}/lib/libc/stdio
 SRCS+=		mktemp.c
 CFLAGS.mktemp.c+=	-DO_SHLOCK=0 -DO_EXLOCK=0 -DO_CLOFORK=0

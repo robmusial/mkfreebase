@@ -40,6 +40,8 @@
 #define	_fstatfs	fstatfs
 #define	_open		open
 #define	_openat		openat
+#define	_read		read
+#define	_write		write
 
 /*
  * lib/libc/gen/gen-private.h describes FreeBSD's DIR, which the host's

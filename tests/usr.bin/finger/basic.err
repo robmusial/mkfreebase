@@ -1,0 +1,3 @@
+finger: nosuchuser-mkfb: no such user
+finger: illegal option -- x
+usage: finger [-46gklmpsho] [user ...] [user@host ...]

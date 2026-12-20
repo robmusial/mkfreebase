@@ -1,0 +1,3 @@
+getaddrinfo: Name does not resolve
+Usage: getaddrinfo [-f <family>] [-p <protocol>] [-t <socktype>] [-s <service>]
+   [-cnNP] [<hostname>]

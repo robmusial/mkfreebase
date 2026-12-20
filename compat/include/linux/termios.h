@@ -54,6 +54,15 @@
 #endif
 
 /*
+ * FreeBSD's tcsetattr(3) flag that leaves the hardware settings alone
+ * (fetch(1) and others set it when they turn echo off).  Linux has no
+ * such flag; without it the call does the same for those programs.
+ */
+#ifndef TCSASOFT
+#define	TCSASOFT	0
+#endif
+
+/*
  * FreeBSD has two hardware flow control flags, CTS for output and RTS
  * for input, and CRTSCTS is both; Linux has one flag for both
  * directions.  CCTS_OFLOW is Linux's CRTSCTS and CRTS_IFLOW a bit

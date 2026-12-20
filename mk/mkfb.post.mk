@@ -162,6 +162,44 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/perror_errnum.h
 CFLAGS+=	-DO_PATH=O_SEARCH
 .endif
 
+# nc sets IPsec policies (-e, -E) through FreeBSD's libipsec and the
+# kernel's PF_KEY interface, which the hosts lack; it is built as
+# without IPsec (groups/nettools).
+.if ${_MKFB_RELDIR} == "usr.bin/nc"
+CFLAGS+=	-UIPSEC
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/nc_tcp.h
+.endif
+
+# libfetch on Linux: FreeBSD's fpos_t is an integer and glibc's a
+# structure (compat/override/compat/fpos_off.h); and Linux has no
+# SO_NOSIGPIPE.  The option is set with its result ignored, so a value
+# that Linux refuses leaves the socket as it is: a connection that the
+# server closes during a write raises SIGPIPE, where on FreeBSD the
+# write fails with EPIPE.
+.if ${_MKFB_RELDIR} == "lib/libfetch" && ${_MKFB_OS} == "linux"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/fpos_off.h \
+		-DSO_NOSIGPIPE=-1
+.endif
+
+# getaddrinfo's table of FreeBSD's address families
+# (compat/override/compat/getaddrinfo_af.h).
+.if ${_MKFB_RELDIR} == "usr.bin/getaddrinfo"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/getaddrinfo_af.h \
+		-Wno-override-init -Wno-initializer-overrides
+.endif
+
+# fetch's variable once_flag and C23's type of that name
+# (compat/override/compat/fetch_once.h).
+.if ${_MKFB_RELDIR} == "usr.bin/fetch" && ${_MKFB_OS} == "linux"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/fetch_once.h
+.endif
+
+# tnftp's struct option and getopt_long(3)'s
+# (compat/override/compat/tnftp_option.h).
+.if ${_MKFB_RELDIR} == "usr.bin/ftp" && ${_MKFB_OS} == "linux"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tnftp_option.h
+.endif
+
 # libdiff's own portability header (contrib/libdiff/compat/include,
 # which its Makefile puts first) declares strlcpy(3) and strlcat(3);
 # with _FORTIFY_SOURCE, which Apple's clang defines, macOS's

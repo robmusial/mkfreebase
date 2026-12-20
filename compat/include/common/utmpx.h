@@ -26,7 +26,7 @@
  */
 
 /*
- * mkfreebase: FreeBSD's setutxdb(3).
+ * mkfreebase: FreeBSD's setutxdb(3) and getutxuser(3).
  */
 #include_next <utmpx.h>
 
@@ -40,6 +40,7 @@
 #define	UTXDB_LASTLOGIN	1
 #define	UTXDB_LOG	2
 int	setutxdb(int, const char *);
+struct utmpx	*getutxuser(const char *);
 #endif
 
 #endif /* !_MKFB_COMMON_UTMPX_H_ */
