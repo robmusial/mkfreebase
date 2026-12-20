@@ -61,4 +61,22 @@
 #define	OFF_MAX		__INT64_MAX__
 #define	OFF_MIN		(-__INT64_MAX__ - 1)
 
+/*
+ * The message catalogue limits are FreeBSD's (include/limits.h).  glibc
+ * gives several as INT_MAX, and nl(1) declares a buffer of NL_TEXTMAX
+ * bytes on the stack, 2 GB with glibc's value.
+ */
+#undef	NL_ARGMAX
+#undef	NL_MSGMAX
+#undef	NL_SETMAX
+#undef	NL_TEXTMAX
+#undef	NL_LANGMAX
+#undef	NL_NMAX
+#define	NL_ARGMAX	4096
+#define	NL_MSGMAX	32767
+#define	NL_SETMAX	255
+#define	NL_TEXTMAX	2048
+#define	NL_LANGMAX	31
+#define	NL_NMAX		1
+
 #endif /* !_MKFB_LIMITS_H_ */

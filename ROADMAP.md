@@ -5,7 +5,7 @@ Each step ends with a condition that says when it is done.
 `CONSIDERATIONS.md` records the decisions, the open questions and the
 facts the steps confirm.
 
-## Current state (2026-12-19)
+## Current state (2026-12-20)
 
 - The coreutils group (76 programs and the shared library
   libstdbuf, 77 directories built and installed, with two static
@@ -29,8 +29,16 @@ facts the steps confirm.
 - Open, for the owner (`CONSIDERATIONS.md`, "Open questions"):
   whether to release `15.2_1` with the fixes.
 - The owner reviewed Phase 5 on 2026-12-19, confirmed the form of the
-  release tags and provided a FreeBSD virtual machine for recording
-  FreeBSD's behaviour. Phase 6 has started.
+  release tags and provided a FreeBSD virtual machine, now on
+  15.2-RELEASE, for recording FreeBSD's behaviour. Phase 6 has
+  started:
+  - 73 project test cases, recorded on FreeBSD, cover the coreutils
+    programs without FreeBSD tests and copies between file systems;
+    all pass on both hosts after fixes to nl, who and id
+    (`notes/coreutils-review.md`);
+  - the findutils group (find, xargs, locate with updatedb, lsvfs)
+    builds and installs on both hosts and passes FreeBSD's tests
+    except one case on each (`notes/findutils-review.md`).
 
 ## First milestone
 
@@ -237,7 +245,8 @@ on it.
 
 Before or with the first new group: project tests for the coreutils
 programs that have no FreeBSD tests (step 16), which need a FreeBSD
-15.2 system to record the expected outputs.
+15.2 system to record the expected outputs. Done 2026-12-20
+(`tests/README`).
 
 22. Add groups one at a time, each with its tests: a findutils
     equivalent (`find`, `xargs`), text tools (`grep`, `sed`, `sort`,
@@ -245,6 +254,7 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     step 4 includes it), archivers
     (`gzip`, `pax`), and the rest of `usr.bin/` and `usr.sbin/` that
     makes sense off FreeBSD.
+    Progress: findutils done 2026-12-20 (`notes/findutils-review.md`).
 
 ## Phase 7: more targets
 

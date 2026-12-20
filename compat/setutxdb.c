@@ -32,7 +32,9 @@
  * utmpx format.
  */
 #include <errno.h>
+#include <fcntl.h>
 #include <stddef.h>
+#include <unistd.h>
 #include <utmpx.h>
 
 #include <mkfb_config.h>
@@ -49,6 +51,8 @@
 int
 setutxdb(int db, const char *file)
 {
+	int fd;
+
 	switch (db) {
 	case UTXDB_ACTIVE:
 		if (file == NULL)
@@ -68,8 +72,21 @@ setutxdb(int db, const char *file)
 		errno = EINVAL;
 		return (-1);
 	}
+	/*
+	 * FreeBSD's opens the file here and fails as open(2) does.  The
+	 * host's utmpxname(3) only records the name.
+	 */
+	if ((fd = open(file, O_RDONLY | O_CLOEXEC)) == -1)
+		return (-1);
+	(void)close(fd);
+	/* glibc's returns 0 on success, Apple's returns 1. */
+#ifdef __linux__
+	if (utmpxname(file) != 0)
+		return (-1);
+#else
 	if (utmpxname(file) == 0)
 		return (-1);
+#endif
 	setutxent();
 	return (0);
 }

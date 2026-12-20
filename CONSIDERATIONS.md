@@ -295,7 +295,12 @@ As the owner stated them on 2026-12-19:
   - **configuration files** (`CONFS`, which FreeBSD installs with
     `installconfig`) are installed when missing and never
     overwritten, as on a new FreeBSD system; with `-U` they are all
-    installed into the staging directory.
+    installed into the staging directory;
+  - **the project's own tests** (2026-12-20) are plain sh scripts
+    whose output, error output and exit status are recorded on
+    FreeBSD and compared on each host (`tests/README`), not ATF
+    tests: what is checked is that the output matches FreeBSD's,
+    which a recording states directly.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -338,7 +343,10 @@ instruction of 2026-12-19 to go on by recommendation:
 - **Build options follow the host where FreeBSD has an option for
   it:** `WITHOUT_OPENSSL` where the host has no OpenSSL headers
   (stock macOS; factor is then built as FreeBSD builds it without
-  OpenSSL), `WITHOUT_AUDIT` everywhere.
+  OpenSSL). Audit is built as FreeBSD builds it (`id -A`); on Linux
+  the audit calls fail with ENOSYS, as on a FreeBSD kernel without
+  `options AUDIT` (changed 2026-12-20, when the outputs recorded on
+  FreeBSD showed `id`'s usage message differing).
 - **Patches** live in `patches/<dir>/<file>.patch` and are applied to
   a copy in the object directory, never to the FreeBSD tree.
 - **Paths compiled into the programs** that name FreeBSD's own
@@ -402,7 +410,10 @@ Claude's design notes for roadmap steps 6 and 8.
    starts again when the FreeBSD version or patch level changes. A
    version has no hyphen because `pkg` and similar tools take the
    last hyphen in a package name as the start of the version.
-   Decided by the owner on 2026-12-19.
+   Decided by the owner on 2026-12-19. Checked 2026-12-20 with
+   `pkg version -t` (pkg 2.9.2 on 15.2-RELEASE): `15.2` < `15.2_1`
+   < `15.2_9` < `15.2p1` < `15.2p1_1` < `15.2p2` < `15.2p10` <
+   `15.3`, the order upgrades need.
 
 ## FreeBSD and LLM-assisted work
 
@@ -493,17 +504,13 @@ see "Phase 5 decisions" under "Decisions". Open since Phase 5:
   "Cross-device link" when they copy a file from one file system to
   another (`/tmp` on tmpfs to a home directory, for one), and its
   `NOTICES` leaves out the two
-  patched files, `bin/cat/cat.c` and `usr.bin/tee/tee.c`. The
+  patched files, `bin/cat/cat.c` and `usr.bin/tee/tee.c`. The tests
+  recorded on FreeBSD found three more, also fixed on `main`: on
+  Linux `nl -b p` crashes and `who` with a file argument fails, and
+  `id`'s usage message lacks `id -A` on both hosts
+  (`notes/coreutils-review.md`). The
   fixes of the check before Phase 6 are also on `main`. Claude
   recommends releasing `15.2_1` soon; the decision is the owner's.
-- **Tests for the programs without FreeBSD tests** (df, id, uname
-  and the others in `notes/coreutils-review.md`): decided by
-  recommendation to be project tests with outputs recorded on a
-  FreeBSD 15.2 system. The owner provided a FreeBSD virtual machine
-  on 2026-12-19 (`notes/build-design.md`, "Test hosts").
-- **Whether `pkg` orders these versions as an upgrade needs**
-  (`15.2` before `15.2_1` before `15.2p1`): not checked; test with
-  `pkg version -t` when packaging starts (roadmap step 28).
 
 ## Prior art to study
 

@@ -139,7 +139,7 @@ after. mkfreebase's `mk/` does the same, without `BOOTSTRAPPING`:
   `notes/coreutils-review.md`).
 - `mk/src.conf`: FreeBSD's build options for other systems
   (`WITH_INSTALL_AS_USER`, `WITHOUT_TESTS` unless tests are built,
-  `WITHOUT_AUDIT`, `WITHOUT_MACHDEP_OPTIMIZATIONS` and others), and
+  `WITHOUT_MACHDEP_OPTIMIZATIONS` and others), and
   the options that follow from the feature tests,
   `stage/src.conf.host` (now `WITHOUT_OPENSSL` where the OpenSSL
   headers are missing).
@@ -401,6 +401,19 @@ compares, which filled in the sparse files of cp's tests. Cases that
 require root or missing programs are skipped. Kyua itself (C++, Lua
 and SQLite) is not built.
 
+FreeBSD's tests leave gaps: many programs have none, and none copies
+between two file systems. The project's own cases fill them
+(`tests/README`). Each is a sh script whose output, error output
+and exit status were recorded on a FreeBSD system of the
+submodule's release by `scripts/record-freebsd.sh`, and checked
+into the repository next to it; `tests/FREEBSD` names the release.
+After FreeBSD's tests, `build.sh test` runs the cases of the group's
+programs with `scripts/compare.sh`, in the same environment as on
+FreeBSD (FreeBSD's sh, the install root first in `PATH`, `TZ=UTC`,
+the C locale, standard input from `/dev/null`), and adds a row per
+case to the same results file, with the type `golden`. A case passes
+when all three match the recording.
+
 ## Known differences from FreeBSD
 
 What the programs do differently from FreeBSD's, and why:
@@ -455,8 +468,11 @@ What the programs do differently from FreeBSD's, and why:
   obsolescent.
 - **ppoll on macOS** is not atomic (see the table above); sh's
   `read -t` is its only user so far.
-- **id -A** is missing (`WITHOUT_AUDIT`); **id -M** and **id -c**
-  fail as on FreeBSD without MAC or login classes.
+- **id -A** uses the host's BSM audit calls on macOS. On Linux it
+  fails with ENOSYS, as on a FreeBSD kernel built without
+  `options AUDIT`. FreeBSD's GENERIC kernel has audit, and there
+  `id -A` fails with EPERM for a user who is not root. **id -M**
+  and **id -c** fail as on FreeBSD without MAC or login classes.
 - **uptime** is missing from the coreutils group: `usr.bin/w`
   installs it and moves to the process tools group.
 - **stdbuf** preloads `libstdbuf` from the install root
@@ -583,6 +599,15 @@ own object directory.
   `git symbolic-ref HEAD refs/heads/main` and `git reset -q
   ws/main`, which moves the branch and the index and leaves the
   files, already the same, alone. `git status` must then be clean.
+
+The FreeBSD virtual machine `freebsdvm0` (amd64, ZFS, over ssh as
+`rob`, with doas) runs 15.2-RELEASE; it was upgraded from
+14.2-RELEASE through 14.5-RELEASE with freebsd-update, and its boot
+environments `pre-14.5` and `pre-15.2` hold the earlier systems. Its
+login shell is tcsh, so commands are sent to `sh` (`ssh freebsdvm0 sh
+-s`). It records the outputs of the project's cases and checks facts
+about FreeBSD's behaviour; nothing of mkfreebase is built on it yet
+(roadmap step 24).
 
 The builds on the Mac are run with a plain `PATH`
 (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`), since

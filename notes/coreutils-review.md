@@ -140,14 +140,30 @@ Linux is a build failure, not a test failure.
 df, stty, sync, id, nl, paste, who, true, false, uname, tty, nohup,
 nice, mkfifo, fmt, expand, cksum, logname, pathchk and users have no
 FreeBSD tests. Decision (2026-12-19, by recommendation): they get
-project tests under `tests/` in the repository, written as ATF sh
-tests like FreeBSD's, whose expected outputs are recorded on a
-FreeBSD 15.2-RELEASE system and checked into the repository with
-the FreeBSD version they came from. They run on every host with the
-same runner. A FreeBSD system is needed to record them; FreeBSD
-itself as a control target is roadmap step 24, and until then the
-outputs can be recorded in a FreeBSD virtual machine. Until those
-tests exist, the smoke tests of step 15 (below) are the check.
+project tests under `tests/` in the repository, whose expected
+outputs are recorded on a FreeBSD 15.2-RELEASE system and checked
+into the repository with the FreeBSD version they came from.
+
+Done 2026-12-20, in Phase 6: 73 cases for those programs and for
+copies between file systems with cp and cat, plain sh scripts rather
+than ATF tests (`tests/README`), recorded on the FreeBSD virtual
+machine (`notes/build-design.md`, "Tests"). Their first run showed
+three bugs in the released programs, fixed on `main`:
+
+- **nl -b p, -h p and -f p crashed on Linux** (segmentation
+  fault): nl declares its regex error buffer as `char
+  errorbuf[NL_TEXTMAX]` on the stack, and glibc's `NL_TEXTMAX` is
+  `INT_MAX`. libmkfb's `limits.h` now gives all six `NL_` limits
+  FreeBSD's values on every host.
+- **who with a file argument failed on Linux** with "No error: 0":
+  libmkfb's `setutxdb` took glibc's success value of `utmpxname`
+  (0) for failure (Apple's returns 1). It now checks the value by
+  host and, as FreeBSD's does, opens the file first, so a missing
+  file gives "No such file or directory".
+- **id's usage message lacked `id -A`**, since the programs were
+  built `WITHOUT_AUDIT`. They are now built as FreeBSD builds them;
+  on Linux the audit calls fail with ENOSYS, as on a FreeBSD kernel
+  without `options AUDIT`, and macOS has them.
 
 Smoke tests run by hand on both hosts after installing: sort, paste,
 seq, expr, factor, tr, md5, sha256, cksum, cp -R, mv, rm, dd, tee,
