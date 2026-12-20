@@ -26,10 +26,11 @@ facts the steps confirm.
   compatibility library on `main`
   (`notes/coreutils-review.md`, "Check before Phase 6"). The
   published tarball does not have these fixes.
-- Open, for the owner (`CONSIDERATIONS.md`, "Open questions"): the
-  form of the release tags; whether to release `15.2_1` with the
-  fixes; a FreeBSD system for the tests of programs that have none.
-- Next: Phase 6, after the owner has reviewed Phase 5.
+- Open, for the owner (`CONSIDERATIONS.md`, "Open questions"):
+  whether to release `15.2_1` with the fixes.
+- The owner reviewed Phase 5 on 2026-12-19, confirmed the form of the
+  release tags and provided a FreeBSD virtual machine for recording
+  FreeBSD's behaviour. Phase 6 has started.
 
 ## First milestone
 

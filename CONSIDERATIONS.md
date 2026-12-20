@@ -275,9 +275,9 @@ As the owner stated them on 2026-12-19:
     read the owner's `~/.gnupg` on that machine can sign as it.
   - **Releases are published on GitHub Releases** (the owner,
     2026-12-19): one release per group and version, tagged
-    `<group>-<version>` (`coreutils-15.2`; the tag's form is Claude's
-    choice, for the owner to confirm) at the commit the tarball was
-    made from, with the tarball, the checksum file and the two
+    `<group>-<version>` (`coreutils-15.2`; the form proposed by Claude
+    and confirmed by the owner on 2026-12-19) at the commit the
+    tarball was made from, with the tarball, the checksum file and the two
     signatures as assets.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
@@ -470,9 +470,6 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 The eight questions from Phases 1 to 4 were decided on 2026-12-19;
 see "Phase 5 decisions" under "Decisions". Open since Phase 5:
 
-- **The form of the release tags,** `<group>-<version>`
-  (`coreutils-15.2`), is Claude's choice; the owner has not confirmed
-  it.
 - **A second coreutils release, `15.2_1`:** the check before Phase 6
   fixed defects on `main` that the published `coreutils-15.2`
   tarball still has (`notes/coreutils-review.md`, "Check before
@@ -482,8 +479,8 @@ see "Phase 5 decisions" under "Decisions". Open since Phase 5:
 - **Tests for the programs without FreeBSD tests** (df, id, uname
   and the others in `notes/coreutils-review.md`): decided by
   recommendation to be project tests with outputs recorded on a
-  FreeBSD 15.2 system. Not started; it needs a FreeBSD machine or
-  virtual machine.
+  FreeBSD 15.2 system. The owner provided a FreeBSD virtual machine
+  on 2026-12-19 (`notes/build-design.md`, "Test hosts").
 - **Whether `pkg` orders these versions as an upgrade needs**
   (`15.2` before `15.2_1` before `15.2p1`): not checked; test with
   `pkg version -t` when packaging starts (roadmap step 28).

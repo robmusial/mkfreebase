@@ -393,9 +393,10 @@ release was published, on the owner's request. The fixes are on
   `WEOF`, which compare equal as intended, and nothing else of
   substance.
 - **The license header in small data files:** `groups/coreutils`,
-  `groups/testtools` and `release/REVISION` have a describing
+  `groups/testtools` and `release/REVISION` had a describing
   comment and no license header, where `CLAUDE.md` asks for the
-  header in new files. Left for the owner to decide.
+  header in new files. The owner asked for the headers; they were
+  added after the check.
 
 ### Documents
 
