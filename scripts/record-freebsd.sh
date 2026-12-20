@@ -112,7 +112,7 @@ ssh "$host" "cd $rdir && find . -name '*.out' -o -name '*.err' \
     tar -C "$top/tests" -xf -
 {
 	# The file carries the project's license header, as its other
-	# data files do: the first 26 lines of this script.
+	# data files do: lines 2 to 26 of this script.
 	sed -n '2,26p' "$0"
 	echo "#"
 	echo "# The FreeBSD release the outputs below tests/ were recorded on,"

@@ -367,7 +367,8 @@ check_inputs()
 	if [ -n "$old" ]; then
 		# Everything but bmake was built with libmkfb and mk/: the
 		# objects, the staged libraries and the build tools.
-		note "compat/, mk/ or patches/ changed: rebuilding everything but bmake"
+		note "compat/, mk/, patches/ or the install root changed:" \
+		    "rebuilding everything but bmake"
 		run rm -rf "$makeobj" "$stage" "$tooldir/bin/install" \
 		    "$tooldir/bin/mtree" "$tooldir/bin/yacc" \
 		    "$tooldir/bin/mktemp" "$tooldir/bin/gencat"
@@ -495,7 +496,9 @@ op_stage_base()
 # program's pathnames.h point below it.  A source that names a header
 # in quotes reads the header from its own directory first, so when a
 # header is patched the directory's other C sources and headers are
-# copied unchanged into the object directory as well.
+# copied unchanged into the object directory as well.  (A patched C
+# source finds the directory's headers through -I${.CURDIR},
+# mk/mkfb.post.mk.)
 apply_patches()
 {
 	local d=$1 p f obj rp hdr=
@@ -591,6 +594,7 @@ op_build()
 	progs=$(printf '%s\n' $progs)
 	for d in $libs; do
 		note "stage: $d"
+		[ -n "$dryrun" ] || apply_patches "$d"
 		# In a subshell: mk's own message on failure goes to the
 		# log with the rest.
 		(mk "$d" -j "$jobs" MK_MAN=no all &&
@@ -648,7 +652,12 @@ op_install()
 	for d in $(sed -n 's/^ok //p' "$results"); do
 		# shellcheck disable=SC2086
 		if [ -n "$metalog" ]; then
+			# FreeBSD's NO_ROOT: install -U changes no owner and
+			# records FreeBSD's in the METALOG, so the owners
+			# must be FreeBSD's here, not the user's
+			# (INSTALL_AS_USER, mk/src.conf).
 			mk "$d" DESTDIR="$dest" -DNO_ROOT METALOG="$dest/METALOG" \
+			    MK_INSTALL_AS_USER=no \
 			    INSTALL="$tooldir/bin/install -U -M $dest/METALOG -D $dest" \
 			    install installconfig > /dev/null
 		else

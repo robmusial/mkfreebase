@@ -1,0 +1,37 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/cut/cut.c
+Same license as the file it changes.
+
+b_n_cut (cut -b -n) moves lbuf, the buffer getline(3) allocated,
+along the line, and then passes the moved pointer to the next
+getline(3) and to free(3).  FreeBSD's allocator lets that pass and the
+output is right; glibc's aborts the program, and with Apple's cut
+printed nothing.  Keep the buffer's address in a variable of its own.
+
+--- a/usr.bin/cut/cut.c
++++ b/usr.bin/cut/cut.c
+@@ -270,13 +270,14 @@
+ {
+ 	size_t col, i, bufsize = 0;
+ 	ssize_t lbuflen;
+-	char *lbuf = NULL;
++	char *lbuf, *line = NULL;
+ 	int canwrite, clen, warned;
+ 	mbstate_t mbs;
+ 
+ 	memset(&mbs, 0, sizeof(mbs));
+ 	warned = 0;
+-	while ((lbuflen = getline(&lbuf, &bufsize, fp)) >= 0) {
++	while ((lbuflen = getline(&line, &bufsize, fp)) >= 0) {
++		lbuf = line;
+ 		for (col = 0; lbuflen > 0; col += clen) {
+ 			if ((clen = mbrlen(lbuf, lbuflen, &mbs)) < 0) {
+ 				if (!warned) {
+@@ -325,7 +326,7 @@
+ 		if (lbuflen > 0)
+ 			putchar('\n');
+ 	}
+-	free(lbuf);
++	free(line);
+ 	return (warned);
+ }
+ 

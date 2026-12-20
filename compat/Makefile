@@ -38,7 +38,7 @@ SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_f
 		qsort_b.c setutxdb.c signal.c statfs.c sysctl.c undelete.c utmpx.c \
 		darwin_sysctl.c dirent.c pipe2.c strftime.c wstdio.c \
 		err.c strerror.c stat.c termios.c extattr.c funopen.c getpwent_r.c opath.c \
-		stdbuf_env.c \
+		stdbuf_env.c strtol.c \
 		ppoll.c
 
 # FreeBSD's regex(3), libc's build (compat/include/common/regex.h).

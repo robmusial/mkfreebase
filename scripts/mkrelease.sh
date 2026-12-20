@@ -30,7 +30,8 @@
 #
 # The release holds the committed state of the repository (HEAD), not
 # the working tree: the project's build infrastructure, compatibility
-# library and patches, and the FreeBSD sources that the manifest
+# library, and the patches and test cases of the group's directories,
+# and the FreeBSD sources that the manifest
 # release/<group>.files lists, from the submodule's HEAD.  It also holds
 # NOTICES, which build.sh notices=<group> writes from a build of the
 # group, so the group must be built from the same commit first.
@@ -82,11 +83,22 @@ work=$out/$name
 rm -rf "$work"
 mkdir -p "$work"
 
-# The project's files.
+# The project's files.  Of the patches and the project's test cases,
+# those of the release's directories only: a patch for a file the
+# release does not hold cannot apply (build.sh check-patches).
+own=
+for d in $(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' \
+    "groups/$g" groups/testtools); do
+	[ -z "$(git ls-files "patches/$d")" ] || own="$own patches/$d"
+	[ -z "$(git ls-files "tests/$d")" ] || own="$own tests/$d"
+done
+# shellcheck disable=SC2086
 git archive --format=tar HEAD -- \
-    build.sh LICENSE README.md compat mk patches scripts tests \
+    build.sh LICENSE README.md compat mk scripts tests/README \
+    tests/FREEBSD $own \
     "groups/$g" groups/testtools "release/$g.files" release/REVISION \
     upstream/README | tar -x -C "$work" -f -
+mkdir -p "$work/patches"
 
 # The FreeBSD sources the manifest lists: dir/ is a whole tree, dir/*
 # the files directly in dir.

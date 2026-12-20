@@ -1,0 +1,42 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/xargs/xargs.c
+Same license as the file it changes.
+
+xargs learns that the command could not be executed from childerr,
+which the child sets after vfork(2): on FreeBSD and Linux the child
+runs in the parent's memory.  macOS's vfork(2) gives the child a copy,
+as fork(2) does, so the parent saw no error, printed no message and
+exited with 1 and not with 126 or 127.  Keep the variable in a shared
+mapping, which both kinds of vfork(2) share.
+
+--- a/usr.bin/xargs/xargs.c
++++ b/usr.bin/xargs/xargs.c
+@@ -35,6 +35,7 @@
+  */
+ 
+ #include <sys/types.h>
++#include <sys/mman.h>
+ #include <sys/wait.h>
+ #include <sys/time.h>
+ #include <sys/limits.h>
+@@ -83,7 +84,8 @@
+ static int curprocs, maxprocs;
+ static pid_t *childpids;
+ 
+-static volatile int childerr;
++static volatile int *childerrp;
++#define	childerr	(*childerrp)
+ 
+ extern char **environ;
+ 
+@@ -120,6 +122,11 @@
+ 
+ 	(void)setlocale(LC_ALL, "");
+ 
++	childerrp = mmap(NULL, sizeof(*childerrp), PROT_READ | PROT_WRITE,
++	    MAP_ANON | MAP_SHARED, -1, 0);
++	if (childerrp == MAP_FAILED)
++		err(1, "mmap");
++
+ 	/*
+ 	 * POSIX.2 limits the exec line length to ARG_MAX - 2K.  Running that
+ 	 * caused some E2BIG errors, so it was changed to ARG_MAX - 4K.  Given

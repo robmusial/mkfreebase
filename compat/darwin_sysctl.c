@@ -41,6 +41,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#undef sysctl
 #undef sysctlbyname
 
 static int
@@ -82,6 +83,23 @@ conflist(void *oldp, size_t *oldlenp)
 	}
 	*oldlenp = n * sizeof(*vfc);
 	return (0);
+}
+
+/*
+ * hw.machine_arch by number, which uname -p asks for: macOS's header
+ * has HW_MACHINE_ARCH and its kernel answers ENOENT.  The answer is
+ * hw.machine's, as on Linux (compat/sysctl.c).
+ */
+int
+mkfb_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp,
+    void *newp, size_t newlen)
+{
+	int mib[2] = { CTL_HW, HW_MACHINE };
+
+	if (namelen == 2 && name[0] == CTL_HW && name[1] == HW_MACHINE_ARCH &&
+	    newp == NULL)
+		return (sysctl(mib, 2, oldp, oldlenp, NULL, 0));
+	return (sysctl(name, namelen, oldp, oldlenp, newp, newlen));
 }
 
 int

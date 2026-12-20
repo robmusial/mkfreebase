@@ -145,6 +145,15 @@ mkfb_copy_file_range(int infd, off_t *inoffp, int outfd, off_t *outoffp,
 	    fstat(outfd, &osb) != 0 || !S_ISREG(isb.st_mode) ||
 	    !S_ISREG(osb.st_mode))
 		return (copy_data(infd, inoffp, outfd, outoffp, len, flags));
+	/*
+	 * A regular file of size 0 can have data: the files of Linux's
+	 * procfs do.  FreeBSD's kernel copies until the end of the
+	 * file, whatever its size says, and read(2) does the same; the
+	 * host's copy_file_range(2) has copied nothing from such files
+	 * in some versions of Linux.
+	 */
+	if (isb.st_size == 0)
+		return (rw_copy(infd, inoffp, outfd, outoffp, len, flags));
 	in = inoffp != NULL ? *inoffp : lseek(infd, 0, SEEK_CUR);
 	out = outoffp != NULL ? *outoffp : lseek(outfd, 0, SEEK_CUR);
 	if (in == -1 || out == -1 || in < 0 || out < 0)

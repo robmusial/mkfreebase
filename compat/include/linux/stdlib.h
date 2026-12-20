@@ -61,4 +61,36 @@ __END_DECLS
 #define	mkstemps	mkfb_mkstemps
 #define	mktemp		mkfb_mktemp
 
+/*
+ * FreeBSD's strtol(3) family sets errno to EINVAL when the string has
+ * no number; the GNU C library's leaves errno alone.  FreeBSD's
+ * programs test errno after the call (stdbuf's library, for one, and
+ * every "errno = 0; strtol(); if (errno != 0)"), so the functions are
+ * wrapped (compat/strtol.c).  C only: the C++ headers name the
+ * functions themselves.
+ */
+#ifndef __cplusplus
+__BEGIN_DECLS
+long	mkfb_strtol(const char *, char **, int);
+long long
+	mkfb_strtoll(const char *, char **, int);
+unsigned long
+	mkfb_strtoul(const char *, char **, int);
+unsigned long long
+	mkfb_strtoull(const char *, char **, int);
+__END_DECLS
+#undef	strtol
+#undef	strtoll
+#undef	strtoq
+#undef	strtoul
+#undef	strtoull
+#undef	strtouq
+#define	strtol		mkfb_strtol
+#define	strtoll		mkfb_strtoll
+#define	strtoq		mkfb_strtoll
+#define	strtoul		mkfb_strtoul
+#define	strtoull	mkfb_strtoull
+#define	strtouq		mkfb_strtoull
+#endif /* !__cplusplus */
+
 #endif

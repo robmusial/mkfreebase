@@ -41,7 +41,9 @@
 
 #include <stddef.h>
 
+int	mkfb_sysctl(int *, u_int, void *, size_t *, void *, size_t);
 int	mkfb_sysctlbyname(const char *, void *, size_t *, void *, size_t);
+#define	sysctl		mkfb_sysctl
 #define	sysctlbyname	mkfb_sysctlbyname
 
 #endif /* !_MKFB_DARWIN_SYS_SYSCTL_H_ */

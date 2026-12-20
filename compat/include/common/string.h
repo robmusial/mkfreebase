@@ -50,6 +50,7 @@ int	strverscmp(const char *, const char *);
 __BEGIN_DECLS
 char	*mkfb_strerror(int);
 int	mkfb_strerror_r(int, char *, size_t);
+char	*mkfb_strsignal(int);
 __END_DECLS
 /*
  * C only: C++ code names these std::strerror, which the renaming would
@@ -60,6 +61,9 @@ __END_DECLS
 #undef	strerror_r
 #define	strerror(e)		mkfb_strerror(e)
 #define	strerror_r(e, b, l)	mkfb_strerror_r((e), (b), (l))
+/* FreeBSD's descriptions of the signals (compat/signal.c). */
+#undef	strsignal
+#define	strsignal(s)		mkfb_strsignal(s)
 #endif
 #endif
 

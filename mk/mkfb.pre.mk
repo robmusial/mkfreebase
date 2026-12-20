@@ -41,13 +41,7 @@ MK_DEBUG_FILES:=no
 # stage directory, never in DESTDIR, which is the install root.
 LIBDESTDIR:=	${MKFB_STAGE}
 
-# Ownership.  Without root, files belong to the user who installs
-# (FreeBSD's INSTALL_AS_USER, set in mk/src.conf).  As root on Linux,
-# FreeBSD's group wheel does not exist; use group 0.
-.if ${.MAKE.OS} == "Linux"
-.for x in BIN CONF DOC DTB INFO KMOD LIB MAN NLS SHARE
-$xGRP?=		0
-.endfor
-.endif
+# Ownership: see mk/src.conf, which share/mk reads before it sets the
+# owners (bsd.own.mk).
 
 .include "mkfb.libs.mk"

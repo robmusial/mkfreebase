@@ -115,9 +115,18 @@ belowsrc()
 	}' | sed -n "s|^$src/||p"
 }
 
-# 1. Dependency files.
-find "$makeobj" -name '.depend.*' -type f -exec cat {} + |
-    belowsrc >> "$tmp.files"
+# 1. Dependency files: of the compatibility library and of the
+# directories given, with what is below them (their tests).  Not of
+# the whole object tree, which can hold other groups.
+{
+	find "$makeobj/compat" -name '.depend.*' -type f -exec cat {} +
+	for d in "$@"; do
+		[ -d "$src/$d" ] || continue
+		o=$(cd "$src/$d" && "$wrapper" -V .OBJDIR 2>/dev/null) || continue
+		[ -d "$o" ] || continue
+		find "$o" -name '.depend.*' -type f -exec cat {} +
+	done
+} | belowsrc >> "$tmp.files"
 
 # Every directory with sources must have been compiled in this object
 # tree, or the headers and sources it reads are missing from the list.

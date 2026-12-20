@@ -33,6 +33,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -91,6 +92,64 @@ const char *const mkfb_sys_signame[] = {
 
 const int mkfb_sys_nsig = sizeof(mkfb_sys_signame) /
     sizeof(mkfb_sys_signame[0]);
+
+/*
+ * FreeBSD's descriptions of the signals (sys_siglist in the same
+ * file), for the host's signal numbers.  glibc has other words for
+ * some ("Stopped" for SIGTSTP, "CPU time limit exceeded"), and Apple's
+ * strsignal(3) adds the number ("Terminated: 15").  A signal FreeBSD
+ * lacks keeps the host's description.
+ */
+static const char *const siglist[] = {
+	NAME(SIGHUP, "Hangup"),
+	NAME(SIGINT, "Interrupt"),
+	NAME(SIGQUIT, "Quit"),
+	NAME(SIGILL, "Illegal instruction"),
+	NAME(SIGTRAP, "Trace/BPT trap"),
+	NAME(SIGABRT, "Abort trap"),
+#if defined(SIGEMT)
+	NAME(SIGEMT, "EMT trap"),
+#endif
+	NAME(SIGFPE, "Floating point exception"),
+	NAME(SIGKILL, "Killed"),
+	NAME(SIGBUS, "Bus error"),
+	NAME(SIGSEGV, "Segmentation fault"),
+	NAME(SIGSYS, "Bad system call"),
+	NAME(SIGPIPE, "Broken pipe"),
+	NAME(SIGALRM, "Alarm clock"),
+	NAME(SIGTERM, "Terminated"),
+	NAME(SIGURG, "Urgent I/O condition"),
+	NAME(SIGSTOP, "Suspended (signal)"),
+	NAME(SIGTSTP, "Suspended"),
+	NAME(SIGCONT, "Continued"),
+	NAME(SIGCHLD, "Child exited"),
+	NAME(SIGTTIN, "Stopped (tty input)"),
+	NAME(SIGTTOU, "Stopped (tty output)"),
+#if defined(SIGIO)
+	NAME(SIGIO, "I/O possible"),
+#endif
+	NAME(SIGXCPU, "Cputime limit exceeded"),
+	NAME(SIGXFSZ, "Filesize limit exceeded"),
+	NAME(SIGVTALRM, "Virtual timer expired"),
+	NAME(SIGPROF, "Profiling timer expired"),
+	NAME(SIGWINCH, "Window size changes"),
+#if defined(SIGINFO) && (!defined(SIGPWR) || SIGINFO != SIGPWR)
+	NAME(SIGINFO, "Information request"),
+#endif
+	NAME(SIGUSR1, "User defined signal 1"),
+	NAME(SIGUSR2, "User defined signal 2"),
+};
+
+#undef strsignal
+
+char *
+mkfb_strsignal(int sig)
+{
+	if (sig > 0 && (size_t)sig < sizeof(siglist) / sizeof(siglist[0]) &&
+	    siglist[sig] != NULL)
+		return ((char *)(uintptr_t)siglist[sig]);
+	return (strsignal(sig));
+}
 
 #ifndef MKFB_HAVE_SIG2STR
 
