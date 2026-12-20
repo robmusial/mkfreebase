@@ -412,8 +412,10 @@ op_tools()
 		    "$tooldir/bin/yacc" || die "cannot copy FreeBSD's yacc"
 	fi
 	# FreeBSD's mktemp(1) and gencat(1), which the Makefiles of sh
-	# (mktemp -t) and bc (its UTF-8 catalogs) run; the host's differ.
-	for t in mktemp gencat; do
+	# (mktemp -t) and bc (its UTF-8 catalogs) run, and sed(1), which
+	# share/mk's tap.test.mk runs without a script to copy a test
+	# (GNU sed then prints its usage); the host's differ.
+	for t in mktemp gencat sed; do
 		[ -x "$tooldir/bin/$t" ] && continue
 		note "FreeBSD's $t(1) for the build"
 		mk "usr.bin/$t" -j "$jobs" all
@@ -704,8 +706,12 @@ install_configs()
 # considered.
 op_tests()
 {
-	local g=$1 d testroot logdir results log
+	local g=$1 d testroot logdir results log perl
 	op_tools
+	# The interpreter of FreeBSD's Perl tests (pax's): FreeBSD's
+	# share/mk names the ports' /usr/local/bin/perl; the host's.
+	perl=
+	[ -x /usr/bin/perl ] && perl=/usr/bin/perl
 	testroot=$objdir/testroot
 	logdir=$objdir/logs/$g
 	results=$logdir/results
@@ -750,9 +756,11 @@ op_tests()
 		[ -d "$src/$d/tests" ] || continue
 		log=$logdir/tests_$(echo "$d" | tr / _).log
 		if (cd "$src/$d/tests" &&
-		    "$wrapper" -j "$jobs" MKFB_TESTS=yes MK_MAN=no all &&
+		    "$wrapper" -j "$jobs" MKFB_TESTS=yes MK_MAN=no \
+		    ${perl:+TAP_PERL_INTERPRETER="$perl"} all &&
 		    "$wrapper" MKFB_TESTS=yes MK_MAN=no DESTDIR="$testroot" \
-		    install) > "$log" 2>&1; then
+		    ${perl:+TAP_PERL_INTERPRETER="$perl"} install) \
+		    > "$log" 2>&1; then
 			echo "ok $d"
 		else
 			echo "FAILED $d"
@@ -854,6 +862,7 @@ op_manifest()
 	    die "group $g and its tests are not built (build.sh build=$g tests=$g)"
 	dirs="tools/build lib/libmd usr.bin/xinstall lib/libnetbsd"
 	dirs="$dirs usr.sbin/nmtree usr.bin/yacc usr.bin/mktemp usr.bin/gencat"
+	dirs="$dirs usr.bin/sed"
 	dirs="$dirs lib/libedit lib/libbz2 lib/liblzma lib/libzstd"
 	dirs="$dirs lib/atf/libatf-c lib/atf/libatf-c++"
 	dirs="$dirs libexec/atf/atf-check libexec/atf/atf-sh bin/tests"
