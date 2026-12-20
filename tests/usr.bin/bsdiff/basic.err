@@ -1,0 +1,2 @@
+bspatch: fopen(nosuch): No such file or directory
+usage: bsdiff oldfile newfile patchfile

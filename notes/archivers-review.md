@@ -1,0 +1,52 @@
+# The archivers group
+
+Built 2026-12-20 on the Fedora workstation and the MacBook. The group
+is `groups/archivers`: pax and FreeBSD's compressors.
+
+## Contents
+
+pax, bzip2 with bzip2recover, compress (and uncompress), gzip with
+its links (gunzip, zcat, gzcat, zdiff, zmore and the others), xz
+with its links (unxz, xzcat, lzma, unlzma, lzcat), xzdec (lzdec) and
+lzmainfo.
+
+tar, cpio and unzip come from libarchive and the zstd command from
+zstd, large imports with their own releases, which are left out
+(decided 2026-12-19). gzip still reads zstd data, through the
+library.
+
+## Libraries
+
+gzip links zlib, liblzma, libzstd and libbz2. The host's copy is
+used where the host has one (decided 2026-12-19); otherwise
+`build.sh` stages FreeBSD's own copy as a static library. On macOS
+liblzma and libzstd are FreeBSD's: macOS has neither. FreeBSD builds
+libzstd as a private library, `libprivatezstd`, and the staged copy
+keeps that name.
+
+## What the group needed
+
+- **FreeBSD's `/dev/stdin`, `/dev/stdout` and `/dev/stderr`:** on
+  FreeBSD they are devfs character devices that duplicate the
+  descriptor. Linux reopens the file the descriptor names, with a new
+  offset, which made compress write nothing to a redirected
+  `/dev/stdout`; macOS's stat(2) reports the file behind the
+  descriptor, so compress took `/dev/stdout` for a regular file and
+  removed its input. libmkfb gives FreeBSD's behaviour on both
+  (`compat/devfd.c`, `compat/darwin_stat.c`).
+- **pax:** `_PATH_DEFTAPE`, FreeBSD's `struct mtget` and `MTIOCGET`
+  on macOS (pax asks a device whether it is a tape), and
+  `sigset_t` from `<sys/types.h>` on macOS.
+- **liblzma:** `pthread_condattr_setclock(3)` and `posix_fadvise(2)`,
+  which macOS lacks, are turned off by feature test in overrides of
+  its configuration headers. The static liblzma needs libmd.
+- **pax's tests** run sed scripts, which needs FreeBSD's sed (built
+  as a build tool), and Perl at `/usr/local/bin/perl`; the host's
+  `/usr/bin/perl` is used.
+
+## Test results
+
+FreeBSD's tests (2026-12-20): 24 cases on Fedora and 18 on macOS (pax
+has no tests there before it built), all passed. The project's own
+cases: 2 (`tests/usr.bin/bzip2`, `tests/usr.bin/xz`), which pass on
+both hosts.

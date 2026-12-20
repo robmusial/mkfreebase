@@ -162,6 +162,22 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/perror_errnum.h
 CFLAGS+=	-DO_PATH=O_SEARCH
 .endif
 
+# bspatch calls cap_enter(2) itself and exits when it fails, which it
+# does on every host without Capsicum; FreeBSD's other programs go
+# through caph_enter(), which allows ENOSYS.  bspatch.c's own
+# WITHOUT_CAPSICUM leaves the sandbox out.
+.if ${_MKFB_RELDIR} == "usr.bin/bsdiff/bspatch"
+CFLAGS+=	-DWITHOUT_CAPSICUM
+.endif
+
+# services_mkdb's installconfig builds var/db/services.db from
+# etc/services with services_mkdb, which FreeBSD's build finds among
+# its bootstrap tools.  A native build runs the program it has just
+# built.
+.if ${_MKFB_RELDIR} == "usr.sbin/services_mkdb"
+SERVICES_MKDB_CMD=	${.OBJDIR}/services_mkdb
+.endif
+
 # nc sets IPsec policies (-e, -E) through FreeBSD's libipsec and the
 # kernel's PF_KEY interface, which the hosts lack; it is built as
 # without IPsec (groups/nettools).
@@ -198,6 +214,13 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/fetch_once.h
 # (compat/override/compat/tnftp_option.h).
 .if ${_MKFB_RELDIR} == "usr.bin/ftp" && ${_MKFB_OS} == "linux"
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tnftp_option.h
+.endif
+
+# tip(1)'s two processes signal each other with SIGEMT, which Linux
+# does not have (it is MIPS's and others'); SIGUSR1, which tip does
+# not use, stands in for it.
+.if ${_MKFB_RELDIR:Musr.bin/tip*} != "" && ${_MKFB_OS} == "linux"
+CFLAGS+=	-DSIGEMT=SIGUSR1
 .endif
 
 # libdiff's own portability header (contrib/libdiff/compat/include,

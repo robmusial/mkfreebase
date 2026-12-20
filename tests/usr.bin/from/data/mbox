@@ -1,0 +1,12 @@
+From alice@example.org Mon Jan  5 10:00:00 2026
+From: Alice <alice@example.org>
+Subject: first
+
+Hello.
+
+From bob@example.org Tue Feb 10 11:30:00 2026
+From: Bob <bob@example.org>
+Subject: second
+
+From the start of a line.
+

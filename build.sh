@@ -414,8 +414,10 @@ op_tools()
 	# FreeBSD's mktemp(1) and gencat(1), which the Makefiles of sh
 	# (mktemp -t) and bc (its UTF-8 catalogs) run, and sed(1), which
 	# share/mk's tap.test.mk runs without a script to copy a test
-	# (GNU sed then prints its usage); the host's differ.
-	for t in mktemp gencat sed; do
+	# (GNU sed then prints its usage), and jot(1), which
+	# usr.bin/mkimg/tests runs to make its data; the host's differ
+	# or are missing.
+	for t in mktemp gencat sed jot; do
 		[ -x "$tooldir/bin/$t" ] && continue
 		note "FreeBSD's $t(1) for the build"
 		mk "usr.bin/$t" -j "$jobs" all
@@ -709,7 +711,10 @@ install_configs()
 	local g=$1 dest=$2 results=$3 cstage d f
 	cstage=$objdir/confstage/$g
 	run rm -rf "$cstage"
-	run mkdir -p "$cstage"
+	# The directories of FreeBSD's "make distribution", which some
+	# installconfig targets write into (var/db/services.db).
+	mtree_dirs BSD.root.dist "$cstage"
+	mtree_dirs BSD.var.dist "$cstage/var"
 	for d in $(sed -n 's/^ok //p' "$results"); do
 		mk "$d" DESTDIR="$cstage" installconfig > /dev/null
 	done

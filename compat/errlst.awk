@@ -82,6 +82,22 @@ END {
 	print "\treturn (NULL);"
 	print "}"
 	print ""
+	print "/*"
+	print " * sys_errlist[] and sys_nerr, which the GNU C library removed in"
+	print " * 2.32: FreeBSD's messages, by the host's numbers (ckdist(1))."
+	print " */"
+	print "const char *const\tmkfb_sys_errlist[] = {"
+	print "\t[0] = \"No error: 0\","
+	for (i = 1; i <= count; i++) {
+		split(entry[i], f, "\t")
+		print "#ifdef " f[1]
+		print "\t[" f[1] "] = \"" f[2] "\","
+		print "#endif"
+	}
+	print "};"
+	print "const int\tmkfb_sys_nerr ="
+	print "    (int)(sizeof(mkfb_sys_errlist) / sizeof(mkfb_sys_errlist[0]));"
+	print ""
 	print "/* The message of FreeBSD's error number e, not the host's. */"
 	print "const char\t*mkfb_errmsg_freebsd(int);"
 	print ""

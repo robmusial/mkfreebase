@@ -1,0 +1,6 @@
+# Rule	NAME	FROM	TO	-	IN	ON	AT	SAVE	LETTER/S
+Rule	Test	2020	max	-	Mar	Sun>=8	2:00	1:00	D
+Rule	Test	2020	max	-	Nov	Sun>=1	2:00	0	S
+# Zone	NAME		STDOFF	RULES	FORMAT
+Zone	Test/Zone	-5:00	Test	T%sT
+Link	Test/Zone	Test/Link

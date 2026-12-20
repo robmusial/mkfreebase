@@ -1,0 +1,17 @@
+0
+tz:
+Test
+
+tz/Test:
+Link
+Zone
+HOME/tz/Test/Zone  Sun Mar  9 06:59:59 2025 UT = Sun Mar  9 01:59:59 2025 TST isdst=0 gmtoff=-18000
+HOME/tz/Test/Zone  Sun Mar  9 07:00:00 2025 UT = Sun Mar  9 03:00:00 2025 TDT isdst=1 gmtoff=-14400
+HOME/tz/Test/Zone  Sun Nov  2 05:59:59 2025 UT = Sun Nov  2 01:59:59 2025 TDT isdst=1 gmtoff=-14400
+HOME/tz/Test/Zone  Sun Nov  2 06:00:00 2025 UT = Sun Nov  2 01:00:00 2025 TST isdst=0 gmtoff=-18000
+HOME/tz/Test/Zone  Sun Mar  8 06:59:59 2026 UT = Sun Mar  8 01:59:59 2026 TST isdst=0 gmtoff=-18000
+HOME/tz/Test/Zone  Sun Mar  8 07:00:00 2026 UT = Sun Mar  8 03:00:00 2026 TDT isdst=1 gmtoff=-14400
+HOME/tz/Test/Zone  Sun Nov  1 05:59:59 2026 UT = Sun Nov  1 01:59:59 2026 TDT isdst=1 gmtoff=-14400
+HOME/tz/Test/Zone  Sun Nov  1 06:00:00 2026 UT = Sun Nov  1 01:00:00 2026 TST isdst=0 gmtoff=-18000
+       1
+1

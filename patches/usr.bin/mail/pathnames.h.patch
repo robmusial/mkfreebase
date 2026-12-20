@@ -1,0 +1,24 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/mail/pathnames.h
+Same license as the file it changes.
+
+mail reads its help files and its system start-up files (mail.rc),
+and runs ex and less, by absolute paths below /usr and /etc, which
+below an install root other than / are below that root.  build.sh
+replaces @MKFB_ROOT@ with the install root, which is empty for /,
+where the paths are FreeBSD's again.  The start-up file below
+_PATH_LOCALBASE (/usr/local) is left as it is.
+
+--- a/usr.bin/mail/pathnames.h
++++ b/usr.bin/mail/pathnames.h
+@@ -33,6 +33,6 @@
+ 
+-#define	_PATH_EX	"/usr/bin/ex"
+-#define	_PATH_HELP	"/usr/share/misc/mail.help"
+-#define	_PATH_TILDE	"/usr/share/misc/mail.tildehelp"
+-#define	_PATH_MASTER_RC	"/usr/share/misc/mail.rc:" _PATH_LOCALBASE "/etc/mail.rc:/etc/mail.rc"
+-#define	_PATH_LESS	"/usr/bin/less"
++#define	_PATH_EX	"@MKFB_ROOT@/usr/bin/ex"
++#define	_PATH_HELP	"@MKFB_ROOT@/usr/share/misc/mail.help"
++#define	_PATH_TILDE	"@MKFB_ROOT@/usr/share/misc/mail.tildehelp"
++#define	_PATH_MASTER_RC	"@MKFB_ROOT@/usr/share/misc/mail.rc:" _PATH_LOCALBASE "/etc/mail.rc:@MKFB_ROOT@/etc/mail.rc"
++#define	_PATH_LESS	"@MKFB_ROOT@/usr/bin/less"

@@ -1,0 +1,5 @@
+chkgrp: bad: line 2: missing field(s)
+chkgrp: bad: line 2: strtoul failed
+chkgrp: bad: line 3: group id is not numeric
+chkgrp: bad: line 3: strtoul failed
+chkgrp: nosuch: No such file or directory

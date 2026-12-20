@@ -70,6 +70,23 @@ struct passwd {
 #define	_PW_F_CHANGE	0x00080
 #define	_PW_F_EXPIRE	0x00100
 
+/* FreeBSD's names of the bits of pw_fields (include/pwd.h). */
+#define	_PWF(x)		(1 << x)
+#define	_PWF_NAME	_PWF(0)
+#define	_PWF_PASSWD	_PWF(1)
+#define	_PWF_UID	_PWF(2)
+#define	_PWF_GID	_PWF(3)
+#define	_PWF_CHANGE	_PWF(4)
+#define	_PWF_CLASS	_PWF(5)
+#define	_PWF_GECOS	_PWF(6)
+#define	_PWF_DIR	_PWF(7)
+#define	_PWF_SHELL	_PWF(8)
+#define	_PWF_EXPIRE	_PWF(9)
+#define	_PWF_SOURCE	0x3000
+#define	_PWF_FILES	0x1000
+#define	_PWF_NIS	0x2000
+#define	_PWF_HESIOD	0x3000
+
 struct passwd	*mkfb_getpwnam(const char *);
 struct passwd	*mkfb_getpwuid(uid_t);
 struct passwd	*mkfb_getpwent(void);

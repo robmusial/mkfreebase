@@ -54,4 +54,15 @@ __END_DECLS
 #define	fopen	mkfb_fopen
 #endif
 
+/*
+ * sys_errlist[] and sys_nerr, which the GNU C library removed in 2.32
+ * (compat/errlst.awk): FreeBSD's messages by the host's numbers.
+ */
+__BEGIN_DECLS
+extern const char *const	mkfb_sys_errlist[];
+extern const int		mkfb_sys_nerr;
+__END_DECLS
+#define	sys_errlist	mkfb_sys_errlist
+#define	sys_nerr	mkfb_sys_nerr
+
 #endif
