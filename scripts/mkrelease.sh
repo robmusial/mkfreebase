@@ -84,7 +84,7 @@ mkdir -p "$work"
 
 # The project's files.
 git archive --format=tar HEAD -- \
-    build.sh LICENSE README.md compat mk patches scripts \
+    build.sh LICENSE README.md compat mk patches scripts tests \
     "groups/$g" groups/testtools "release/$g.files" release/REVISION \
     upstream/README | tar -x -C "$work" -f -
 

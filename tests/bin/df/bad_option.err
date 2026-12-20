@@ -1,0 +1,3 @@
+df: invalid option -- Z
+usage: df [-b | -g | -H | -h | -k | -m | -P] [-acilnT] [-t type] [-,]
+          [file | filesystem ...]

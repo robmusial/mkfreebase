@@ -754,10 +754,13 @@ op_tests()
 }
 
 # test: run the group's tests against the programs in the install
-# root, with scripts/tests.sh.  Fails when a test case failed.
+# root: FreeBSD's tests with scripts/tests.sh, then the project's
+# tests of FreeBSD's behaviour, recorded on FreeBSD (tests/<dir>),
+# with scripts/compare.sh, into the same results file.  Fails when a
+# test case failed.
 op_test()
 {
-	local g=$1 testroot logdir
+	local g=$1 testroot logdir d golden rv=0
 	testroot=$objdir/testroot
 	logdir=$objdir/logs/$g
 	[ -f "$logdir/tests-results" ] ||
@@ -765,7 +768,20 @@ op_test()
 	rm -rf "$logdir/test-failures"
 	sh "$top/scripts/tests.sh" -T "$testroot" -R "$destdir$root" \
 	    -o "$logdir/test-results.tsv" -L "$logdir/test-failures" \
-	    $(sed -n 's/^ok //p' "$logdir/tests-results")
+	    $(sed -n 's/^ok //p' "$logdir/tests-results") || rv=1
+	golden=
+	for d in $(sed -n 's/^ok //p' "$logdir/results"); do
+		[ -d "$top/tests/$d" ] && golden="$golden $d"
+	done
+	[ -n "$golden" ] || return "$rv"
+	# shellcheck disable=SC2086
+	sh "$top/scripts/compare.sh" -T "$testroot" -R "$destdir$root" \
+	    -o "$logdir/test-results.tsv" -L "$logdir/test-failures" \
+	    $golden || rv=1
+	note "$(awk -F '\t' '$2 == "golden" { t++; if ($4 == "passed") p++ }
+	    END { printf "%d of %d cases recorded on FreeBSD passed", p, t }' \
+	    "$logdir/test-results.tsv")"
+	return "$rv"
 }
 
 # notices g: write the notices file of group g from what this build

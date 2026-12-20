@@ -1,0 +1,6 @@
+The quick brown fox jumps over the lazy dog.  It was a bright cold
+day in April, and the clocks were striking thirteen.
+
+   An indented second paragraph, which is long enough that it has
+   to be broken over several lines by fmt.
+short

@@ -1,0 +1,2 @@
+pathchk: -a: contains a component starting with '-'
+pathchk: : empty pathname

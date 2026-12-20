@@ -1,0 +1,32 @@
+Tests of FreeBSD's behaviour, recorded on FreeBSD
+
+FreeBSD's own tests (the tests directory of each program) do not
+cover every program or every behaviour: df, nl, paste, cksum and
+others have none, and none of them copies between two file systems.
+The tests here fill those gaps.  They check that a program installed
+by mkfreebase does what the same program does on FreeBSD.
+
+Each case is a sh script, tests/<dir>/<case>.sh, where <dir> is the
+program's directory in FreeBSD's tree.  tests/<dir>/data holds its
+input files.  A case runs in a directory of its own that holds a copy
+of those files, so that it names them without a path, and that is
+also its HOME and TMPDIR; standard input is /dev/null, TZ is UTC and
+there are no locale variables.
+
+scripts/record-freebsd.sh runs the cases on a FreeBSD system of the
+submodule's release, with FreeBSD's own programs and /bin/sh, and
+writes what each case printed and its exit status next to it:
+<case>.out, <case>.err and <case>.status.  tests/FREEBSD names the
+release they were recorded on.  Record again when a case changes or
+the project moves to another FreeBSD release:
+
+	sh scripts/record-freebsd.sh <host> usr.bin/nl ...
+
+"build.sh test" runs the cases of a group's programs against the
+install root with scripts/compare.sh, after FreeBSD's own tests, and
+a case passes when all three match.
+
+A case must not depend on the system it runs on: no user or host
+names, no file system or mount data, no output of uname.  Where a
+program's output does depend on the system (who, df, uname), its
+cases check what does not: usage messages, errors and exit statuses.
