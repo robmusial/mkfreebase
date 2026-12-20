@@ -1,0 +1,16 @@
+count_t             3 f.c              typedef int count_t;
+helper              5 f.c              helper(int a)
+main               11 f.c              main(void)
+point               2 f.c              struct point { int x, y; };
+0
+0
+Mf	f.c	/^main(void)$/
+count_t	f.c	/^typedef int count_t;$/
+helper	f.c	/^helper(int a)$/
+point	f.c	/^struct point { int x, y; };$/
+MAX                 1 f.c              #define	MAX	10
+count_t             3 f.c              typedef int count_t;
+helper              5 f.c              helper(int a)
+main               11 f.c              main(void)
+point               2 f.c              struct point { int x, y; };
+1

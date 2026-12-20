@@ -778,7 +778,8 @@ op_tests()
 		    DESTDIR="$testroot" install) > /dev/null 2>&1 ||
 		    note "tests: $d did not install"
 	done
-	rm -f "$logdir/tests-results"
+	# Empty when none of the group's directories has FreeBSD tests.
+	: > "$logdir/tests-results"
 	for d in $(sed -n 's/^ok //p' "$results"); do
 		[ -d "$src/$d/tests" ] || continue
 		log=$logdir/tests_$(echo "$d" | tr / _).log
@@ -819,9 +820,15 @@ op_test()
 		note "warning: the coreutils group is not installed below" \
 		    "$destdir$root; tests will call the host's programs"
 	fi
-	sh "$top/scripts/tests.sh" -T "$testroot" -R "$destdir$root" \
-	    -o "$logdir/test-results.tsv" -L "$logdir/test-failures" \
-	    $(sed -n 's/^ok //p' "$logdir/tests-results") || rv=1
+	if grep -q '^ok ' "$logdir/tests-results"; then
+		sh "$top/scripts/tests.sh" -T "$testroot" \
+		    -R "$destdir$root" -o "$logdir/test-results.tsv" \
+		    -L "$logdir/test-failures" \
+		    $(sed -n 's/^ok //p' "$logdir/tests-results") || rv=1
+	else
+		note "tests: none of FreeBSD's for group $g"
+		: > "$logdir/test-results.tsv"
+	fi
 	golden=
 	for d in $(sed -n 's/^ok //p' "$logdir/results"); do
 		[ -d "$top/tests/$d" ] && golden="$golden $d"

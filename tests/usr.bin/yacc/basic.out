@@ -1,0 +1,169 @@
+0
+1499896491 13584
+#define NUM 257
+0
+   0  $accept : expr $end
+
+   1  expr : expr '+' expr
+   2       | expr '-' expr
+   3       | expr '*' expr
+   4       | expr '/' expr
+   5       | '(' expr ')'
+   6       | NUM
+
+state 0
+	$accept : . expr $end  (0)
+
+	NUM  shift 1
+	'('  shift 2
+	.  error
+
+	expr  goto 3
+
+
+state 1
+	expr : NUM .  (6)
+
+	.  reduce 6
+
+
+state 2
+	expr : '(' . expr ')'  (5)
+
+	NUM  shift 1
+	'('  shift 2
+	.  error
+
+	expr  goto 4
+
+
+state 3
+	$accept : expr . $end  (0)
+	expr : expr . '+' expr  (1)
+	expr : expr . '-' expr  (2)
+	expr : expr . '*' expr  (3)
+	expr : expr . '/' expr  (4)
+
+	$end  accept
+	'+'  shift 5
+	'-'  shift 6
+	'*'  shift 7
+	'/'  shift 8
+	.  error
+
+
+state 4
+	expr : expr . '+' expr  (1)
+	expr : expr . '-' expr  (2)
+	expr : expr . '*' expr  (3)
+	expr : expr . '/' expr  (4)
+	expr : '(' expr . ')'  (5)
+
+	'+'  shift 5
+	'-'  shift 6
+	'*'  shift 7
+	'/'  shift 8
+	')'  shift 9
+	.  error
+
+
+state 5
+	expr : expr '+' . expr  (1)
+
+	NUM  shift 1
+	'('  shift 2
+	.  error
+
+	expr  goto 10
+
+
+state 6
+	expr : expr '-' . expr  (2)
+
+	NUM  shift 1
+	'('  shift 2
+	.  error
+
+	expr  goto 11
+
+
+state 7
+	expr : expr '*' . expr  (3)
+
+	NUM  shift 1
+	'('  shift 2
+	.  error
+
+	expr  goto 12
+
+
+state 8
+	expr : expr '/' . expr  (4)
+
+	NUM  shift 1
+	'('  shift 2
+	.  error
+
+	expr  goto 13
+
+
+state 9
+	expr : '(' expr ')' .  (5)
+
+	.  reduce 5
+
+
+state 10
+	expr : expr . '+' expr  (1)
+	expr : expr '+' expr .  (1)
+	expr : expr . '-' expr  (2)
+	expr : expr . '*' expr  (3)
+	expr : expr . '/' expr  (4)
+
+	'*'  shift 7
+	'/'  shift 8
+	$end  reduce 1
+	'+'  reduce 1
+	'-'  reduce 1
+	')'  reduce 1
+
+
+state 11
+	expr : expr . '+' expr  (1)
+	expr : expr . '-' expr  (2)
+	expr : expr '-' expr .  (2)
+	expr : expr . '*' expr  (3)
+	expr : expr . '/' expr  (4)
+
+	'*'  shift 7
+	'/'  shift 8
+	$end  reduce 2
+	'+'  reduce 2
+	'-'  reduce 2
+	')'  reduce 2
+
+
+state 12
+	expr : expr . '+' expr  (1)
+	expr : expr . '-' expr  (2)
+	expr : expr . '*' expr  (3)
+	expr : expr '*' expr .  (3)
+	expr : expr . '/' expr  (4)
+
+	.  reduce 3
+
+
+state 13
+	expr : expr . '+' expr  (1)
+	expr : expr . '-' expr  (2)
+	expr : expr . '*' expr  (3)
+	expr : expr . '/' expr  (4)
+	expr : expr '/' expr .  (4)
+
+	.  reduce 4
+
+
+9 terminals, 2 nonterminals
+7 grammar rules, 14 states
+yacc - 2.0 20240109
+2

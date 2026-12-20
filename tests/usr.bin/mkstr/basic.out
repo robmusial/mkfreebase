@@ -1,0 +1,10 @@
+0
+main()
+{
+	error(0);
+	error(15);
+}
+0000000    f   i   r   s   t       m   e   s   s   a   g   e  \0  \n   s
+0000020    e   c   o   n   d       m   e   s   s   a   g   e  \0  \n    
+0000037
+1

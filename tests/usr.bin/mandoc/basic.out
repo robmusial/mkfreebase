@@ -1,0 +1,66 @@
+FROB(1)                 FreeBSD General Commands Manual                FROB(1)
+
+NNAAMMEE
+     ffrroobb - adjust the frobnication of files
+
+SSYYNNOOPPSSIISS
+     ffrroobb [--qq] _f_i_l_e _._._.
+
+DDEESSCCRRIIPPTTIIOONN
+     The ffrroobb utility frobs each _f_i_l_e.
+
+     --qq      Be quiet.
+
+EEXXIITT SSTTAATTUUSS
+     The ffrroobb utility exits 0 on success, and >0 if an error occurs.
+
+SSEEEE AALLSSOO
+     ls(1)
+
+mkfreebase                     December 20, 2026                       FROB(1)
+0
+2390086238 569
+FROB(1) - FreeBSD General Commands Manual
+
+# NAME
+
+**frob** - adjust the frobnication of files
+
+# SYNOPSIS
+
+**frob**
+\[**-q**]
+*file&nbsp;...*
+
+# DESCRIPTION
+
+The
+**frob**
+utility frobs each
+*file*.
+
+**-q**
+
+> Be quiet.
+
+# EXIT STATUS
+
+The **frob** utility exits&#160;0 on success, and&#160;&gt;0 if an error occurs.
+
+# SEE ALSO
+
+ls(1)
+
+mkfreebase - December 20, 2026 - FROB(1)
+0
+mandoc: bad.1:6:2: ERROR: skipping unknown macro: .Xyz unknown macro
+mandoc: bad.1:3:2: WARNING: NAME section without description
+mandoc: bad.1: WARNING: missing Os macro, using ""
+3
+0
+db
+frob(1) - adjust the frobnication of files
+0
+frob(1) - adjust the frobnication of files
+0
+5

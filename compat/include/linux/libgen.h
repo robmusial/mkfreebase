@@ -41,9 +41,16 @@ char	*mkfb_basename(char *);
 char	*mkfb_dirname(char *);
 __END_DECLS
 
+/*
+ * C only: C++ code declares its own functions of these names (dtc's
+ * dirname(const std::string &)), which the renaming would split from
+ * their calls.
+ */
+#ifndef __cplusplus
 #undef	basename
 #undef	dirname
 #define	basename	mkfb_basename
 #define	dirname		mkfb_dirname
+#endif
 
 #endif

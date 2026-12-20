@@ -111,11 +111,12 @@ CFLAGS+=	-UWITH_CASPER -UHAVE_CASPER
 CFLAGS+=	-DMKFB_ROOT=\"${MKFB_ROOT}\"
 CXXFLAGS+=	${CFLAGS:M-[ID]*:N-Werror*}
 
-# NetBSD's mtree (contrib/mtree, built as usr.sbin/nmtree) declares its
-# fts(3) comparison function for the host's fts unless it is built on
-# FreeBSD; libmkfb has FreeBSD's fts, whose function type adds a
-# const.  The two types have the same representation.
-.if ${_MKFB_RELDIR} == "usr.sbin/nmtree"
+# NetBSD's mtree (contrib/mtree, built as usr.sbin/nmtree) and mandoc
+# (contrib/mandoc/config.h, included in quotes) declare their fts(3)
+# comparison function for the host's fts unless built on FreeBSD;
+# libmkfb has FreeBSD's fts, whose function type adds a const.  The
+# two types have the same representation.
+.if ${_MKFB_RELDIR} == "usr.sbin/nmtree" || ${_MKFB_RELDIR} == "usr.bin/mandoc"
 CFLAGS+=	-Wno-error=incompatible-pointer-types
 .endif
 
@@ -190,6 +191,12 @@ DPADD+=		${MKFB_STAGE}/usr/lib/libmkfb.a ${MKFB_STAGE}/usr/lib/libegacy.a
 # (sh's mknodes and mksyntax) are linked by sys.mk's .c rule, which
 # takes LDLIBS; they see the same headers, so they need the same
 # libraries.
+LDLIBS+=	-lmkfb -legacy
+.elif !defined(LIB) && !defined(SHLIB_NAME) && \
+    ${_MKFB_RELDIR} != "tools/build" && !defined(_MKFB_SHARED)
+# The same for a directory without a program that builds a helper
+# (vi's catalog runs dump to collect its messages).
+LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
 LDLIBS+=	-lmkfb -legacy
 .endif
 

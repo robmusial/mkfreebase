@@ -1,0 +1,15 @@
+/dts-v1/;
+/ {
+	model = "test";
+	#address-cells = <1>;
+	#size-cells = <1>;
+	memory@0 {
+		device_type = "memory";
+		reg = <0x0 0x1000>;
+	};
+	node: leds {
+		compatible = "gpio-leds";
+		status = "okay";
+		values = [01 02 03];
+	};
+};

@@ -1,0 +1,6 @@
+0
+extern char	xstr[];
+char *a = (&xstr[0]);
+char *b = (&xstr[6]);
+char *c = (&xstr[0]);
+int main(void) { puts((&xstr[0])); return 0; }

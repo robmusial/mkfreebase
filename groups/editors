@@ -1,0 +1,45 @@
+#
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The editors group: FreeBSD's editors (vi, which is nvi, and ee), its
+# pager (less, which is also more), the manual (man, with mandoc for
+# whatis, apropos and makewhatis), and the other programs that drive
+# a terminal.  They link the host's ncurses (decided 2026-12-19).
+#
+# usr.bin/tabs is not in FreeBSD 15.2's default build: its tabs is
+# ncurses' (usr.bin/ncurses, with tic, tput and clear), which is left
+# out with ncurses.
+
+lib/libopenbsd		# for mandoc
+
+usr.bin/ee		# ree, edit
+usr.bin/grdc
+usr.bin/less		# more, zless, lesspipe.sh
+usr.bin/lessecho
+usr.bin/man		# manpath
+usr.bin/mandoc		# whatis, apropos, makewhatis
+usr.bin/resizewin
+usr.bin/vi		# nvi, ex, view, nex, nview
