@@ -1,0 +1,12 @@
+rm: nosuch: No such file or directory
+rm: d: is a directory
+rm: d: Directory not empty
+remove c? usage: rm [-f | -i] [-dIPRrvWx] file ...
+       unlink [--] file
+rm: "." and ".." may not be removed
+rm: "." and ".." may not be removed
+rm: "/" may not be removed
+unlink: nosuch: No such file or directory
+usage: rm [-f | -i] [-dIPRrvWx] file ...
+       unlink [--] file
+rm: ro/f: Permission denied

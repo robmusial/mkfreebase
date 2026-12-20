@@ -1,0 +1,4 @@
+29d: Cannot apply date adjustment
+usage: date [-jnRu] [-I[date|hours|minutes|seconds|ns]] [-f input_fmt]
+            [ -z output_zone ] [-r filename|seconds] [-v[+|-]val[y|m|w|d|H|M|S]]
+            [[[[[[cc]yy]mm]dd]HH]MM[.SS] | new_date] [+output_fmt]

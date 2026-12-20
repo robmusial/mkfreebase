@@ -1,0 +1,4 @@
+mktemp: invalid option -- Z
+usage: mktemp [-d] [-p tmpdir] [-q] [-t prefix] [-u] template ...
+       mktemp [-d] [-p tmpdir] [-q] [-u] -t prefix 
+mktemp: mkstemp failed on fixed: File exists

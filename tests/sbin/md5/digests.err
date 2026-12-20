@@ -1,0 +1,4 @@
+md5: nosuch: No such file or directory
+md5: invalid option -- Z
+usage: md5 [-pqrtx] [-c string] [-s string] [files ...]
+md5: nosuch: No such file or directory

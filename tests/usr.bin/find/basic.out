@@ -1,0 +1,84 @@
+t
+t/a
+t/a/b
+t/a/b/f3
+t/a/f2
+t/c
+t/c/big
+t/f1
+t/sl
+t/a/b/f3
+t/a/f2
+t/c/big
+t/f1
+t
+t/a
+t/a/b
+t/c
+t/sl
+t/a/b/f3
+t/a/f2
+t/f1
+t/a/b/f3
+t/a/f2
+t/f1
+t/a/b
+t/a/b/f3
+t
+t/a
+t/c
+t/f1
+t/sl
+t/a/b
+t/a/b/f3
+t/a/f2
+t/c/big
+t/a/b/f3
+t/a/b
+t/a/f2
+t/a
+t/c/big
+t/c
+t/f1
+t/sl
+t
+t
+t/c
+t/c/big
+t/f1
+t/sl
+t/a/b/f3
+t/a/f2
+t/f1
+t/c/big
+t/a/b/f3
+t/a/f2
+t/f1
+       3
+got t/a/b/f3
+got t/a/f2
+got t/c/big
+got t/f1
+all t/a/b/f3 t/a/f2 t/c/big t/f1
+t/a/b/f3|t/a/f2|t/c/big|t/f1|
+t/a/f2
+t/f1
+t/a/b/f3
+t/f1
+       4
+t/a/b/f3
+t/a/f2
+t/c/big
+t/f1
+t/sl
+t/a/f2
+t/f1
+-rw-r--r-- t/a/b/f3
+       4
+hello
+t/a
+t/c
+t/sl
+f3 0
+f2 0
+big 6

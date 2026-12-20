@@ -1,0 +1,6 @@
+Terminated
+timeout: exec(/nonexistent/command): No such file or directory
+timeout: exec(/): Permission denied
+Usage: timeout [-f | --foreground] [-k time | --kill-after time] [-p | --preserve-status] [-s signal | --signal signal]  [-v | --verbose] <duration> <command> [arg ...]
+timeout: duration is not a number
+timeout: invalid signal

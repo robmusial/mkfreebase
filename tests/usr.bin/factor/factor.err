@@ -1,0 +1,3 @@
+factor: : illegal numeric format.
+factor: illegal option -- 1
+usage: factor [-h] [value ...]

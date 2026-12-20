@@ -1,0 +1,4 @@
+join: nosuch: No such file or directory
+usage: join [-a fileno | -v fileno ] [-e string] [-1 field] [-2 field]
+            [-o list] [-t char] file1 file2
+join: malformed -o option field

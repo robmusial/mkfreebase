@@ -1,0 +1,9 @@
+mv: rename nosuch to x: No such file or directory
+mv: rename d2 to d2/sub: Invalid argument
+usage: mv [-f | -i | -n] [-hv] source target
+       mv [-f | -i | -n] [-v] source ... directory
+usage: mv [-f | -i | -n] [-hv] source target
+       mv [-f | -i | -n] [-v] source ... directory
+overwrite e? (y/n [n]) not overwritten
+mv: nosuchdir is not a directory
+mv: rename d3/t to d3/t/t: Invalid argument

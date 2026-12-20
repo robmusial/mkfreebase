@@ -1,0 +1,104 @@
+C
+a
+b
+link
+sp ace
+sub
+tab	here
+.
+..
+.hidden
+C
+a
+b
+link
+sp ace
+sub
+tab	here
+.hidden
+C
+a
+b
+link
+sp ace
+sub
+tab	here
+C
+a
+b
+link
+sp ace
+sub
+tab	here
+C
+a
+b
+link@
+sp ace
+sub/
+tab	here
+C
+a
+b
+link
+sp ace
+sub/
+tab	here
+C, a, b, link, sp ace, sub, tab	here
+tab	here
+sub
+sp ace
+link
+b
+a
+C
+sub
+C
+a
+b
+link
+sp ace
+sub
+tab	here
+
+./sub:
+x
+C
+a
+b
+link
+sp ace
+sub
+tab\there
+C
+a
+b
+link
+sp ace
+sub
+tab?here
+C
+a
+b
+link
+sp ace
+sub
+tab\011here
+1
+C
+a
+
+C
+a
+b
+link
+sp ace
+sub
+tab	here
+C
+a
+b
+link
+sp ace
+sub
+tab	here

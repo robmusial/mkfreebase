@@ -1,0 +1,5 @@
+du: nosuch: No such file or directory
+du: invalid option -- Z
+usage: du [--libxo] [-Aclnx] [-H | -L | -P] [-g | -h | -k | -m]
+          [-a | -s | -d depth] [-B blocksize] [-I mask] [-t threshold]
+          [file ...]

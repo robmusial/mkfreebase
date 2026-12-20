@@ -1,0 +1,12 @@
+usage: id [user]
+       id -A
+       id -G [-n] [user]
+       id -M
+       id -P [user]
+       id -c
+       id -d [user]
+       id -g [-nr] [user]
+       id -p [user]
+       id -s [user]
+       id -u [-nr] [user]
+id: a: no such user

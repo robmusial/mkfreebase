@@ -1,0 +1,10 @@
+cp: nosuchdir/x: No such file or directory
+cp: nosuch: No such file or directory
+cp: d is a directory (not copied).
+cp: f and f are identical (not copied).
+usage: cp [-R [-H | -L | -P]] [-f | -i | -n] [-alpsvx] source_file target_file
+       cp [-R [-H | -L | -P]] [-f | -i | -n] [-alpsvx] source_file ... target_directory
+usage: cp [-R [-H | -L | -P]] [-f | -i | -n] [-alpsvx] source_file target_file
+       cp [-R [-H | -L | -P]] [-f | -i | -n] [-alpsvx] source_file ... target_directory
+cp: f3: Not a directory
+overwrite f2? (y/n [n]) not overwritten

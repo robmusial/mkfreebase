@@ -1,0 +1,9 @@
+cut: [-bcf] list: values may not include zero
+usage: cut -b list [-n] [file ...]
+       cut -c list [file ...]
+       cut -f list [-s] [-w | -d delim] [file ...]
+usage: cut -b list [-n] [file ...]
+       cut -c list [file ...]
+       cut -f list [-s] [-w | -d delim] [file ...]
+cut: bad delimiter
+cut: nosuch: No such file or directory

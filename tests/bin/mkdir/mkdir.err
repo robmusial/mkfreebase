@@ -1,0 +1,10 @@
+mkdir: a: File exists
+mkdir: x: No such file or directory
+mkdir: invalid file mode: bogus
+usage: mkdir [-pv] [-m mode] directory_name ...
+mkdir: f: File exists
+mkdir: f: Not a directory
+rmdir: a: Directory not empty
+rmdir: nosuch: No such file or directory
+rmdir: f: Not a directory
+usage: rmdir [-pv] directory ...

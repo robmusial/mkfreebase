@@ -1,0 +1,3 @@
+touch: out of range or illegal time specification: [[CC]YY]MMDDhhmm[.SS]
+touch: out of range or illegal time specification: YYYY-MM-DDThh:mm:SS[.frac][tz]
+touch: nosuchdir/x: No such file or directory

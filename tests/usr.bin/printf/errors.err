@@ -1,0 +1,6 @@
+printf: abc: expected numeric value
+printf: 12abc: not completely converted
+printf: 99999999999999999999: Result too large
+printf: illegal format character z
+usage: printf format [arguments ...]
+printf: : expected numeric value

@@ -1,0 +1,3 @@
+hostname: illegal option -- Z
+usage: hostname [-f] [-s | -d] [name-of-host]
+usage: hostname [-f] [-s | -d] [name-of-host]

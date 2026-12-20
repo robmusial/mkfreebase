@@ -1,0 +1,6 @@
+cat: d: Is a directory
+cat: nosuch: No such file or directory
+cat: nosuch: No such file or directory
+cat: illegal option -- Z
+usage: cat [-belnstuvAET] [file ...]
+cat: f: Permission denied

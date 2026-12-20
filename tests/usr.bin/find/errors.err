@@ -1,0 +1,13 @@
+find: nosuch: No such file or directory
+find: -nosuchprimary: unknown primary or operator
+find: -name: requires additional arguments
+find: -type: q: unknown type
+find: (: missing closing ')'
+find: -size: x: illegal numeric value
+usage: find [-H | -L | -P] [-EXdsx] [-f path] path ... [expression]
+       find [-H | -L | -P] [-EXdsx] -f path [path ...] [expression]
+find: -exec: no terminating ";" or "+"
+find: -maxdepth: -1: value must be positive
+find: -newerXY: unknown primary or operator
+find: -perm: bogus: illegal mode string
+find: -user: nosuchuser_mkfb: no such user

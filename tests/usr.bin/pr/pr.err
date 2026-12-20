@@ -1,0 +1,5 @@
+pr: illegal option -- D
+usage: pr [+page] [-col] [-adFfmprt] [-e[ch][gap]] [-h header]
+          [-i[ch][gap]] [-l line] [-n[ch][width]] [-o offset]
+          [-L locale] [-s[ch]] [-w width] [-] [file ...]
+pr: cannot open nosuch, No such file or directory

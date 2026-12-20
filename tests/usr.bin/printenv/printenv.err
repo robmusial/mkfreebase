@@ -1,0 +1,3 @@
+usage: printenv [name]
+printenv: illegal option -- Z
+usage: printenv [name]

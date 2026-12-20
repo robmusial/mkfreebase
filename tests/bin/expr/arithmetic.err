@@ -1,0 +1,5 @@
+expr: overflow
+expr: division by zero
+expr: not a decimal number: 'a'
+expr: syntax error
+expr: syntax error

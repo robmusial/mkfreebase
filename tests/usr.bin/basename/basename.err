@@ -1,0 +1,3 @@
+usage: basename string [suffix]
+       basename [-a] [-s suffix] string [...]
+usage: dirname string [...]

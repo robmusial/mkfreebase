@@ -1,0 +1,7 @@
+dd: nosuch: No such file or directory
+dd: unknown operand bogus
+dd: bs must be between 1 and 9223372036854775807
+dd: unknown conversion nosuch
+dd: count: invalid numeric value
+dd: unknown open flag excl
+dd: unknown open flag excl

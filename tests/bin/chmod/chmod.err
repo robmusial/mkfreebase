@@ -1,0 +1,6 @@
+chmod: invalid file mode: 999
+chmod: invalid file mode: bogus
+chmod: nosuch: No such file or directory
+chmod: nosuch: No such file or directory
+usage: chmod [-fhv] [-R [-H | -L | -P]] mode file ...
+usage: chmod [-fhv] [-R [-H | -L | -P]] mode file ...

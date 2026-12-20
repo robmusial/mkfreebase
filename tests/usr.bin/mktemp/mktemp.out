@@ -1,0 +1,13 @@
+file
+600
+dir
+700
+8
+unsafe
+pre
+.
+1
+mktemp: mkstemp failed on /nonexistent/dir/N: No such file or directory
+1
+fixed
+1

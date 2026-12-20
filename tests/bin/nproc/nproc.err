@@ -1,0 +1,7 @@
+nproc: invalid option -- Z
+usage: nproc [--all] [--ignore=count]
+       nproc --help
+       nproc --version
+usage: nproc [--all] [--ignore=count]
+       nproc --help
+       nproc --version

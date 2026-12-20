@@ -1,0 +1,10 @@
+unbuffered
+line
+0
+0
+0
+1
+2
+echo: Wrong buffer mode 'bogus' for stdout
+echo: Unknown suffix 'b' for stdout
+x

@@ -1,0 +1,11 @@
+echo a b
+xargs: nosuchcommand_mkfb: No such file or directory
+xargs: sh: exited with status 255; aborting
+xargs: /: Permission denied
+xargs: unterminated quote
+xargs: insufficient space for argument
+xargs: invalid option -- Z
+usage: xargs [-0opt] [-E eofstr] [-I replstr [-R replacements] [-S replsize]]
+             [-J replstr] [-L number] [-n number [-x]] [-P maxprocs]
+             [-s size] [utility [argument ...]]
+xargs: can't open /dev/tty: Device not configured

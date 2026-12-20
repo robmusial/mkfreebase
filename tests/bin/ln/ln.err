@@ -1,0 +1,9 @@
+ln: sym: File exists
+ln: dl: File exists
+ln: nosuch: No such file or directory
+ln: d: Is a directory
+usage: ln [-s [-F] | -L | -P] [-f | -i] [-hnv] source_file [target_file]
+       ln [-s [-F] | -L | -P] [-f | -i] [-hnv] source_file ... target_dir
+ln: warning: nosuch: No such file or directory
+usage: link source_file target_file
+ln: d: Directory not empty

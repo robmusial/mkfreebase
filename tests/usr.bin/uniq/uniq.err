@@ -1,0 +1,3 @@
+uniq: nosuch: No such file or directory
+uniq: invalid option -- Z
+usage: uniq [-cdiu] [-D[septype]] [-f fields] [-s chars] [input [output]]
