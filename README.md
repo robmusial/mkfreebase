@@ -16,11 +16,14 @@ The aim is that every command behaves the same, with the same
 options, on every system it is installed on. That behaviour is
 FreeBSD's. A package's version is the FreeBSD release it comes from.
 
-Status: early development. The first release, `coreutils-15.2`, has
-the coreutils group (cat, ls, cp, date, sort and the rest, 76
-programs). It builds from FreeBSD 15.2 on Fedora Linux and macOS and
+Status: early development. The current release, `coreutils-15.2_1`,
+has the coreutils group (cat, ls, cp, date, sort and the rest, 76
+programs); the suffix `_1` is mkfreebase's own revision of FreeBSD
+15.2. It builds from FreeBSD 15.2 on Fedora Linux and macOS and
 passes FreeBSD's own tests except for a few cases that depend on
-FreeBSD's kernel or file systems (`notes/coreutils-review.md`). See
+FreeBSD's kernel or file systems, and the project's tests of
+FreeBSD's behaviour, whose expected results are recorded on FreeBSD
+(`notes/coreutils-review.md`, `tests/README`). See
 `CONSIDERATIONS.md` for the decisions so far and `ROADMAP.md` for the
 steps.
 
@@ -53,7 +56,7 @@ Everything is installed below one directory, by default
 
 ## Getting the sources
 
-A release tarball (`mkfreebase-coreutils-15.2.tar.xz`) holds the
+A release tarball (`mkfreebase-coreutils-15.2_1.tar.xz`) holds the
 FreeBSD sources its group needs, so nothing else has to be fetched.
 Releases are on the repository's GitHub Releases page, each with a
 `CHECKSUM.SHA512-*` file and detached GnuPG signatures (`.asc`) made
@@ -61,9 +64,9 @@ with the release signing key in `release/signing-key.asc`,
 fingerprint `7774 71B0 0DFA FC82 DEE7  BA65 4F37 E16C E9DA D4D1`:
 
     gpg --import release/signing-key.asc
-    gpg --verify mkfreebase-coreutils-15.2.tar.xz.asc \
-        mkfreebase-coreutils-15.2.tar.xz
-    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2
+    gpg --verify mkfreebase-coreutils-15.2_1.tar.xz.asc \
+        mkfreebase-coreutils-15.2_1.tar.xz
+    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_1
 
 (On macOS: `shasum -a 512 -c`.)
 
@@ -85,7 +88,8 @@ FreeBSD's own copies are built for the programs that need them. Then:
 builds the coreutils group and installs it below `$HOME/.local/mkfb`
 (`-p` chooses another directory). `./build.sh tests test` builds and
 runs FreeBSD's tests for it, with FreeBSD's sh, find, grep and the
-other programs the tests call, built for the tests only.
+other programs the tests call, built for the tests only, and then
+the project's own cases.
 `./build.sh -h` lists the operations and options;
 `notes/build-design.md` describes the build. `build.sh` exits with
 status 1 when a program did not build or a test case failed.

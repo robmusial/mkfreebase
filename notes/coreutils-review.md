@@ -448,3 +448,105 @@ exit status 1. A manifest made afresh on both hosts with the changed
 directory. The signed tag `coreutils-15.2` verifies against
 `release/signing-key.asc` and points at the commit the tarball was
 made from.
+
+## Phase 6: the recorded tests and the release 15.2_1
+
+2026-12-20, on both hosts and the FreeBSD virtual machine, before
+the second release. A second check of the code and the documents
+was part of it.
+
+### The recorded cases
+
+The first 73 cases ("Programs without tests" above) grew to 159: 156
+for the coreutils group and 3 for findutils (`tests/README`). Every
+program directory of the group now has cases; rmdir's are with
+mkdir's and dirname's with basename's. The added cases aim at what
+depends on the C library and the kernel: number and date formats,
+error messages and exit statuses, character classes in a UTF-8
+locale, file times and modes. All 159 pass on both hosts.
+
+A case that differed was first read as a possible bug. Those that
+came from the system and not from a program were rewritten so that
+they hold everywhere, and the difference went into
+`notes/build-design.md`, "Known differences": the order of the
+environment, the list of signals, the size of a directory, the mode
+of a symbolic link, file times within one clock tick, `uname -i`
+and `-b`.
+
+### Defects found and fixed
+
+In the programs of the release:
+
+- **cp, cat and install copied nothing from a file of size 0 that
+  has data** (Linux's `/proc`): libmkfb's `copy_file_range` took the
+  size for the end of the file. `cat /proc/cpuinfo > file` wrote an
+  empty file.
+- **`cut -b -n` crashed on Linux** in a UTF-8 locale ("free():
+  invalid pointer") and printed nothing on macOS. FreeBSD's cut
+  moves the pointer `getline(3)` allocated and gives the moved
+  pointer back to `getline(3)` and `free(3)`; FreeBSD's allocator
+  lets it pass. A bug in FreeBSD's source that shows only elsewhere:
+  patched (`patches/usr.bin/cut/cut.c.patch`). Nothing was sent to
+  FreeBSD.
+- **`uname -p` failed on macOS:** the kernel has no
+  `hw.machine_arch` by number. libmkfb answers with `hw.machine`,
+  as it does on Linux.
+- **The strtol(3) family on Linux** did not set errno to EINVAL for
+  a string without a number, as FreeBSD's does and FreeBSD's
+  programs test. Wrapped in libmkfb.
+- **strsignal(3):** FreeBSD's descriptions on both hosts
+  ("Suspended", "Cputime limit exceeded"; no number after the text
+  on macOS). FreeBSD's sh prints them for a command a signal ended.
+
+In the build and the release tools:
+
+- **`build.sh -U` recorded the installing user** in the METALOG, not
+  FreeBSD's owners: `INSTALL_AS_USER` was still on.
+- **An install as root on Linux named the group `wheel`** in the
+  directories whose Makefile includes `src.opts.mk` first (cat, find
+  and others), which Linux does not have: the mapping to group 0 came
+  too late. It is in `mk/src.conf` now. Tested as root of a user
+  namespace (`unshare -r`).
+- **Patches of library directories were never applied:** `build.sh`
+  applied them for programs only. No such patch exists yet.
+- **The manifest took the sources of every group in the object
+  directory,** so a coreutils manifest made next to a findutils
+  build listed locate. `release-files.sh` reads the dependency files
+  of the group's directories only.
+- **A release held every patch and test case,** also those of other
+  groups, whose patches cannot apply in it (`build.sh
+  check-patches`). `mkrelease.sh` takes the group's.
+
+In findutils (`notes/findutils-review.md`): xargs on macOS did not
+see that a command could not be executed.
+
+### Looked at and left
+
+- **The order of the environment, `uname -i` and `-b`, the texts of
+  stdbuf's library:** known differences, with the reasons in
+  `CONSIDERATIONS.md`, "Phase 6 choices".
+- **`tail`, `wc -c` and the other readers on `/proc` files:**
+  correct; they read to the end of the file.
+- **No case can be recorded for behaviour FreeBSD does not have,**
+  such as `/proc`. Those fixes were tested by hand on Fedora.
+
+### Measures
+
+| Measure | Value |
+|---|---|
+| Patches | 4 for the group's programs and test tools (`cat.c`, `tee.c`, `cut.c`, `xargs.c`), 20 added or removed lines; 4 more for locate's paths in findutils |
+| Compatibility library | 45 C files and 70 headers |
+| Recorded cases | 159 in 76 directories, recorded on 15.2-RELEASE amd64 |
+
+### Results
+
+From git and from the tarball `mkfreebase-coreutils-15.2_1.tar.xz`
+alone, on macOS with a plain `PATH`:
+
+| Host | Built | FreeBSD's cases | Passed | Failed | Skipped | Expected failures | Recorded cases |
+|---|---|---|---|---|---|---|---|
+| Fedora | 77 of 77 | 1002 | 932 | 12 | 54 | 4 | 156 of 156 |
+| macOS | 77 of 77 | 1002 | 942 | 8 | 48 | 4 | 156 of 156 |
+
+The failing cases of FreeBSD's tests are those of the first release
+("Remaining failures" above).

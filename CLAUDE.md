@@ -11,10 +11,11 @@ source packages that build with the host's C compiler and install
 without root, whatever the kernel or the system C library. It does
 not replace FreeBSD.
 
-The coreutils group builds on both first targets, and its first
-release, `coreutils-15.2`, is published on the repository's GitHub
-Releases. `ROADMAP.md` has the steps, with the current state and
-the next step at its top.
+The coreutils group builds on both first targets, and its releases
+(`coreutils-15.2`, then `coreutils-15.2_1`) are published on the
+repository's GitHub Releases; the findutils group builds as well.
+`ROADMAP.md` has the steps, with the current state and the next step at
+its top.
 `CONSIDERATIONS.md` has the decisions, their reasons, the open
 questions and the facts confirmed so far.
 
@@ -137,12 +138,13 @@ and contribute to it, so the work has to stay acceptable to them.
   bmake).
 - Neither source tree has file names that differ only by case, so a
   checkout on a case-insensitive file system is safe.
-- `notes/build-design.md` describes the build, how the Mac's copy
-  is kept in step with the workstation's ("Test hosts") and how a
-  release is made ("Making a release"). Fixes made after a release
-  are on `main` only; a new release of the same FreeBSD version
-  takes the next revision in `release/REVISION` and is the owner's
-  decision.
+- `notes/build-design.md` describes the build, how the Mac's copy is
+  kept in step with the workstation's and what the FreeBSD virtual
+  machine is for ("Test hosts"), and how a release is made ("Making a
+  release"). `tests/README` describes the project's test cases, whose
+  expected results are recorded on FreeBSD. Fixes made after a release
+  are on `main` only; a new release of the same FreeBSD version takes
+  the next revision in `release/REVISION` and is the owner's decision.
 - Project knowledge belongs in the repository: rules in this file,
   decisions and confirmed facts in `CONSIDERATIONS.md`, steps and
   their state in `ROADMAP.md`, longer study notes and data in

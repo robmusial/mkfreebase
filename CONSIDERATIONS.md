@@ -279,8 +279,10 @@ As the owner stated them on 2026-12-19:
     and confirmed by the owner on 2026-12-19) at the commit the
     tarball was made from, with the tarball, the checksum file and
     the two signatures as assets.
-- **Phase 6 choices** (Claude, 2026-12-19, under the owner's
-  instruction to start Phase 6; for the owner to review):
+- **Phase 6 choices** (Claude, 2026-12-19 and 2026-12-20, under the
+  owner's instruction to start Phase 6; on 2026-12-20 the owner left
+  the open considerations to Claude's judgement, so these stand
+  until the owner changes them):
   - **the findutils group** is find, xargs, locate with its helpers
     and scripts (updatedb), and lsvfs, which updatedb runs to choose
     the file systems it indexes (`groups/findutils`);
@@ -300,7 +302,34 @@ As the owner stated them on 2026-12-19:
     whose output, error output and exit status are recorded on
     FreeBSD and compared on each host (`tests/README`), not ATF
     tests: what is checked is that the output matches FreeBSD's,
-    which a recording states directly.
+    which a recording states directly;
+  - **the revision is the project's, not a group's:**
+    `release/REVISION` is one number. Every group's tarball holds
+    the same build infrastructure and compatibility library, so a
+    fix there concerns them all, and releases of one revision come
+    from one commit. A group first released at revision 1 is
+    `<group>-15.2_1`;
+  - **a release holds its own group's patches and test cases only**
+    (`scripts/mkrelease.sh`): a patch for a file the tarball does
+    not hold cannot apply;
+  - **the order of the environment is left to the host's C
+    library.** FreeBSD's `setenv(3)` puts a new variable first,
+    glibc's last, so `env -i A=1 B=2 env` prints the two lines in
+    the other order. Matching it would put FreeBSD's `getenv.c` in
+    place of the host's `setenv`, `putenv` and `getenv` in every
+    program, for an order that POSIX leaves open; a known
+    difference instead (`notes/build-design.md`);
+  - **`uname -i` and `uname -b` fail off FreeBSD:** they print
+    FreeBSD's kernel identification and build id (`kern.ident`,
+    `kern.build_id`), which the other kernels do not have, and an
+    invented answer would be worse than the error;
+  - **FreeBSD's `strtol(3)` family is matched on Linux:** errno is
+    EINVAL when the string has no number, which FreeBSD's programs
+    test (`compat/strtol.c`); macOS's does it already;
+  - **a FreeBSD bug that crashes only off FreeBSD is patched:**
+    `cut -b -n` (`patches/usr.bin/cut/cut.c.patch`), under the rule
+    of 2026-12-19 that every program behaves as it does on FreeBSD.
+    Nothing is sent to FreeBSD.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -495,22 +524,19 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 ## Open questions
 
-The eight questions from Phases 1 to 4 were decided on 2026-12-19;
-see "Phase 5 decisions" under "Decisions". Open since Phase 5:
+None. The eight questions from Phases 1 to 4 were decided on
+2026-12-19 ("Phase 5 decisions" under "Decisions").
 
-- **A second coreutils release, `15.2_1`:** the published
-  `coreutils-15.2` has two defects that users meet, found in
-  Phase 6 and fixed on `main`: on Linux, cp and cat fail with
-  "Cross-device link" when they copy a file from one file system to
-  another (`/tmp` on tmpfs to a home directory, for one), and its
-  `NOTICES` leaves out the two
-  patched files, `bin/cat/cat.c` and `usr.bin/tee/tee.c`. The tests
-  recorded on FreeBSD found three more, also fixed on `main`: on
-  Linux `nl -b p` crashes and `who` with a file argument fails, and
-  `id`'s usage message lacks `id -A` on both hosts
-  (`notes/coreutils-review.md`). The
-  fixes of the check before Phase 6 are also on `main`. Claude
-  recommends releasing `15.2_1` soon; the decision is the owner's.
+- **A second coreutils release, `15.2_1`:** decided by the owner on
+  2026-12-20 and made the same day (`ROADMAP.md`). The published
+  `coreutils-15.2` had defects that users meet, found in Phase 6
+  with the tests recorded on FreeBSD (`notes/coreutils-review.md`):
+  on Linux, cp and cat failed between two file systems and copied
+  nothing from the files of `/proc`, `nl -b p` and `cut -b -n`
+  crashed, and `who` with a file argument failed; `id`'s usage
+  message lacked `id -A`; and `NOTICES` left out the patched files.
+- On 2026-12-20 the owner left the other open considerations to
+  Claude's judgement; they are recorded under "Phase 6 choices".
 
 ## Prior art to study
 
@@ -783,6 +809,28 @@ settled them on both hosts. The details are in
 - **macOS's `man` is mandoc** and formats FreeBSD's mdoc pages
   through `MANPATH`, as Fedora's man-db with groff does.
 
+## Confirmed on 2026-12-20
+
+These were listed under "From memory" before.
+
+- **The University of California withdrew the advertising clause**
+  of its 4-clause license on 1999-07-22: FreeBSD's `COPYRIGHT` file
+  carries the letter of its Office of Technology Licensing, which
+  deletes the clause from "those BSD Unix files containing it". It
+  speaks for the Regents only; a file with another copyright holder
+  and the clause keeps it for that holder. `NOTICES` reproduces
+  every notice as the file has it, so nothing depends on the
+  reading.
+- **Kyua and ATF are repositories of FreeBSD's GitHub
+  organisation** (`https://github.com/freebsd/kyua`,
+  `https://github.com/freebsd/atf`; both answer). The project builds
+  the ATF in FreeBSD's tree (`contrib/atf`) and does not build Kyua.
+- **`pkg` orders the version forms as upgrades need** ("Install
+  layout and versioning", point 7).
+- **The FreeBSD virtual machine runs 15.2-RELEASE** and records the
+  expected results of the project's test cases
+  (`notes/build-design.md`, "Test hosts").
+
 ## Confirmed from the NetBSD 11.1 sources (2026-12-19)
 
 Checked against `reference/netbsd/11.1/src`. Only what bears on the
@@ -825,10 +873,6 @@ build infrastructure is kept here.
 
 ## From memory; check before relying on it
 
-- That Kyua and ATF are now developed under FreeBSD's GitHub
-  organisation (`https://github.com/freebsd/kyua`,
-  `https://github.com/freebsd/atf`). The project builds the ATF in
-  FreeBSD's tree (`contrib/atf`) and does not build Kyua.
 - That the ports framework assumes FreeBSD (`OPSYS` and `OSVERSION`
   checks, base libraries, FreeBSD tool behaviour), has no bootstrap
   for other systems, and that DragonFly BSD needs a translation layer
@@ -836,11 +880,6 @@ build infrastructure is kept here.
 - That macOS's userland is derived from FreeBSD's, so that FreeBSD's
   programs behave much like the ones macOS users know.
 - The descriptions of chimerautils and lobase under "Prior art".
-- That the University of California withdrew the advertising clause
-  of its 4-clause license in 1999, so that for files whose only
-  copyright holder is the Regents the clause no longer applies even
-  where the text still shows it. The notices file (roadmap step 18)
-  needs this checked per file.
 
 ## Name availability (checked 2026-12-19)
 

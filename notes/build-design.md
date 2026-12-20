@@ -240,8 +240,9 @@ What libmkfb covers, by host:
 | `vfs.conflist`, `getvfsbyname` | yes | yes | `/proc/filesystems`; mounted types on macOS; the number of mounts as the reference count |
 | `struct passwd` with `pw_class` and others | yes | native | host structure renamed while its header is read |
 | `pwcache` for that structure | yes | yes | FreeBSD's source |
-| `sysctl` for uname and others | yes | native | `uname(2)`, `sysconf(3)` |
+| `sysctl` for uname and others | yes | native; `hw.machine_arch` from `hw.machine` | `uname(2)`, `sysconf(3)` |
 | `sys_signame`, `sig2str`, `str2sig` | yes | yes | FreeBSD's upper-case names |
+| `strsignal` | FreeBSD's descriptions | FreeBSD's descriptions | glibc has other words for some; Apple's adds the number |
 | `SIGINFO` | as `SIGPWR` | native | Linux's own alias on alpha and sparc |
 | `procctl` reaper requests | `PR_SET_CHILD_SUBREAPER` | descendants only | `/proc`, `proc_listchildpids` |
 | `cpuset_getaffinity` | `sched_getaffinity` | online CPUs | |
@@ -269,7 +270,11 @@ What libmkfb covers, by host:
 | `strftime` `%+`, `%v` | yes | native | |
 | `nextwctype`, `iswrune` | yes | native | |
 | `devname`, `fdevname_r` | search of `/dev` | `fdevname_r` | |
-| `copy_file_range` | keeps holes; copies between file systems | yes, keeps holes | `SEEK_DATA` and `SEEK_HOLE`; read and write on macOS and where Linux's fails with `EXDEV` |
+| `copy_file_range` | keeps holes; copies between file systems and from files of size 0 that have data (`/proc`) | yes, keeps holes | `SEEK_DATA` and `SEEK_HOLE`; read and write on macOS, where Linux's fails with `EXDEV`, and for a file whose size is 0 |
+| `strtol`, `strtoul`, `strtoll`, `strtoull`, `strtoimax`, `strtoumax` | `EINVAL` when the string has no number, as FreeBSD's | native | wrappers; C only |
+| `NL_TEXTMAX` and the other `NL_` limits | FreeBSD's values | FreeBSD's values | glibc's `NL_TEXTMAX` is `INT_MAX`; nl has a buffer of that size on the stack |
+| `setutxdb` | yes | yes | opens the file, as FreeBSD's; the host's `utmpxname` |
+| `getaudit`, `getaudit_addr`, `getauid` | fail with `ENOSYS` | native | Linux has no BSM audit |
 | `pipe2` | native | yes | pipe and fcntl |
 | wide stdio on byte streams | yes | native | `getwc`, `putwchar` and the rest over the byte functions |
 | `dirname`, `basename`, `mkstemp` family | FreeBSD's | native | FreeBSD's sources |
@@ -311,12 +316,14 @@ Two additions serve the paths of FreeBSD's own files (Phase 6):
   such copies, and the patched files, as the FreeBSD files they come
   from.
 
-The patches at the end of Phase 5:
+The patches (2026-12-20):
 
 | File | Reason |
 |---|---|
 | `bin/cat/cat.c` | clears `fp->_mbstate`, a member of FreeBSD's `FILE` only |
 | `usr.bin/tee/tee.c` | sets `sun_len`, a member the BSDs only have; the length goes to `connect(2)` instead |
+| `usr.bin/cut/cut.c` | `cut -b -n` gives `getline(3)` and `free(3)` a pointer it has moved; FreeBSD's allocator lets that pass, glibc's aborts (2026-12-20) |
+| `usr.bin/xargs/xargs.c` | the child reports a failed exec through a variable it shares with the parent after `vfork(2)`; macOS's `vfork` shares no memory, so the variable goes into a shared mapping (2026-12-20) |
 | `usr.bin/locate/locate/pathnames.h` | the default database below the install root (Phase 6) |
 | `usr.bin/locate/locate/updatedb.sh`, `mklocatedb.sh`, `concatdb.sh` | locate's configuration, helpers and database below the install root, and its `bin` directories first in `PATH` (Phase 6) |
 
@@ -332,9 +339,12 @@ inside it, FreeBSD's layout, made from `etc/mtree/BSD.root.dist` and
 `BSD.usr.dist`. Without root, files belong to the user
 (`WITH_INSTALL_AS_USER`); with `-U` a METALOG records FreeBSD's
 ownership and modes for packagers (`NO_ROOT`, FreeBSD's own
-mechanism). As root the files get FreeBSD's ownership, with group 0
-for FreeBSD's `wheel` on Linux. Only programs that built are
-installed.
+mechanism, for which `build.sh` turns `INSTALL_AS_USER` off: until
+2026-12-20 the METALOG recorded the installing user). As root the
+files get FreeBSD's ownership, with group 0 for FreeBSD's `wheel` on
+Linux; `mk/src.conf` sets the groups, because share/mk reads it
+before it sets its defaults, also in the Makefiles that include
+`src.opts.mk` first. Only programs that built are installed.
 
 Paths compiled into the programs: `MKFB_ROOT`, the install root
 without a trailing slash (empty for `/`), is passed to every
@@ -445,7 +455,13 @@ What the programs do differently from FreeBSD's, and why:
   what a case leaves running therefore reaches only processes whose
   parent is still alive.
 - **factor** without OpenSSL headers (stock macOS) is built as FreeBSD
-  builds it `WITHOUT_OPENSSL`, without numbers beyond 64 bits.
+  builds it `WITHOUT_OPENSSL`, without numbers beyond 64 bits; with
+  `-h` it then prints the number itself in lower case (`0xff`), where
+  OpenSSL prints upper case (`0xFF`).
+- **xargs -P on macOS:** the patched xargs sees a failed exec on
+  macOS too, but macOS's `vfork(2)` does not hold the parent until
+  the child has run, so with several commands at once a failure can
+  be reported for the wrong one or lost.
 - **dd** on macOS has no direct I/O (`O_DIRECT`); the data are the
   same.
 - **stty on Linux:** Linux has one flag, `CRTSCTS`, for both
@@ -478,10 +494,38 @@ What the programs do differently from FreeBSD's, and why:
 - **stdbuf** preloads `libstdbuf` from the install root
   (`usr/lib/libstdbuf.so`), not from `/usr/lib`; the variables it
   sets for the command (`_STDBUF_O` and the others, `LD_PRELOAD`,
-  `LD_32_PRELOAD`) are FreeBSD's otherwise. On macOS the library is
+  `LD_32_PRELOAD`) are FreeBSD's otherwise. The library is loaded
+  into the command, whatever program that is, so it uses the host's
+  C library and not libmkfb: a message it prints with warn(3) ends
+  in the host's error text (`stdbuf -o bogus` on Linux:
+  "... for stdout: Success", on FreeBSD "Invalid argument"). On
+  macOS the library is
   also put into `DYLD_INSERT_LIBRARIES`, which System Integrity
   Protection removes for Apple's own programs in `/bin` and
   `/usr/bin`: stdbuf does not change their buffering.
+- **The order of the environment** is the host C library's: FreeBSD's
+  `setenv(3)` puts a new variable first, glibc's and Apple's last (seen
+  on both hosts), so `env -i A=1 B=2 env` lists the two in the other
+  order (decided 2026-12-20, `CONSIDERATIONS.md`).
+- **uname -i and uname -b** fail ("sysctlbyname: No such file or
+  directory"): the kernel identification and build id are facts of
+  FreeBSD's kernel (`kern.ident`, `kern.build_id`).
+- **Signals:** `kill -l` and the messages that list the signals
+  show the host's signals in the host's order; the names are
+  FreeBSD's upper-case ones. Linux has no `EMT` and has `STKFLT`
+  and `PWR` (which is also `INFO`).
+- **Files of size 0 that have data** (Linux's `/proc`): the
+  programs read them to the end, and cp, cat and install copy them.
+  What a program takes from `st_size` is 0 (`ls -l`, `stat`,
+  `du`).
+- **File times on Linux** come from the kernel's clock tick, so
+  files made within a few milliseconds can have the same time, and
+  `find -newer` and `test -nt` see neither as newer; FreeBSD's
+  file systems record the time of each change.
+- **A directory's size and a symbolic link's mode** are the file
+  system's: btrfs gives an empty directory the size 0, where
+  `test -s` is false, and a Linux symbolic link is always
+  `lrwxrwxrwx`.
 - **Kernel differences the tests show:** a write to a pipe whose
   reader exits part-way returns the bytes written on FreeBSD and
   raises `SIGPIPE` on Linux and macOS (tail's `broken_pipe`);
@@ -543,8 +587,8 @@ GnuPG signatures with the release signing key (roadmap step 20;
 
 ### Making a release
 
-As the first release, `coreutils-15.2`, was made. Publishing is the
-owner's decision each time.
+As the releases `coreutils-15.2` and `coreutils-15.2_1` were made.
+Publishing is the owner's decision each time.
 
 1. Set `release/REVISION` (0 for the first release of a FreeBSD
    version and patch level, then 1, 2 and so on) and commit
@@ -552,7 +596,9 @@ owner's decision each time.
    changes.
 2. On each target host, from an empty object directory:
    `./build.sh build install tests test`, then
-   `./build.sh manifest`. To make the manifest afresh, delete
+   `./build.sh manifest`. The manifest takes the sources of the
+   group's own directories, so other groups may be built in the same
+   object directory. To make the manifest afresh, delete
    `release/<group>.files` first; each host's run adds to the file,
    so carry the file from one host to the next, or join the hosts'
    files with `LC_ALL=C sort -u` below one copy of the header.

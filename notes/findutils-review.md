@@ -83,9 +83,22 @@ FreeBSD's tests of find and xargs (2026-12-20):
   attributes; macOS gives every directory a process creates
   `com.apple.provenance`. A host difference.
 
+The project's own cases (2026-12-20): 3, for find and xargs
+(`tests/usr.bin/find`, `tests/usr.bin/xargs`), which pass on both
+hosts. They showed that **xargs on macOS did not see a command that
+could not be executed**: no message, and exit status 1 where FreeBSD
+gives 126 or 127. xargs learns of the failed exec from a variable
+the child sets after `vfork(2)`, and macOS's `vfork` gives the child
+a copy of the memory, as `fork` does. A recorded patch keeps the
+variable in a shared mapping (`patches/usr.bin/xargs/xargs.c.patch`).
+
 locate, lsvfs and updatedb have no FreeBSD tests. They were checked
 by hand on both hosts: updatedb builds a database of a tree below the
 working directory, `locate` and `locate -S` read it, and lsvfs lists
 the host's file system types with their mount counts. The project's
-own cases (`tests/README`) do not cover them yet: their output
-depends on the host's file systems.
+own cases do not cover them yet: their output depends on the host's
+file systems.
+
+The group is not released yet. Its first release takes the
+project's revision of the day (`CONSIDERATIONS.md`, "Phase 6
+choices") and is the owner's decision.

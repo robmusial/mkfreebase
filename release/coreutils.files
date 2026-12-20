@@ -138,6 +138,7 @@ share/mk/
 sys/*
 sys/amd64/include/*
 sys/arm64/include/*
+sys/bsm/*
 sys/conf/newvers.sh
 sys/crypto/*
 sys/crypto/chacha20/*
