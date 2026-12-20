@@ -50,11 +50,18 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 tmp=$tmpdir/n
 
-# The source files, relative to the project's top directory.
+# The source files, relative to the project's top directory.  A
+# patched FreeBSD file is compiled from its copy in the object
+# directory (MKFB_MAKEOBJ, build.sh's MAKEOBJDIRPREFIX), below
+# <prefix><src>/<MACHINE>.<MACHINE_ARCH>/<dir>: it is listed as the
+# FreeBSD file it was made from, whose notice the patch keeps.  Other
+# files below obj/ are generated and have no notice of their own.
+mo=${MKFB_MAKEOBJ:-/nonexistent}
 for o in "$@"; do
 	[ -d "$o" ] || continue
 	find "$o" -maxdepth 1 -name '.depend.*' -type f -exec cat {} +
 done | tr ' \t\\:' '\n\n\n\n' |
+    sed -e "s|^$mo$src/[^/]*/|$src/|" |
     sed -n -e "s|^$top/||p" | grep -v '^obj/' |
     awk '{
 	n = split($0, c, "/"); k = 0
@@ -72,6 +79,8 @@ done | tr ' \t\\:' '\n\n\n\n' |
 
 # For each file: "path<TAB>line" for every line of its notice.
 while read -r f; do
+	# A generated file mapped above has no original.
+	[ -f "$top/$f" ] || continue
 	awk -v f="$f" '
 		!inside && /\/\*/ { inside = 1; n = 0; has = 0 }
 		inside {

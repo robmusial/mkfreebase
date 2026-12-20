@@ -29,9 +29,10 @@
  * copy_file_range(2) as FreeBSD's kernel does it: holes of a regular
  * input file stay holes in the output where the output is extended.
  * Linux's copy_file_range(2) writes the holes out as zeros on some
- * file systems (tmpfs, ext4 without reflinks), and macOS has no
- * copy_file_range(2): there the data are copied with read(2) and
- * write(2), or pread(2) and pwrite(2) when offsets are given.
+ * file systems (tmpfs, ext4 without reflinks), and fails between two
+ * file systems; macOS has no copy_file_range(2).  Where the host
+ * cannot copy, the data are copied with read(2) and write(2), or
+ * pread(2) and pwrite(2) when offsets are given.
  */
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -47,11 +48,9 @@
 ssize_t	mkfb_copy_file_range(int, off_t *, int, off_t *, size_t,
 	    unsigned int);
 
-#ifdef MKFB_HAVE_COPY_FILE_RANGE
-#define	copy_data	copy_file_range
-#else
+/* rw_copy: one read(2) and the write(2)s it needs. */
 static ssize_t
-copy_data(int infd, off_t *inoffp, int outfd, off_t *outoffp,
+rw_copy(int infd, off_t *inoffp, int outfd, off_t *outoffp,
     size_t len, unsigned int flags)
 {
 	char buf[64 * 1024];
@@ -95,7 +94,28 @@ copy_data(int infd, off_t *inoffp, int outfd, off_t *outoffp,
 		*outoffp += done;
 	return (done);
 }
+
+/*
+ * copy_data: the host's copy_file_range(2) where it has one.  Linux's
+ * fails with EXDEV between two file systems (tmpfs and btrfs), and
+ * with EOPNOTSUPP or ENOSYS where a file system or the kernel lacks
+ * it; FreeBSD's copies in all of these cases, so the data are copied
+ * with read(2) and write(2) there.
+ */
+static ssize_t
+copy_data(int infd, off_t *inoffp, int outfd, off_t *outoffp,
+    size_t len, unsigned int flags)
+{
+#ifdef MKFB_HAVE_COPY_FILE_RANGE
+	ssize_t n;
+
+	n = copy_file_range(infd, inoffp, outfd, outoffp, len, flags);
+	if (n != -1 || (errno != EXDEV && errno != EOPNOTSUPP &&
+	    errno != ENOSYS))
+		return (n);
 #endif
+	return (rw_copy(infd, inoffp, outfd, outoffp, len, flags));
+}
 
 /* seekto fd off whence: the offset lseek(2) finds, keeping fd's own. */
 static off_t
