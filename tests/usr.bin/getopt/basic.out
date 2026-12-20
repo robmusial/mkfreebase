@@ -1,0 +1,12 @@
+ -a -b arg -c -- file1 file2
+0
+ -a -b arg -- -c
+0
+ --
+1
+ --
+1
+ -- file -a
+0
+ --
+0

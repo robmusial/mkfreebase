@@ -1,0 +1,27 @@
+0
+f.xz
+ls: f: No such file or directory
+49119457 956 f.xz
+0
+Strms  Blocks   Compressed Uncompressed  Ratio  Check   Filename
+    1       1        956 B       8893 B  0.108  CRC64   f.xz
+0
+0
+same
+1497056106 892
+445089280 903 f.lzma
+
+f.lzma
+Uncompressed size:             Unknown
+Dictionary size:               8 MB (2^23 bytes)
+Literal context bits (lc):     3
+Literal pos bits (lp):         0
+Number of pos bits (pb):       2
+
+0
+1
+same
+1
+1
+1
+1

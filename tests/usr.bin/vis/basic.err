@@ -1,0 +1,2 @@
+vis: illegal option -- z
+Usage: vis [-bcfhlMmNnoSstw] [-e extra] [-F foldwidth] [file ...]

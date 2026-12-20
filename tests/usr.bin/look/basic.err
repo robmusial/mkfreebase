@@ -1,0 +1,2 @@
+look: nosuch: No such file or directory
+usage: look [-df] [-t char] string [file ...]

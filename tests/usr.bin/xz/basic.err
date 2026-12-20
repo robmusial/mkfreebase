@@ -1,0 +1,7 @@
+xzdec: f.lzma: File format not recognized
+lzdec: f.lzma: File format not recognized
+cmp: EOF on stdin
+xzcat: (stdin): File format not recognized
+xz: j.xz: File format not recognized
+xz: nosuch.xz: No such file or directory
+unxz: j.xz: File format not recognized

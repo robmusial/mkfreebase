@@ -1,0 +1,14 @@
+a	b\^Ac\M^@d \134e
+a	b\^Ac\M^@d \\e
+a	b\001c\200d \134e
+a\011b\^Ac\M^@d \134e
+a\011b\^Ac\M^@d\040\134e\012a	b\^Ac\M^@d \134e\$
+a	bc€d \\e
+a%09b%01c%80d%20%5ce%0aa	b=01c=80d =5Ce
+same
+same
+same
+same
+1
+q
+0

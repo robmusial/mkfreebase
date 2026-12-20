@@ -79,6 +79,12 @@ static int c(const void *a, const void *b, void *t) { return 0; }
 int main(void) { int v[2]; return qsort_s(v, 2, sizeof(int), c, 0); }'
 check MKFB_HAVE_RECALLOCARRAY link '#include <stdlib.h>
 int main(void) { return recallocarray(0, 0, 1, 1) == 0; }'
+check MKFB_HAVE_PTHREAD_CONDATTR_SETCLOCK link '#include <pthread.h>
+#include <time.h>
+int main(void) { pthread_condattr_t a; pthread_condattr_init(&a);
+    return pthread_condattr_setclock(&a, CLOCK_MONOTONIC); }' -lpthread
+check MKFB_HAVE_POSIX_FADVISE link '#include <fcntl.h>
+int main(void) { return posix_fadvise(0, 0, 0, POSIX_FADV_NORMAL); }'
 check MKFB_HAVE_OPENSSL compile '#include <openssl/bn.h>
 int x;'
 # The host's libedit, with the parts FreeBSD's sh uses: histedit.h,
