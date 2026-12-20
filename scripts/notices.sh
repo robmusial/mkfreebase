@@ -52,15 +52,25 @@ tmp=$tmpdir/n
 
 # The source files, relative to the project's top directory.  A
 # patched FreeBSD file is compiled from its copy in the object
-# directory (MKFB_MAKEOBJ, build.sh's MAKEOBJDIRPREFIX), below
-# <prefix><src>/<MACHINE>.<MACHINE_ARCH>/<dir>: it is listed as the
-# FreeBSD file it was made from, whose notice the patch keeps.  Other
-# files below obj/ are generated and have no notice of their own.
+# directory (MKFB_MAKEOBJ, build.sh's MAKEOBJDIRPREFIX), which is
+# <prefix><src>/<MACHINE>.<MACHINE_ARCH>/<dir> for FreeBSD's <dir>.
+# The compiler runs there, so the dependency file names the copy
+# without a directory ("cat.c"), or with the object directory's: both
+# are listed as the FreeBSD file of that name in <dir>, whose notice
+# the patch keeps.  Other files of an object directory are generated
+# and have no notice of their own.
 mo=${MKFB_MAKEOBJ:-/nonexistent}
 for o in "$@"; do
 	[ -d "$o" ] || continue
-	find "$o" -maxdepth 1 -name '.depend.*' -type f -exec cat {} +
-done | tr ' \t\\:' '\n\n\n\n' |
+	case $o in
+	"$mo$src"/*/*)	d=${o#"$mo$src"/}; d=$src/${d#*/}/ ;;
+	*)		d= ;;
+	esac
+	find "$o" -maxdepth 1 -name '.depend.*' -type f -exec cat {} + |
+	    tr ' \t\\:' '\n\n\n\n' |
+	    awk -v d="$d" '/^\// { print; next }
+		d != "" && /^[^\/]/ { print d $0 }'
+done |
     sed -e "s|^$mo$src/[^/]*/|$src/|" |
     sed -n -e "s|^$top/||p" | grep -v '^obj/' |
     awk '{
@@ -75,12 +85,15 @@ done | tr ' \t\\:' '\n\n\n\n' |
 	for (i = 1; i <= k; i++)
 		out = out (i > 1 ? "/" : "") p[i]
 	print out
-    }' | sort -u > "$tmp.files"
+    }' | sort -u |
+    # A name of an object directory that is no file in FreeBSD's
+    # directory is an object or a generated source: it has no original.
+    while read -r f; do
+	[ ! -f "$top/$f" ] || printf '%s\n' "$f"
+    done > "$tmp.files"
 
 # For each file: "path<TAB>line" for every line of its notice.
 while read -r f; do
-	# A generated file mapped above has no original.
-	[ -f "$top/$f" ] || continue
 	awk -v f="$f" '
 		!inside && /\/\*/ { inside = 1; n = 0; has = 0 }
 		inside {

@@ -513,6 +513,13 @@ In the build and the release tools:
   directory,** so a coreutils manifest made next to a findutils
   build listed locate. `release-files.sh` reads the dependency files
   of the group's directories only.
+- **`NOTICES` still left out the patched files.** The fix of the
+  day before mapped the object directory's path back to FreeBSD's,
+  but the compiler runs in the object directory and names a patched
+  copy without any path ("cat.c"). `notices.sh` now resolves such
+  names in the directory's place in FreeBSD's tree, and drops what
+  is no file there (objects, generated sources). Checked in the
+  installed file: `cat.c`, `tee.c` and `cut.c` are listed.
 - **A release held every patch and test case,** also those of other
   groups, whose patches cannot apply in it (`build.sh
   check-patches`). `mkrelease.sh` takes the group's.
