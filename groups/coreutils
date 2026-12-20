@@ -2,7 +2,10 @@
 # commands of GNU coreutils, decided 2026-12-19.  Directories under
 # lib/ are FreeBSD libraries the programs need; build.sh builds them
 # first into the stage directory.  The others are programs, with the
-# names they install as links in the comments.
+# names they install as links in the comments, and lib/libstdbuf, a
+# shared library that stdbuf(1) preloads into the command it runs:
+# build.sh builds it with the programs and installs it (its list
+# shared_libs).
 #
 # GNU coreutils commands with no FreeBSD program are left out:
 # arch, b2sum, basenc, chcon, dir, dircolors, hostid, numfmt, pinky,
@@ -17,6 +20,7 @@
 
 lib/libsbuf
 lib/libxo/libxo
+lib/libstdbuf
 
 bin/cat
 bin/chmod
@@ -76,11 +80,7 @@ usr.bin/seq
 usr.bin/sort
 usr.bin/split
 usr.bin/stat		# readlink
-# usr.bin/stdbuf is left out of the first release: it loads FreeBSD's
-# lib/libstdbuf, a shared library, by the literal path
-# /usr/lib/libstdbuf.so through LD_PRELOAD.  It needs shared libraries
-# from share/mk on both hosts, a patch for the path below the install
-# root, and on macOS DYLD_INSERT_LIBRARIES.
+usr.bin/stdbuf
 usr.bin/tail
 usr.bin/tee
 usr.bin/touch

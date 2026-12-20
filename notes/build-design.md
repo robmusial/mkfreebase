@@ -100,7 +100,14 @@ after. mkfreebase's `mk/` does the same, without `BOOTSTRAPPING`:
 - `mk/bsd.prog.mk`, `mk/bsd.lib.mk`: include `mkfb.pre.mk`,
   FreeBSD's file, then `mkfb.post.mk`. `bsd.lib.mk` sets `NO_PIC`:
   FreeBSD's libraries are built static only, into the stage, and are
-  never installed.
+  never installed. The exceptions are the libraries in build.sh's
+  `shared_libs` (`MKFB_SHARED_LIBS`), which programs load at run
+  time (`lib/libstdbuf`): they are built shared as well and
+  installed below the install root, compiled like `tools/build`
+  with FreeBSD's cross-build headers only, since libmkfb's renamed
+  functions are not in the host programs they are loaded into. On
+  macOS `mk/darwin-shlib-ld.sh` turns bsd.lib.mk's GNU ld options
+  into Apple's.
 - `mk/mkfb.pre.mk`: no shared libraries, no PIE, no debug files; the
   stage as `LIBDESTDIR`; group 0 for FreeBSD's `wheel` on Linux; the
   library mapping of `mk/mkfb.libs.mk`.
@@ -401,10 +408,13 @@ What the programs do differently from FreeBSD's, and why:
   fail as on FreeBSD without MAC or login classes.
 - **uptime** is missing from the coreutils group: `usr.bin/w`
   installs it and moves to the process tools group.
-- **stdbuf** is left out of the first release: it preloads FreeBSD's
-  shared `libstdbuf` from the literal path `/usr/lib/libstdbuf.so`,
-  which needs shared libraries from share/mk on both hosts, a patch
-  for the path and, on macOS, `DYLD_INSERT_LIBRARIES`.
+- **stdbuf** preloads `libstdbuf` from the install root
+  (`usr/lib/libstdbuf.so`), not from `/usr/lib`; the variables it
+  sets for the command (`_STDBUF_O` and the others, `LD_PRELOAD`,
+  `LD_32_PRELOAD`) are FreeBSD's otherwise. On macOS the library is
+  also put into `DYLD_INSERT_LIBRARIES`, which System Integrity
+  Protection removes for Apple's own programs in `/bin` and
+  `/usr/bin`: stdbuf does not change their buffering.
 - **Kernel differences the tests show:** a write to a pipe whose
   reader exits part-way returns the bytes written on FreeBSD and
   raises `SIGPIPE` on Linux and macOS (tail's `broken_pipe`);

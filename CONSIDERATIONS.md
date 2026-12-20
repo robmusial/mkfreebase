@@ -251,13 +251,19 @@ As the owner stated them on 2026-12-19:
     `lib/libc/gen/errlst.c`) and its own `strerror`, `strerror_r`,
     `perror` and err(3) family; an errno that FreeBSD does not have
     keeps the host's message.
-  - **stdbuf is left out of the first coreutils release**
-    (Claude's judgement while preparing it, 2026-12-19; for the
-    owner to confirm): it preloads FreeBSD's shared `libstdbuf` from
-    the literal path `/usr/lib/libstdbuf.so`, which needs shared
-    libraries from share/mk on both hosts, a recorded patch for the
-    path and `DYLD_INSERT_LIBRARIES` on macOS. As built it only
-    printed a loader error.
+  - **stdbuf is in the first coreutils release** (the owner,
+    2026-12-19, reversing Claude's proposal to leave it out). Its
+    library, `lib/libstdbuf`, is the one FreeBSD library built shared
+    and installed below the install root (`usr/lib/libstdbuf.so.1`,
+    FreeBSD's layout), since stdbuf preloads it into the command it
+    runs; every other FreeBSD library stays static and staged.
+    stdbuf's source is unchanged: libmkfb's `putenv` for stdbuf alone
+    moves FreeBSD's path `/usr/lib/libstdbuf.so` in `LD_PRELOAD`
+    below the install root, and on macOS also sets
+    `DYLD_INSERT_LIBRARIES`. On macOS, System Integrity Protection
+    removes that variable for Apple's own programs (`/bin`,
+    `/usr/bin`), so stdbuf changes the buffering of other programs
+    only.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -281,7 +287,9 @@ instruction of 2026-12-19 to go on by recommendation:
 - **FreeBSD's libraries are built static into a stage directory**
   and never installed: libegacy from `tools/build`, libmkfb, and the
   group's libraries (libsbuf, libxo). Installed programs link them
-  statically and the host's C library dynamically.
+  statically and the host's C library dynamically. The exception is
+  a library that programs load at run time, `libstdbuf` (see "Phase
+  5 decisions").
 - **FreeBSD's `install`, `mtree` and `yacc` are build tools,** built
   first, as FreeBSD's bootstrap does. Directories come from
   `etc/mtree/BSD.*.dist`.

@@ -229,6 +229,12 @@ makeobj=$objdir/o
 wrapper=$tooldir/bin/bmake-$talias
 bmake=$tooldir/bin/bmake
 
+# FreeBSD libraries that are built shared and installed below the
+# install root, as on FreeBSD, because programs load them at run time:
+# stdbuf(1) preloads libstdbuf into the command it runs.  Every other
+# FreeBSD library is static, in the stage only (mk/bsd.lib.mk).
+shared_libs="lib/libstdbuf"
+
 # The bmake environment, one variable per line; the wrapper is written
 # from it.
 makeenv()
@@ -245,6 +251,7 @@ MKFB_TOP=$top
 MKFB_FREEBSD_MK=$src/share/mk
 MKFB_STAGE=$stage
 MKFB_ROOT=$root
+MKFB_SHARED_LIBS=$shared_libs
 MKFB_TARGET=$target
 MKFB_HOSTCONF=$stage/src.conf.host
 PATH=$tooldir/bin:${PATH}
@@ -332,12 +339,15 @@ bootstrap_bmake()
 # check_inputs: the objects depend on the compatibility headers and
 # the project's make files in ways bmake's dependency files do not
 # all record (libraries built before a header changed).  When any file
-# of compat/, mk/ or patches/ changes, start the objects afresh.
+# of compat/, mk/ or patches/ or the install root changes, start the
+# objects afresh.
 check_inputs()
 {
 	local sum old
-	sum=$(cd "$top" && find compat mk patches -type f | LC_ALL=C sort |
-	    xargs cksum | cksum)
+	# The install root is compiled in (MKFB_ROOT: paths.h, stdbuf's
+	# library), so a build for another root starts again too.
+	sum=$({ cd "$top" && find compat mk patches -type f | LC_ALL=C sort |
+	    xargs cksum; echo "root=$root"; } | cksum)
 	old=$(cat "$objdir/.inputs" 2>/dev/null || true)
 	[ "$sum" = "$old" ] && return 0
 	if [ -n "$old" ]; then
@@ -525,8 +535,19 @@ op_build()
 	op_tools
 	logdir=$objdir/logs/$g
 	run mkdir -p "$logdir"
-	libs=$(group_dirs "$g" | grep '^lib/' || true)
-	progs=$(group_dirs "$g" | grep -v '^lib/' || true)
+	# Static libraries go to the stage first; the shared ones are
+	# built and installed with the programs.
+	libs= progs=
+	for d in $(group_dirs "$g"); do
+		case $d in
+		lib/*)	case " $shared_libs " in
+			*" $d "*)	progs="$progs $d" ;;
+			*)		libs="$libs $d" ;;
+			esac ;;
+		*)	progs="$progs $d" ;;
+		esac
+	done
+	progs=$(printf '%s\n' $progs)
 	for d in $libs; do
 		note "stage: $d"
 		mk "$d" -j "$jobs" MK_MAN=no all > "$logdir/$(echo "$d" | tr / _).log" 2>&1 ||

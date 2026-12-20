@@ -26,9 +26,16 @@
 # mkfreebase: build a FreeBSD library for another system, static only.
 # FreeBSD's libraries are linked into the programs and never installed,
 # so that they cannot clash with the host's libraries of the same name
-# (glibc has a libutil, for one).
+# (glibc has a libutil, for one).  The exceptions are the libraries
+# that programs load at run time (build.sh's shared_libs, passed as
+# MKFB_SHARED_LIBS): they are built shared as well, as on FreeBSD, and
+# installed below the install root.
 
 .include "mkfb.pre.mk"
+.if ${MKFB_SHARED_LIBS:U:M${RELDIR:U}} == ""
 NO_PIC=		yes
+.else
+_MKFB_SHARED=	yes
+.endif
 .include "${MKFB_FREEBSD_MK}/bsd.lib.mk"
 .include "mkfb.post.mk"

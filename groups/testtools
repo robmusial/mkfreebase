@@ -4,10 +4,9 @@
 # them and installs them below the test root only; they are not
 # installed below the install root until their own groups are done.
 #
-# Not here yet: nc (needs libipsec and libstats) and stdbuf (needs the
-# shared library libstdbuf, which LD_PRELOAD loads).  daemon is left
-# out as well: the only test that calls it (ls's F_flag) also needs
-# nc and pkill.
+# Not here yet: nc (needs libipsec and libstats).  daemon is left out
+# as well: the only test that calls it (ls's F_flag) also needs nc and
+# pkill.  stdbuf, which uniq's tests call, is in the coreutils group.
 
 lib/libnetbsd
 lib/libopenbsd

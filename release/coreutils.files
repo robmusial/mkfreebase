@@ -125,6 +125,7 @@ lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
 lib/libsbuf/
+lib/libstdbuf/
 lib/libutil/*
 lib/libxo/libxo/
 libexec/*
@@ -200,6 +201,7 @@ usr.bin/seq/
 usr.bin/sort/
 usr.bin/split/
 usr.bin/stat/
+usr.bin/stdbuf/
 usr.bin/tail/
 usr.bin/tee/
 usr.bin/tests/

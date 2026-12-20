@@ -67,7 +67,10 @@ CFLAGS+=	-I${.CURDIR}
 # FreeBSD's tools/build (libegacy) is built as FreeBSD builds it, with
 # its cross-build headers only: it comes before the feature tests and
 # the compatibility library, and its functions use the host's types.
-.if ${_MKFB_RELDIR} != "tools/build"
+# So is a shared library (mk/bsd.lib.mk): it is loaded into the host's
+# programs, where only the host's C library is, not libmkfb's
+# functions that the compatibility headers rename calls to.
+.if ${_MKFB_RELDIR} != "tools/build" && !defined(_MKFB_SHARED)
 CFLAGS+=	-I${MKFB_TOP}/compat/include/${_MKFB_OS} \
 		-I${MKFB_TOP}/compat/include/common
 .endif
@@ -158,6 +161,19 @@ DPADD+=		${MKFB_STAGE}/usr/lib/libmkfb.a ${MKFB_STAGE}/usr/lib/libegacy.a
 # takes LDLIBS; they see the same headers, so they need the same
 # libraries.
 LDLIBS+=	-lmkfb -legacy
+.endif
+
+# A shared library on macOS: FreeBSD's bsd.lib.mk links it with GNU
+# ld's options (-soname, --fatal-warnings, --warn-shared-textrel),
+# which Apple's linker does not take; mk/darwin-shlib-ld.sh gives it
+# Apple's equivalents.  _LD is read when the rule runs, so setting it
+# here, after bsd.lib.mk, is enough.
+# install -s runs strip(1), and Apple's strip refuses a dynamic library
+# without -x; the link already leaves the local symbols out (-Wl,-x),
+# so the library is installed as linked.
+.if defined(_MKFB_SHARED) && ${_MKFB_OS} == "darwin"
+_LD:=		sh ${MKFB_TOP}/mk/darwin-shlib-ld.sh ${_LD}
+STRIP=
 .endif
 
 # The host's archiver, not one for another target that may come first

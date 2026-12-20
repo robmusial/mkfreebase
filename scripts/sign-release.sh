@@ -25,9 +25,9 @@
 #!/bin/sh
 #
 # sign-release.sh: sign a release made by mkrelease.sh (roadmap step
-# 20) with the owner's GnuPG key, which is on a hardware token: the
-# token must be present.  Writes a detached, ASCII-armoured signature
-# (.asc) for the tarball and for the checksum file, and checks both.
+# 20) with the owner's GnuPG key (-u, or gpg's default key).  Writes a
+# detached, ASCII-armoured signature (.asc) for the tarball and for
+# the checksum file, and checks both.
 #
 # Usage: sign-release.sh [-u keyid] file ...
 
