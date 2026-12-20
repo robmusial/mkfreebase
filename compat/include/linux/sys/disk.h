@@ -40,5 +40,16 @@
 #ifndef DIOCGSECTORSIZE
 #define	DIOCGSECTORSIZE	BLKSSZGET
 #endif
+/*
+ * The firmware's geometry, which Linux does not give through these
+ * requests: FreeBSD's numbers, which fail on Linux, as they fail on a
+ * FreeBSD device without one (newfs_msdos then takes a default).
+ */
+#ifndef DIOCGFWSECTORS
+#define	DIOCGFWSECTORS	_IOR('d', 130, u_int)
+#endif
+#ifndef DIOCGFWHEADS
+#define	DIOCGFWHEADS	_IOR('d', 131, u_int)
+#endif
 
 #endif /* !_MKFB_LINUX_SYS_DISK_H_ */

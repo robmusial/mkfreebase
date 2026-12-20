@@ -40,7 +40,8 @@ SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_f
 		err.c strerror.c stat.c termios.c extattr.c funopen.c getpwent_r.c opath.c \
 		stdbuf_env.c strtol.c \
 		ppoll.c procdesc.c recallocarray.c darwin_open.c \
-		devfd.c crypt.c darwin_stat.c setproctitle.c gai_strerror.c
+		devfd.c crypt.c darwin_stat.c setproctitle.c gai_strerror.c \
+		c_locale.c ypdomain.c
 
 # FreeBSD's regex(3), libc's build (compat/include/common/regex.h).
 .PATH:		${SRCTOP}/lib/libc/regex
@@ -60,6 +61,7 @@ mkfb_errlst.c: ${.CURDIR}/errlst.awk ${SRCTOP}/sys/sys/errno.h \
 # From FreeBSD's C library and libutil, unchanged, where the host
 # lacks them.
 .PATH:		${SRCTOP}/lib/libc/gen ${SRCTOP}/lib/libutil
+SRCS+=		disklabel.c
 .if ${.MAKE.OS} == "Linux"
 SRCS+=		getbsize.c
 # FreeBSD's dirname(3), basename(3) and mkstemp(3) family, under the
@@ -70,6 +72,8 @@ SRCS+=		basename.c dirname.c
 # FreeBSD's scandir(3) family for libmkfb's struct dirent
 # (compat/include/linux/dirent.h).
 SRCS+=		scandir.c
+SRCS+=		fmtcheck.c
+CFLAGS.fmtcheck.c+=	'-D__weak_reference(sym,alias)=' -D__fmtcheck=fmtcheck
 .PATH:		${SRCTOP}/lib/libc/string
 SRCS+=		strnstr.c
 SRCS+=		readpassphrase.c

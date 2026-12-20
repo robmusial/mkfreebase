@@ -270,6 +270,33 @@ procctl(int idtype, id_t id, int cmd, void *data)
 		return (reap_status(data));
 	case PROC_REAP_KILL:
 		return (reap_kill(data));
+	case PROC_NO_NEW_PRIVS_CTL:
+		/* As FreeBSD's kernel: it can be set, never cleared. */
+		if (*(int *)data != PROC_NO_NEW_PRIVS_ENABLE) {
+			errno = EINVAL;
+			return (-1);
+		}
+#ifdef __linux__
+		return (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0));
+#else
+		errno = ENOSYS;
+		return (-1);
+#endif
+	case PROC_NO_NEW_PRIVS_STATUS:
+#ifdef __linux__
+		{
+			int r;
+
+			if ((r = prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0)) == -1)
+				return (-1);
+			*(int *)data = r ? PROC_NO_NEW_PRIVS_ENABLE :
+			    PROC_NO_NEW_PRIVS_DISABLE;
+			return (0);
+		}
+#else
+		*(int *)data = PROC_NO_NEW_PRIVS_DISABLE;
+		return (0);
+#endif
 	default:
 		errno = EINVAL;
 		return (-1);

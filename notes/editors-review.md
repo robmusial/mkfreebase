@@ -1,0 +1,31 @@
+# The editors group
+
+Built 2026-12-20 on the Fedora workstation and the MacBook. The group
+is `groups/editors`: FreeBSD's editors, its pager and the manual.
+
+## Contents
+
+vi (nvi, with ex, view, nex, nview), ee (ree, edit), less (more,
+zless, lesspipe.sh) and lessecho, man (manpath), mandoc (whatis,
+apropos, makewhatis), grdc and resizewin. They link the host's
+ncurses (decided 2026-12-19). FreeBSD 15.2's tabs is ncurses' and is
+left out with ncurses.
+
+## What the group needed
+
+- **grdc:** FreeBSD's `CLOCK_REALTIME_FAST` and the other `_FAST`
+  and `_PRECISE` clock ids (`compat/include/common/time.h`).
+- **resizewin:** `<sys/tty.h>`, for the window size.
+- **vi's message catalog** is collected by a helper program that a
+  directory without a program builds; it links libmkfb too.
+- **mandoc** needs FreeBSD's libopenbsd and is compiled with
+  incompatible pointer types as warnings, as nmtree is.
+- **man** (a recorded patch): its own paths below the install root,
+  and the machine from uname(1), since FreeBSD's sysctl(8) is not
+  built.
+- The recorded cases format pages with `.Os mkfreebase`: mandoc puts
+  the system's name and release in the footer otherwise.
+
+## Test results
+
+See the end of this file for the numbers of the latest run.

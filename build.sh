@@ -517,9 +517,31 @@ op_stage_base()
 # copied unchanged into the object directory as well.  (A patched C
 # source finds the directory's headers through -I${.CURDIR},
 # mk/mkfb.post.mk.)
+# patch_source dir file: the FreeBSD file that patches/dir/file.patch
+# changes: dir's own, or one that dir's Makefile reaches through
+# .PATH (usr.bin/tftp builds libexec/tftpd's sources).
+patch_source()
+{
+	local d=$1 f=$2 p
+	if [ -f "$src/$d/$f" ]; then
+		echo "$src/$d/$f"
+		return 0
+	fi
+	for p in $("$wrapper" -C "$src/$d" -V '${.PATH}' 2>/dev/null); do
+		case $p in
+		/*)	;;
+		*)	continue ;;
+		esac
+		[ -f "$p/$f" ] || continue
+		echo "$p/$f"
+		return 0
+	done
+	echo "$src/$d/$f"
+}
+
 apply_patches()
 {
-	local d=$1 p f obj rp hdr=
+	local d=$1 p f obj orig rp hdr=
 	[ -d "$top/patches/$d" ] || return 0
 	obj=$("$wrapper" -C "$src/$d" -V '${.OBJDIR}') || return 1
 	run mkdir -p "$obj"
@@ -530,18 +552,19 @@ apply_patches()
 		case $f in
 		*.h)	hdr=1 ;;
 		esac
+		orig=$(patch_source "$d" "$f")
 		if [ -f "$obj/$f" ] && [ ! "$p" -nt "$obj/$f" ] &&
-		    [ ! "$src/$d/$f" -nt "$obj/$f" ]; then
+		    [ ! "$orig" -nt "$obj/$f" ]; then
 			continue
 		fi
-		{ run patch -s -f -o "$obj/$f.new" "$src/$d/$f" < "$p" &&
+		{ run patch -s -f -o "$obj/$f.new" "$orig" < "$p" &&
 		    run sed "s|@MKFB_ROOT@|$rp|g" "$obj/$f.new" > "$obj/$f.sub" &&
 		    run mv -f "$obj/$f.sub" "$obj/$f"; } ||
 		    { rm -f "$obj/$f.new" "$obj/$f.sub"
 		    die "patch $p does not apply"; }
 		rm -f "$obj/$f.new"
 		# The copy keeps the original's mode (a script).
-		[ ! -x "$src/$d/$f" ] || chmod +x "$obj/$f"
+		[ ! -x "$orig" ] || chmod +x "$obj/$f"
 	done
 	[ -n "$hdr" ] || return 0
 	for f in "$src/$d"/*.c "$src/$d"/*.h; do
@@ -565,7 +588,8 @@ op_check_patches()
 		d=$(dirname "$rel")
 		f=$(basename "$rel" .patch)
 		n=$((n + 1))
-		if patch -s -f -o "$tmp/out" "$src/$d/$f" < "$top/patches/$rel" \
+		if patch -s -f -o "$tmp/out" "$(patch_source "$d" "$f")" \
+		    < "$top/patches/$rel" \
 		    > "$tmp/log" 2>&1; then
 			echo "ok $d/$f"
 		else
@@ -585,6 +609,21 @@ group_dirs()
 	local f=$top/groups/$1
 	[ -f "$f" ] || die "unknown group: $1 (see list-groups)"
 	sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f"
+}
+
+# static_libs group: the group's libraries that are staged, not
+# installed (all but the shared ones, MKFB_SHARED_LIBS).
+static_libs()
+{
+	local d
+	for d in $(group_dirs "$1"); do
+		case $d in
+		lib/*)	case " $shared_libs " in
+			*" $d "*) ;;
+			*)	echo "$d" ;;
+			esac ;;
+		esac
+	done
 }
 
 # build group: stage the group's static libraries, then build its
@@ -697,7 +736,51 @@ op_install()
 			mk "$d" DESTDIR="$dest" install > /dev/null
 		fi
 	done
+	# The data files (FILES) of the static libraries, such as
+	# libmagic's magic database, which the programs read; the
+	# libraries themselves are linked into the programs.
+	for d in $(static_libs "$g"); do
+		if [ -n "$metalog" ]; then
+			mk "$d" DESTDIR="$dest" -DNO_ROOT METALOG="$dest/METALOG" \
+			    MK_INSTALL_AS_USER=no \
+			    INSTALL="$tooldir/bin/install -U -M $dest/METALOG -D $dest" \
+			    installfiles installconfig > /dev/null
+		else
+			mk "$d" DESTDIR="$dest" installfiles > /dev/null
+		fi
+	done
 	[ -n "$metalog" ] || install_configs "$g" "$dest" "$results"
+	script_shells "$dest"
+}
+
+# script_shells dest: below an install root other than /, FreeBSD's
+# scripts that start with #!/bin/sh run with the root's FreeBSD sh
+# (from the coreutils group), as they do with /bin/sh on FreeBSD;
+# the host's /bin/sh is another shell.  Nothing changes until the
+# root has bin/sh, and a script that names another interpreter is
+# left alone.
+script_shells()
+{
+	local dest=$1 f l sh
+	[ "$root" != / ] && [ -x "$dest/bin/sh" ] || return 0
+	[ -z "$dryrun" ] || return 0
+	sh=${root%/}/bin/sh
+	find "$dest" -type f -perm -u+x ! -name '*.core' | while IFS= read -r f; do
+		IFS= read -r l < "$f" 2>/dev/null || continue
+		case $l in
+		'#!/bin/sh'|'#!/bin/sh '*|'#! /bin/sh'|'#! /bin/sh '*) ;;
+		*)	continue ;;
+		esac
+		if [ -w "$f" ]; then
+			sed "1s|^#! */bin/sh|#!$sh|" "$f" > "$f.mkfb" &&
+			    cat "$f.mkfb" > "$f"
+		else
+			chmod u+w "$f" &&
+			    sed "1s|^#! */bin/sh|#!$sh|" "$f" > "$f.mkfb" &&
+			    cat "$f.mkfb" > "$f" && chmod u-w "$f"
+		fi
+		rm -f "$f.mkfb"
+	done
 }
 
 # install_configs group dest results: the configuration files of the
@@ -715,7 +798,7 @@ install_configs()
 	# installconfig targets write into (var/db/services.db).
 	mtree_dirs BSD.root.dist "$cstage"
 	mtree_dirs BSD.var.dist "$cstage/var"
-	for d in $(sed -n 's/^ok //p' "$results"); do
+	for d in $(sed -n 's/^ok //p' "$results") $(static_libs "$g"); do
 		mk "$d" DESTDIR="$cstage" installconfig > /dev/null
 	done
 	[ -n "$dryrun" ] && return 0

@@ -362,7 +362,44 @@ As the owner stated them on 2026-12-19:
     the host's (`compat/override/compat/perror_errnum.h`);
   - **pwait is left out:** it waits for any process with kqueue's
     `EVFILT_PROC`, and Linux gives the exit status only of a child.
-    It returns when the kernels can be matched.
+    It returns when the kernels can be matched;
+  - **the groups after miscutils** (2026-12-20): devtools (lex,
+    yacc, rpcgen, ctags, indent, dtc, the catalog and string tools,
+    and FreeBSD's make with `share/mk`), editors (vi, ee, less, man
+    and mandoc, grdc, resizewin), nettools (fetch, ftp, nc, finger,
+    whois, getaddrinfo, tcpdchk and tcpdmatch), sysutils (image and
+    file system tools, zic and zdump, bsdiff, chroot, mknod and the
+    small administration tools that work on files) and commutils
+    (mail, from, msgs, write, wall, last, lastlogin, logins, chat,
+    ssh-copy-id). Each group file names what it leaves out and why.
+    Left out across them: the programs that need FreeBSD's kernel
+    interfaces (ps, ifconfig, mount, sysctl and the like); the
+    imports CLAUDE.md excludes and the programs that need them
+    (telnet and bsddialog need ncurses' terminfo library); the ELF
+    tools elfdump, elfctl and brandelf, as toolchain; pwd_mkdb and
+    pw, which rewrite FreeBSD's account databases; at, whose jobs
+    need FreeBSD's cron; locale, localedef and iconv, which read
+    and write the C library's own locale and converter data;
+  - **FreeBSD's C locale on Linux:** every byte is a character in
+    FreeBSD's C and POSIX locales (the "NONE" encoding); glibc's
+    are ASCII and reject the bytes 0x80 to 0xff, so rev, expand,
+    libmagic's regular expressions and others failed with "Illegal
+    byte sequence" where FreeBSD reads the bytes. libmkfb's
+    multibyte conversions behave as FreeBSD's in glibc's ASCII
+    locale and are glibc's in every other (`compat/c_locale.c`);
+  - **file uses FreeBSD's libmagic and magic database,** below the
+    install root, not the host's libmagic, so that it names types as
+    FreeBSD does. The data files (`FILES`) of a group's static
+    libraries are installed; the libraries are not;
+  - **FreeBSD's make** is installed as make and bmake, and reads
+    the system makefiles of `share/mk` below the install root, as
+    FreeBSD's reads `/usr/share/mk`;
+  - **bspatch is built without its Capsicum sandbox**
+    (`WITHOUT_CAPSICUM`, in its own source): it calls `cap_enter(2)`
+    itself and exits when it fails, which it does on every host;
+  - **nc is built without IPsec** and FreeBSD's statistics library
+    is not built (`WITHOUT_STATS`): both need kernel interfaces the
+    hosts lack.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".

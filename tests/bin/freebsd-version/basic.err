@@ -1,0 +1,2 @@
+Illegal option -x
+usage: freebsd-version [-kru] [-j jail]

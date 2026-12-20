@@ -26,7 +26,14 @@
  */
 
 /*
- * mkfreebase: FreeBSD's <sys/disklabel.h> describes FreeBSD's disk
- * labels.  dd(1) includes it and uses nothing from it on other
- * systems.
+ * mkfreebase: FreeBSD's <sys/disklabel.h>, FreeBSD's disk labels.
+ * newfs_msdos(8) describes the geometry of an image file in a struct
+ * disklabel; its ioctls fail on other systems' devices.
+ * getdiskbyname(3) is FreeBSD's (compat/Makefile).
  */
+#ifndef _MKFB_SYS_DISKLABEL_H_
+#define	_MKFB_SYS_DISKLABEL_H_
+
+#include "../../../../upstream/freebsd/sys/sys/disklabel.h"
+
+#endif /* !_MKFB_SYS_DISKLABEL_H_ */

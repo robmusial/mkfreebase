@@ -94,3 +94,29 @@ __END_DECLS
 #endif /* !__cplusplus */
 
 #endif
+
+/*
+ * The multibyte conversions of FreeBSD's C locale, in which every
+ * byte is a character (compat/c_locale.c).
+ */
+#if !defined(_MKFB_LINUX_STDLIB_MB_H_) && !defined(MKFB_MB_REAL) && \
+    !defined(__cplusplus) && defined(__GLIBC__)
+#define	_MKFB_LINUX_STDLIB_MB_H_
+__BEGIN_DECLS
+int	mkfb_mblen(const char *, size_t);
+size_t	mkfb_mbstowcs(wchar_t * __restrict, const char * __restrict, size_t);
+int	mkfb_mbtowc(wchar_t * __restrict, const char * __restrict, size_t);
+size_t	mkfb_wcstombs(char * __restrict, const wchar_t * __restrict, size_t);
+int	mkfb_wctomb(char *, wchar_t);
+__END_DECLS
+#undef	mblen
+#undef	mbstowcs
+#undef	mbtowc
+#undef	wcstombs
+#undef	wctomb
+#define	mblen		mkfb_mblen
+#define	mbstowcs	mkfb_mbstowcs
+#define	mbtowc		mkfb_mbtowc
+#define	wcstombs	mkfb_wcstombs
+#define	wctomb		mkfb_wctomb
+#endif

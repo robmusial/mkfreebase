@@ -1,0 +1,5 @@
+usage: mknod name
+       mknod name [b | c] major minor [owner:group]
+mknod: node must be type 'b' or 'c'
+usage: mknod name
+       mknod name [b | c] major minor [owner:group]

@@ -1,0 +1,24 @@
+warning: inetd.conf, line 1: /usr/libexec/ftpd: not found: No such file or directory
+Using network configuration file: inetd.conf
+
+>>> Rule hosts.allow line 1:
+daemons:  ALL
+clients:  127.0.0.1
+option:   allow 
+access:   granted
+
+>>> Rule hosts.allow line 2:
+daemons:  fingerd
+warning: hosts.allow, line 2: fingerd: no such process name in inetd.conf
+clients:  .example.org
+option:   deny 
+access:   denied
+
+>>> Rule hosts.deny line 1:
+daemons:  ALL
+clients:  ALL
+access:   denied
+0
+warning: inetd.conf, line 1: /usr/libexec/ftpd: not found: No such file or directory
+error: hosts.allow, line 1: bad option name: "bogus"
+0

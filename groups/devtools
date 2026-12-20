@@ -29,11 +29,14 @@
 # and the message catalog and string tools.  The compiler, linker and
 # binutils are out of scope (CLAUDE.md).
 #
-# Not here yet: FreeBSD's make (bmake as /usr/bin/make), which needs
-# FreeBSD's share/mk installed and would stand before the host's make
-# in PATH; libl and liby, which are libraries to install, not
+# FreeBSD's make is bmake, installed as make and bmake, with FreeBSD's
+# share/mk below the install root as its system makefiles.
+#
+# Not here yet: libl and liby, which are libraries to install, not
 # programs.
 
+share/mk
+usr.bin/bmake		# make
 usr.bin/ctags
 usr.bin/dtc
 usr.bin/gencat

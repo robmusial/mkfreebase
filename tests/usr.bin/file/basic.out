@@ -1,0 +1,20 @@
+text: ASCII text
+empty: empty
+script: POSIX shell script, ASCII text executable
+prog.c: C source, ASCII text
+doc.pdf: PDF document, version 1.4
+img.png: PNG image data, 1 x 1, 8-bit/color RGB, non-interlaced
+utf8: Unicode text, UTF-8 text
+latin: Non-ISO extended-ASCII text
+text.gz: gzip compressed data, from Unix, original size modulo 2^32 6
+dir: directory
+link: symbolic link to text
+ASCII text
+text:    text/plain; charset=us-ascii
+utf8:    text/plain; charset=utf-8
+text.gz: application/gzip; charset=binary
+img.png: image/png
+link: ASCII text
+text.gz: ASCII text (gzip compressed data, from Unix, original size modulo 2^32 6)
+nosuch: cannot open `nosuch' (No such file or directory)
+0

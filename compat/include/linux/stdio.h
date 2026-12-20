@@ -35,6 +35,11 @@
 
 #include <sys/types.h>
 
+/* FILE is declared, as FreeBSD's <stdio.h> says (tcp_wrappers' tcpd.h). */
+#ifndef _STDFILE_DECLARED
+#define	_STDFILE_DECLARED
+#endif
+
 __BEGIN_DECLS
 FILE	*funopen(const void *, int (*)(void *, char *, int),
 	    int (*)(void *, const char *, int), off_t (*)(void *, off_t, int),
@@ -58,6 +63,12 @@ __END_DECLS
  * sys_errlist[] and sys_nerr, which the GNU C library removed in 2.32
  * (compat/errlst.awk): FreeBSD's messages by the host's numbers.
  */
+__BEGIN_DECLS
+/* FreeBSD's fmtcheck(3), from its C library (compat/Makefile). */
+const char	*fmtcheck(const char *, const char *)
+		    __attribute__((__format_arg__(2)));
+__END_DECLS
+
 __BEGIN_DECLS
 extern const char *const	mkfb_sys_errlist[];
 extern const int		mkfb_sys_nerr;

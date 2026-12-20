@@ -35,6 +35,8 @@
 lib/libnetbsd
 lib/libopenbsd
 lib/libcalendar
+lib/libmagic		# with FreeBSD's magic database, for file
+lib/libxo/libxo
 
 bin/domainname
 bin/uuidgen
@@ -46,6 +48,7 @@ usr.bin/caesar		# rot13
 usr.bin/calendar
 usr.bin/cap_mkdb
 usr.bin/enigma
+usr.bin/file
 usr.bin/file2c
 usr.bin/fortune/fortune
 usr.bin/fortune/strfile
@@ -76,3 +79,4 @@ usr.bin/ts
 usr.bin/units
 usr.bin/whereis
 usr.bin/which
+usr.bin/xo

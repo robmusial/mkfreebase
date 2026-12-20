@@ -33,16 +33,26 @@
 # account databases and, as root, rewrites /etc/passwd from a
 # master.passwd the hosts do not use; certctl, which manages the trust
 # store in /etc/ssl that the host's OpenSSL also reads.
+#
+# Not here yet: newsyslog, which needs FreeBSD's glob(3) (gl_matchc,
+# and the collation of the C library's locales for ranges); pw, which
+# rebuilds the account databases with pwd_mkdb.
 
 lib/libnetbsd
 lib/libopenbsd
 lib/libsbuf
 
+bin/freebsd-version
+sbin/fsck_msdosfs
+sbin/mknod
+sbin/newfs_msdos
 usr.bin/bsdiff		# bspatch
 usr.bin/etdump
 usr.bin/mkimg
+usr.bin/mkuzip
 usr.bin/vtfontcvt
 usr.sbin/chkgrp
+usr.sbin/chroot
 usr.sbin/ckdist
 usr.sbin/crunch		# crunchgen, crunchide
 usr.sbin/fifolog	# fifolog_create, fifolog_writer, fifolog_reader

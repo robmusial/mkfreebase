@@ -1,0 +1,16 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: bin/freebsd-version/freebsd-version.sh.in
+Same license as the file it changes.
+
+freebsd-version -r prints the running kernel's release with
+sysctl(8)'s kern.osrelease, which other kernels do not have, and the
+host's sysctl, not FreeBSD's, is the one found.  uname -r prints the
+same value on FreeBSD (uname(3) reads kern.osrelease) and the host's
+release elsewhere.
+
+--- a/bin/freebsd-version/freebsd-version.sh.in
++++ b/bin/freebsd-version/freebsd-version.sh.in
+@@ -75,3 +75,3 @@
+ running_version() {
+-	sysctl -n kern.osrelease
++	uname -r
+ }

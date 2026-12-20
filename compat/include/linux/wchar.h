@@ -95,3 +95,46 @@ __END_DECLS
 #define	wprintf		mkfb_wprintf
 
 #endif
+
+/*
+ * The multibyte conversions of FreeBSD's C locale, in which every
+ * byte is a character (compat/c_locale.c).
+ */
+#if !defined(_MKFB_LINUX_WCHAR_MB_H_) && !defined(MKFB_MB_REAL) && \
+    !defined(__cplusplus) && defined(__GLIBC__)
+#define	_MKFB_LINUX_WCHAR_MB_H_
+__BEGIN_DECLS
+size_t	mkfb_mbrlen(const char * __restrict, size_t, mbstate_t * __restrict);
+size_t	mkfb_mbrtowc(wchar_t * __restrict, const char * __restrict, size_t,
+	    mbstate_t * __restrict);
+size_t	mkfb_mbsnrtowcs(wchar_t * __restrict, const char ** __restrict,
+	    size_t, size_t, mbstate_t * __restrict);
+size_t	mkfb_mbsrtowcs(wchar_t * __restrict, const char ** __restrict,
+	    size_t, mbstate_t * __restrict);
+size_t	mkfb_wcrtomb(char * __restrict, wchar_t, mbstate_t * __restrict);
+size_t	mkfb_wcsnrtombs(char * __restrict, const wchar_t ** __restrict,
+	    size_t, size_t, mbstate_t * __restrict);
+size_t	mkfb_wcsrtombs(char * __restrict, const wchar_t ** __restrict,
+	    size_t, mbstate_t * __restrict);
+wint_t	mkfb_btowc(int);
+int	mkfb_wctob(wint_t);
+__END_DECLS
+#undef	mbrlen
+#undef	mbrtowc
+#undef	mbsnrtowcs
+#undef	mbsrtowcs
+#undef	wcrtomb
+#undef	wcsnrtombs
+#undef	wcsrtombs
+#undef	btowc
+#undef	wctob
+#define	mbrlen		mkfb_mbrlen
+#define	mbrtowc		mkfb_mbrtowc
+#define	mbsnrtowcs	mkfb_mbsnrtowcs
+#define	mbsrtowcs	mkfb_mbsrtowcs
+#define	wcrtomb		mkfb_wcrtomb
+#define	wcsnrtombs	mkfb_wcsnrtombs
+#define	wcsrtombs	mkfb_wcsrtombs
+#define	btowc		mkfb_btowc
+#define	wctob		mkfb_wctob
+#endif

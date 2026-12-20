@@ -1,0 +1,34 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/tftp/main.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (ss_len, sin_len),
+which Linux's do not.  tftp(1) passes the peer's address length to
+sendto(2) and bind(2) from ss_len; here it is ss_len where the
+system has it (SIN6_LEN is defined) and the length of the address
+family's structure elsewhere, and the lengths are set only where the
+field exists.
+
+--- a/usr.bin/tftp/main.c
++++ b/usr.bin/tftp/main.c
+@@ -64,2 +64,13 @@
+ 
++/*
++ * mkfreebase: the length of a socket address, which FreeBSD keeps in
++ * ss_len and other systems do not have.
++ */
++#ifdef SIN6_LEN
++#define	SS_LEN(ss)	((ss)->ss_len)
++#else
++#define	SS_LEN(ss)	((ss)->ss_family == AF_INET6 ?			\
++	sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in))
++#endif
++
+ #define	TIMEOUT		5		/* secs between rexmt's */
+@@ -307,4 +318,6 @@
+ 		peer_sock.ss_family = res->ai_family;
++#ifdef SIN6_LEN
+ 		peer_sock.ss_len = res->ai_addrlen;
+-		if (bind(peer, (struct sockaddr *)&peer_sock, peer_sock.ss_len) < 0) {
++#endif
++		if (bind(peer, (struct sockaddr *)&peer_sock, SS_LEN(&peer_sock)) < 0) {
+ 			cause = "bind";

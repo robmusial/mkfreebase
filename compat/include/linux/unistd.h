@@ -47,6 +47,16 @@ int	mkfb_fchown(int, uid_t, gid_t);
 __END_DECLS
 #undef	fchown
 #define	fchown		mkfb_fchown
+
+/*
+ * Linux reports an unset NIS domain name as "(none)", FreeBSD as an
+ * empty string (compat/ypdomain.c).
+ */
+__BEGIN_DECLS
+int	mkfb_getdomainname(char *, int);
+__END_DECLS
+#undef	getdomainname
+#define	getdomainname	mkfb_getdomainname
 #endif
 
 #endif /* !_MKFB_LINUX_UNISTD_H_ */

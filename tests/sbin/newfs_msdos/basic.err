@@ -1,0 +1,2 @@
+newfs_msdos: 1017 clusters too few clusters for FAT16, need 4085
+newfs_msdos: 13: bad FAT type

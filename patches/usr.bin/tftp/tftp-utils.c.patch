@@ -1,0 +1,18 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: libexec/tftpd/tftp-utils.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (ss_len, sin_len),
+which Linux's do not.  tftp(1) passes the peer's address length to
+sendto(2) and bind(2) from ss_len; here it is ss_len where the
+system has it (SIN6_LEN is defined) and the length of the address
+family's structure elsewhere, and the lengths are set only where the
+field exists.  usr.bin/tftp builds this file through .PATH.
+
+--- a/libexec/tftpd/tftp-utils.c
++++ b/libexec/tftpd/tftp-utils.c
+@@ -102,3 +102,5 @@
+ 	sin4->sin_family = AF_INET;
++#ifdef SIN6_LEN
+ 	sin4->sin_len = sizeof(struct sockaddr_in);
++#endif
+ }

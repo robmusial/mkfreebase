@@ -87,10 +87,19 @@ done |
 	print out
     }' | sort -u |
     # A name of an object directory that is no file in FreeBSD's
-    # directory is an object or a generated source: it has no original.
+    # directory is a patched copy of a file that the directory reaches
+    # through .PATH, whose patch names it ("--- a/<path>"), or an
+    # object or a generated source, which has no original.
     while read -r f; do
-	[ ! -f "$top/$f" ] || printf '%s\n' "$f"
-    done > "$tmp.files"
+	if [ -f "$top/$f" ]; then
+		printf '%s\n' "$f"
+		continue
+	fi
+	p=$top/patches/${f#"${src#"$top"/}"/}.patch
+	[ -f "$p" ] || continue
+	o=$(sed -n 's|^--- a/||p' "$p" | head -n 1)
+	[ -z "$o" ] || printf '%s/%s\n' "${src#"$top"/}" "$o"
+    done | sort -u > "$tmp.files"
 
 # For each file: "path<TAB>line" for every line of its notice.
 while read -r f; do

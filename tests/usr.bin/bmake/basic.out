@@ -1,0 +1,32 @@
+first: ONE TWO THREE FOUR
+second: two three two 0ne tw0 three f0ur
+for: four
+for: one
+for: three
+for: two
+all: first second
+0
+cond: yes
+0
+one two three four
+two three
+0
+cc
+HOME
+0
+echo first: ONE TWO THREE FOUR
+0
+*** Error code 1
+
+Stop.
+make: stopped making "fail" in HOME
+*** Error code 1 (continuing)
+cond: yes
+
+Stop.
+make: stopped making "fail cond" in HOME
+make: don't know how to make nosuch. Stop
+
+make: stopped making "nosuch" in HOME
+ONE TWO THREE FOUR
+0

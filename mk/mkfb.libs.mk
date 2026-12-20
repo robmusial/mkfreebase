@@ -85,6 +85,11 @@ LDADD_zstd=	-lprivatezstd -lpthread
 .if exists(${MKFB_STAGE}/usr/lib/libfetch.a)
 LDADD_fetch=	-lfetch -lssl -lcrypto -lmd
 .endif
+# FreeBSD's libmagic, with FreeBSD's magic database below the install root,
+# is static: zlib, for compressed files.
+.if exists(${MKFB_STAGE}/usr/lib/libmagic.a)
+LDADD_magic=	-lmagic -lz
+.endif
 # FreeBSD's libipsec is not built (nc is built without IPsec).
 DPADD_ipsec=
 LDADD_ipsec=

@@ -36,8 +36,12 @@
 # GNU coreutils commands with no FreeBSD program are left out:
 # arch, b2sum, basenc, chcon, dir, dircolors, hostid, numfmt, pinky,
 # ptx, runcon, shred, shuf, tac (FreeBSD has tail -r), vdir.
-# chroot and mknod need root and FreeBSD's kernel interfaces; they
-# are classed kernel (notes/userland.md).
+# chroot and mknod are in the sysutils group.
+#
+# FreeBSD's sh is here (2026-12-20), though GNU coreutils has no
+# shell: it runs the scripts of every group, and every other group
+# requires this one.  Installed below a root other than /, scripts
+# that start with #!/bin/sh are given the root's sh (build.sh).
 #
 # usr.bin/w, which also installs uptime, reads the process table
 # through libkvm and FreeBSD's struct kinfo_proc, like ps and top; it
@@ -67,6 +71,7 @@ bin/pwd
 bin/realpath
 bin/rm			# unlink
 bin/rmdir
+bin/sh
 bin/sleep
 bin/stty
 bin/sync

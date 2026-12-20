@@ -1,0 +1,127 @@
+img: 4039 sectors in 4039 FAT12 clusters (512 bytes/cluster)
+BytesPerSec=512 SecPerClust=1 ResSectors=1 FATs=2 RootDirEnts=512 Sectors=4096 Media=0xf0 FATsecs=12 SecPerTrack=63 Heads=255 HiddenSecs=0
+0
+2097152
+           eb  3c  90  42  53  44  34  2e  34  20  20  00  02  01  01  00
+           02  00  02  00  10  f0  0c  00  3f  00  ff  00  00  00  00  00
+           00  00  00  00  00  00  29  78  56  34  12  54  45  53  54  20
+           20  20  20  20  20  20  46  41  54  31  32  20  20  20  fa  31
+           c0  8e  d0  bc  00  7c  fb  8e  d8  e8  00  00  5e  83  c6  19
+           bb  07  00  fc  ac  84  c0  74  06  b4  0e  cd  10  eb  f5  30
+           e4  cd  16  cd  19  0d  0a  4e  6f  6e  2d  73  79  73  74  65
+           6d  20  64  69  73  6b  0d  0a  50  72  65  73  73  20  61  6e
+           79  20  6b  65  79  20  74  6f  20  72  65  62  6f  6f  74  0d
+           0a  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00
+           00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00
+*
+           00  00  00  00  00  00  00  00  00  00  00  00  00  00  55  aa
+** img
+** Phase 1 - Read FAT and checking connectivity
+** Phase 2 - Checking Directories
+** Phase 3 - Checking for Lost Files
+1 files, 2.0 MiB free (4039 clusters)
+0
+1
+** img16
+Invalid signature in boot block: 0000
+8
+** img
+** Phase 1 - Read FAT and checking connectivity
+FAT starts with odd byte sequence (787878)
+Correct? no
+Cluster 4 crossed another chain at 2168
+Truncate? no
+Cluster 5 crossed another chain at 1927
+Truncate? no
+Cluster 6 crossed another chain at 2168
+Truncate? no
+Cluster 7 crossed another chain at 1927
+Truncate? no
+Cluster 8 crossed another chain at 2168
+Truncate? no
+Cluster 9 crossed another chain at 1927
+Truncate? no
+Cluster 10 crossed another chain at 2168
+Truncate? no
+Cluster 11 crossed another chain at 1927
+Truncate? no
+Cluster 12 crossed another chain at 2168
+Truncate? no
+Cluster 13 crossed another chain at 1927
+Truncate? no
+Cluster 14 crossed another chain at 2168
+Truncate? no
+Cluster 15 crossed another chain at 1927
+Truncate? no
+Cluster 16 crossed another chain at 2168
+Truncate? no
+Cluster 17 crossed another chain at 1927
+Truncate? no
+Cluster 18 crossed another chain at 2168
+Truncate? no
+Cluster 19 crossed another chain at 1927
+Truncate? no
+Cluster 20 crossed another chain at 2168
+Truncate? no
+** Phase 2 - Checking Directories
+** Phase 3 - Checking for Lost Files
+Cluster chain starting at 2 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 3 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 4 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 5 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 6 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 8 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 9 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 10 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 11 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 12 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 13 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 14 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 15 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 16 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 17 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 18 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 19 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 20 ends with cluster marked free
+Truncate? no
+Clear? no
+Cluster chain starting at 21 ends with cluster marked free
+Truncate? no
+Clear? no
+1 files, 2.0 MiB free (4019 clusters)
+8
+1

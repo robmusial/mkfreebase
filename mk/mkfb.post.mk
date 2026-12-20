@@ -219,8 +219,11 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tnftp_option.h
 # tip(1)'s two processes signal each other with SIGEMT, which Linux
 # does not have (it is MIPS's and others'); SIGUSR1, which tip does
 # not use, stands in for it.
+# Their modem dialers raise and drop DTR with FreeBSD's TIOCSDTR and
+# TIOCCDTR (compat/override/compat/tip_dtr.h).
 .if ${_MKFB_RELDIR:Musr.bin/tip*} != "" && ${_MKFB_OS} == "linux"
 CFLAGS+=	-DSIGEMT=SIGUSR1
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tip_dtr.h
 .endif
 
 # libdiff's own portability header (contrib/libdiff/compat/include,
@@ -245,7 +248,9 @@ LDADD+=		-lmkfb -legacy ${MKFB_LDADD}
 .if ${_MKFB_OS} == "linux"
 LDADD+=		-lresolv -pthread
 .else
-LDADD+=		-lresolv
+# macOS keeps iconv(3), which FreeBSD's C library has, in libiconv
+# (calendar).
+LDADD+=		-lresolv -liconv
 .endif
 DPADD+=		${MKFB_STAGE}/usr/lib/libmkfb.a ${MKFB_STAGE}/usr/lib/libegacy.a
 # Helper programs that a directory builds and runs during its build
@@ -259,6 +264,46 @@ LDLIBS+=	-lmkfb -legacy
 # (vi's catalog runs dump to collect its messages).
 LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
 LDLIBS+=	-lmkfb -legacy
+.endif
+
+# libmagic builds mkmagic, which compiles the magic database, from its
+# own sources with ${CFLAGS}, ${LDFLAGS} and ${LDADD}: it needs the
+# libraries a program has.
+.if ${_MKFB_RELDIR} == "lib/libmagic"
+LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
+LDADD+=		-lmkfb -legacy
+.endif
+
+# tftp's read_init() has the name of a function in libedit's read.c.
+# FreeBSD links libedit as a shared library, where the program's own
+# definition wins; the static libedit that build.sh stages where the
+# host has none collides with it.  The name is changed in tftp's
+# objects only.
+.if ${_MKFB_RELDIR} == "usr.bin/tftp"
+CFLAGS+=	-Dread_init=mkfb_tftp_read_init
+.endif
+
+# FreeBSD's make finds its system makefiles (sys.mk and the rest) in
+# .../share/mk, then /usr/share/mk (usr.bin/bmake/Makefile.inc); the
+# second is below the install root, where share/mk installs them.
+.if ${_MKFB_RELDIR} == "usr.bin/bmake"
+CFLAGS+=	-U_PATH_DEFSYSPATH \
+		-D_PATH_DEFSYSPATH=\".../share/mk:${MKFB_ROOT}/usr/share/mk\"
+.endif
+
+# libmagic reads its database, /usr/share/misc/magic (MAGICPATH in
+# lib/libmagic/Makefile), which is installed below the install root.
+.if ${_MKFB_RELDIR} == "lib/libmagic"
+CFLAGS+=	-UMAGIC -DMAGIC=\"${MKFB_ROOT}/usr/share/misc/magic\"
+.endif
+
+# tcp_wrappers reads its access tables, /etc/hosts.allow and
+# /etc/hosts.deny, which lib/libwrap/Makefile names; they are below
+# the install root, where libwrap installs hosts.allow.
+.if ${_MKFB_RELDIR} == "lib/libwrap"
+CFLAGS+=	-UHOSTS_ALLOW -DHOSTS_ALLOW=\"${MKFB_ROOT}/etc/hosts.allow\" \
+		-UHOSTS_DENY -DHOSTS_DENY=\"${MKFB_ROOT}/etc/hosts.deny\"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/wrap_option.h
 .endif
 
 # A shared library on macOS: FreeBSD's bsd.lib.mk links it with GNU
