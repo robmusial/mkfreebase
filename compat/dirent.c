@@ -48,6 +48,7 @@ __opendir2(const char *name, int flags)
 #ifdef __linux__
 
 #include <stdlib.h>
+#include <unistd.h>
 
 struct mkfb_dirent {
 	ino_t		d_ino;
@@ -117,6 +118,30 @@ mkfb_closedir(DIR *dirp)
 			break;
 		}
 	return (closedir(dirp));
+}
+
+/*
+ * FreeBSD's fdclosedir(3).  The GNU C library cannot free a DIR and
+ * keep its descriptor open: the descriptor is duplicated, the
+ * directory closed, and the copy moved back to the same number.
+ */
+int mkfb_fdclosedir(DIR *);
+
+int
+mkfb_fdclosedir(DIR *dirp)
+{
+	int fd, nfd;
+
+	fd = dirfd(dirp);
+	if ((nfd = dup(fd)) == -1)
+		return (-1);
+	(void)mkfb_closedir(dirp);
+	if (dup2(nfd, fd) == -1) {
+		(void)close(nfd);
+		return (-1);
+	}
+	(void)close(nfd);
+	return (fd);
 }
 
 #endif /* __linux__ */

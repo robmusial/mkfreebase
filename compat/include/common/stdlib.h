@@ -49,6 +49,9 @@ char	*devname_r(dev_t, mode_t, char *, int);
 int	qsort_s(void *, size_t, size_t,
 	    int (*)(const void *, const void *, void *), void *);
 #endif
+#ifndef MKFB_HAVE_RECALLOCARRAY
+void	*recallocarray(void *, size_t, size_t, size_t);
+#endif
 #ifndef MKFB_HAVE_FDEVNAME_R
 char	*fdevname(int);
 char	*fdevname_r(int, char *, int);

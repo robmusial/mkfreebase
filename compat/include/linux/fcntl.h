@@ -33,8 +33,14 @@
  * reports for its ENOTCAPABLE.  The calls are renamed only after the
  * GNU C library has declared them.  fstatat(2) is renamed in
  * <sys/stat.h> (compat/stat.c).
+ *
+ * The GNU C library declares splice(2) here with _GNU_SOURCE; FreeBSD
+ * has no such call, and diff(1) has a function of its own of that
+ * name.  The host's declaration is renamed out of the way.
  */
+#define	splice	mkfb_host_splice
 #include_next <fcntl.h>
+#undef	splice
 
 #ifndef _MKFB_LINUX_FCNTL_H_
 #define	_MKFB_LINUX_FCNTL_H_

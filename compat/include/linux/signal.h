@@ -41,4 +41,14 @@
 #define	SIGINFO		SIGPWR
 #endif
 
+/*
+ * Since version 2.34 the GNU C library makes SIGSTKSZ a call of
+ * sysconf(3) with _GNU_SOURCE, so it cannot size an array at file
+ * scope, as GNU diff3's c-stack.c does.  FreeBSD's is a constant,
+ * MINSIGSTKSZ + 32768: 34816 on amd64, which covers the signal frames
+ * of Linux on x86_64 and aarch64.
+ */
+#undef	SIGSTKSZ
+#define	SIGSTKSZ	34816
+
 #endif /* !_MKFB_LINUX_SIGNAL_H_ */

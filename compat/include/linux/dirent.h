@@ -55,4 +55,43 @@ __END_DECLS
 #define	readdir(dirp)	mkfb_readdir(dirp)
 #define	closedir(dirp)	mkfb_closedir(dirp)
 
+/*
+ * FreeBSD's scandir(3) family, from its own scandir.c built for this
+ * struct dirent (compat/Makefile); fdscandir(3) is FreeBSD's only.
+ */
+__BEGIN_DECLS
+int	mkfb_scandir(const char *, struct mkfb_dirent ***,
+	    int (*)(const struct mkfb_dirent *),
+	    int (*)(const struct mkfb_dirent **, const struct mkfb_dirent **));
+int	mkfb_fdscandir(int, struct mkfb_dirent ***,
+	    int (*)(const struct mkfb_dirent *),
+	    int (*)(const struct mkfb_dirent **, const struct mkfb_dirent **));
+int	mkfb_scandirat(int, const char *, struct mkfb_dirent ***,
+	    int (*)(const struct mkfb_dirent *),
+	    int (*)(const struct mkfb_dirent **, const struct mkfb_dirent **));
+int	mkfb_alphasort(const struct mkfb_dirent **,
+	    const struct mkfb_dirent **);
+int	mkfb_versionsort(const struct mkfb_dirent **,
+	    const struct mkfb_dirent **);
+__END_DECLS
+
+/*
+ * The size of an entry with a name of d_namlen bytes, as FreeBSD's
+ * <sys/dirent.h> defines it, for this struct dirent.
+ */
+#define	_GENERIC_DIRSIZ(dp)						\
+	((sizeof(struct mkfb_dirent) - 256) + (((dp)->d_namlen + 1 + 7) & ~7))
+
+/* FreeBSD's fdclosedir(3): free the DIR and return its descriptor. */
+__BEGIN_DECLS
+int	mkfb_fdclosedir(DIR *);
+__END_DECLS
+#define	fdclosedir	mkfb_fdclosedir
+
+#define	scandir		mkfb_scandir
+#define	fdscandir	mkfb_fdscandir
+#define	scandirat	mkfb_scandirat
+#define	alphasort	mkfb_alphasort
+#define	versionsort	mkfb_versionsort
+
 #endif

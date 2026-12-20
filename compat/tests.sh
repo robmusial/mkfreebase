@@ -77,6 +77,8 @@ check MKFB_HAVE_QSORT_S link '#define __STDC_WANT_LIB_EXT1__ 1
 #include <stdlib.h>
 static int c(const void *a, const void *b, void *t) { return 0; }
 int main(void) { int v[2]; return qsort_s(v, 2, sizeof(int), c, 0); }'
+check MKFB_HAVE_RECALLOCARRAY link '#include <stdlib.h>
+int main(void) { return recallocarray(0, 0, 1, 1) == 0; }'
 check MKFB_HAVE_OPENSSL compile '#include <openssl/bn.h>
 int x;'
 # The host's libedit, with the parts FreeBSD's sh uses: histedit.h,

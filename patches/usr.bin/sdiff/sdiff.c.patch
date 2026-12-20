@@ -1,0 +1,20 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/sdiff/sdiff.c
+Same license as the file it changes.
+
+sdiff runs FreeBSD's diff(1), which sdiff.c names as /usr/bin/diff in
+a variable of its own, so no compatibility header can change it.
+Below an install root other than / FreeBSD's diff is below that
+root.  build.sh replaces @MKFB_ROOT@ with the install root, which is
+empty for /, where the path is FreeBSD's again.
+
+--- a/usr.bin/sdiff/sdiff.c
++++ b/usr.bin/sdiff/sdiff.c
+@@ -26,7 +26,7 @@
+ 
+ #include "extern.h"
+ 
+-static char diff_path[] = "/usr/bin/diff";
++static char diff_path[] = "@MKFB_ROOT@/usr/bin/diff";
+ 
+ #define WIDTH 126
+ /*

@@ -105,6 +105,27 @@ socket_errno(int dirfd, const char *path, int fd)
 	return (-1);
 }
 
+/*
+ * With O_NOFOLLOW, a symbolic link as the last component fails with
+ * EMLINK on FreeBSD and with ELOOP on Linux; cmp(1) and others take
+ * EMLINK as the sign that the file is a link.  ELOOP stays for a
+ * loop of links before the last component.
+ */
+static int
+nofollow_errno(int dirfd, const char *path, int flags, int fd)
+{
+	struct stat sb;
+
+	if (fd != -1 || errno != ELOOP || (flags & O_NOFOLLOW) == 0)
+		return (fd);
+	if (fstatat(dirfd, path, &sb, AT_SYMLINK_NOFOLLOW) == 0 &&
+	    S_ISLNK(sb.st_mode))
+		errno = EMLINK;
+	else
+		errno = ELOOP;
+	return (-1);
+}
+
 int
 mkfb_openat(int dirfd, const char *path, int flags, ...)
 {
@@ -117,9 +138,11 @@ mkfb_openat(int dirfd, const char *path, int flags, ...)
 		va_end(ap);
 	}
 	if (flags & O_RESOLVE_BENEATH)
-		return (socket_errno(dirfd, path, openat2_beneath(dirfd, path,
-		    flags & ~O_RESOLVE_BENEATH, mode)));
-	return (socket_errno(dirfd, path, openat(dirfd, path, flags, mode)));
+		return (nofollow_errno(dirfd, path, flags,
+		    socket_errno(dirfd, path, openat2_beneath(dirfd, path,
+		    flags & ~O_RESOLVE_BENEATH, mode))));
+	return (nofollow_errno(dirfd, path, flags,
+	    socket_errno(dirfd, path, openat(dirfd, path, flags, mode))));
 }
 
 int

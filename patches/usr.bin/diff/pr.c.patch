@@ -1,0 +1,21 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/diff/pr.c
+Same license as the file it changes.
+
+diff -l runs FreeBSD's pr(1), which pr.c names as /usr/bin/pr in a
+definition of its own, not from <paths.h>, so no compatibility
+header can change it.  Below an install root other than / FreeBSD's
+pr is below that root.  build.sh replaces @MKFB_ROOT@ with the
+install root, which is empty for /, where the path is FreeBSD's
+again.
+
+--- a/usr.bin/diff/pr.c
++++ b/usr.bin/diff/pr.c
+@@ -41,7 +41,7 @@
+ #include "diff.h"
+ #include "xmalloc.h"
+ 
+-#define _PATH_PR "/usr/bin/pr"
++#define _PATH_PR "@MKFB_ROOT@/usr/bin/pr"
+ 
+ extern char **environ;
+ 

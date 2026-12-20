@@ -47,4 +47,17 @@
 #define	O_DIRECT	0
 #endif
 
+/*
+ * With O_NOFOLLOW, FreeBSD fails on a symbolic link with EMLINK and
+ * macOS with ELOOP (compat/darwin_open.c).  Function-like, so that
+ * struct members named open are left alone; not in C++.
+ */
+#ifndef __cplusplus
+int	mkfb_open(const char *, int, ...);
+int	mkfb_openat(int, const char *, int, ...);
+#undef	open
+#define	open(...)	mkfb_open(__VA_ARGS__)
+#define	openat(...)	mkfb_openat(__VA_ARGS__)
+#endif
+
 #endif /* !_MKFB_DARWIN_FCNTL_H_ */

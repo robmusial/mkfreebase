@@ -39,7 +39,7 @@ SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_f
 		darwin_sysctl.c dirent.c pipe2.c strftime.c wstdio.c \
 		err.c strerror.c stat.c termios.c extattr.c funopen.c getpwent_r.c opath.c \
 		stdbuf_env.c strtol.c \
-		ppoll.c
+		ppoll.c procdesc.c recallocarray.c darwin_open.c
 
 # FreeBSD's regex(3), libc's build (compat/include/common/regex.h).
 .PATH:		${SRCTOP}/lib/libc/regex
@@ -66,6 +66,9 @@ SRCS+=		getbsize.c
 # open(2) flags the host lacks cannot be passed in, so they are zero
 # here, and the link-time warning for mktemp(3) is FreeBSD's only.
 SRCS+=		basename.c dirname.c
+# FreeBSD's scandir(3) family for libmkfb's struct dirent
+# (compat/include/linux/dirent.h).
+SRCS+=		scandir.c
 .PATH:		${SRCTOP}/lib/libc/stdio
 SRCS+=		mktemp.c
 CFLAGS.mktemp.c+=	-DO_SHLOCK=0 -DO_EXLOCK=0 -DO_CLOFORK=0

@@ -56,6 +56,15 @@ int	mkfb_vfwprintf(FILE * __restrict, const wchar_t * __restrict,
 	    va_list);
 int	mkfb_vwprintf(const wchar_t * __restrict, va_list);
 int	mkfb_wprintf(const wchar_t * __restrict, ...);
+/*
+ * FreeBSD's, which the GNU C library lacks (compat/wstdio.c; linked
+ * before libegacy's copy from libbsd, which reads with the host's
+ * fgetwc(3)).  C only: FreeBSD's cross-build <stdio.h> declares it
+ * with __WCHAR_TYPE__, which is not wchar_t in C++.
+ */
+#ifndef __cplusplus
+wchar_t	*fgetwln(FILE * __restrict, size_t * __restrict);
+#endif
 __END_DECLS
 
 #undef	fgetwc

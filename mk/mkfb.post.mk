@@ -139,6 +139,14 @@ CFLAGS.regcomp.c+=	-include ${MKFB_TOP}/compat/override/compat/runelocale.h
 CFLAGS+=	-ftrivial-auto-var-init=zero
 .endif
 
+# GNU diff3 runs FreeBSD's diff(1), which is in the install root; its
+# Makefile names /usr/bin/diff on the command line.  The later
+# definition wins; with the root / the path is FreeBSD's again.
+.if ${_MKFB_RELDIR} == "gnu/usr.bin/diff3"
+CFLAGS+=	-UDEFAULT_DIFF_PROGRAM \
+		-DDEFAULT_DIFF_PROGRAM=\"${MKFB_ROOT}/usr/bin/diff\"
+.endif
+
 # Catch functions the compatibility library lacks at compile time, not
 # as implicit declarations.
 CFLAGS+=	-Werror=implicit-function-declaration -Werror=implicit-int \
