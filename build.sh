@@ -93,7 +93,8 @@ Operations, run in order:
   tools            bootstrap bmake and the build's own tools
   stage            build the compatibility library and FreeBSD's
                    libraries into the stage directory
-  build[=group]    build the group's programs (default group: coreutils)
+  build[=group]    build the group's programs (default group: the
+                   tarball's own, or coreutils in a checkout)
   install[=group]  install the group below the install root
   tests[=group]    build the group's tests and FreeBSD's ATF
   test[=group]     run the group's tests against the installed programs
@@ -775,6 +776,13 @@ op_test()
 	[ -f "$logdir/tests-results" ] ||
 	    die "tests of group $g are not built (build.sh tests=$g)"
 	rm -rf "$logdir/test-failures"
+	# The tests of the other groups call FreeBSD's coreutils (stat,
+	# wc, tr and others) and expect their output.
+	if [ "$g" != coreutils ] && [ ! -x "$destdir$root/usr/bin/stat" ]
+	then
+		note "warning: the coreutils group is not installed below" \
+		    "$destdir$root; tests will call the host's programs"
+	fi
 	sh "$top/scripts/tests.sh" -T "$testroot" -R "$destdir$root" \
 	    -o "$logdir/test-results.tsv" -L "$logdir/test-failures" \
 	    $(sed -n 's/^ok //p' "$logdir/tests-results") || rv=1
@@ -885,11 +893,24 @@ PARAMS
 # Every operation runs, also after one that failed (a group installs
 # and is tested without the directories that did not build); the exit
 # status says whether all of them succeeded.
+# The default group: in a release tarball, which holds its own group
+# and testtools, that group; in a checkout with several, coreutils.
+defgroup=
+for f in "$top"/groups/*; do
+	case ${f##*/} in testtools) continue ;; esac
+	if [ -z "$defgroup" ]; then
+		defgroup=${f##*/}
+	else
+		defgroup=coreutils
+		break
+	fi
+done
+
 status=0
 for op in "$@"; do
 	case $op in
 	*=*)	arg=${op#*=}; op=${op%%=*} ;;
-	*)	arg=coreutils ;;
+	*)	arg=$defgroup ;;
 	esac
 	case $op in
 	tools)		op_tools ;;

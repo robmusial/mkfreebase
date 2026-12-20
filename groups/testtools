@@ -40,6 +40,7 @@ lib/libregex
 
 bin/chflags
 bin/sh
+bin/timeout
 usr.bin/awk
 usr.bin/cmp
 usr.bin/find

@@ -93,6 +93,8 @@ fsh=$testroot/bin/sh
 [ -x "$fsh" ] || fsh=/bin/sh
 tmo=$root/bin/timeout
 [ -x "$tmo" ] || tmo=$root/usr/bin/timeout
+# A group without coreutils uses the copy in the test root.
+[ -x "$tmo" ] || tmo=$testroot/bin/timeout
 
 if [ -z "${TMPDIR:-}" ] && [ -d /var/tmp ] && [ -w /var/tmp ]; then
 	work=/var/tmp

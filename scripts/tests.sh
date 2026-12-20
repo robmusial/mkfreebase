@@ -97,6 +97,8 @@ fsh=$testroot/bin/sh
 # leaves running is ended when the case ends, as Kyua does.
 tmo=$root/bin/timeout
 [ -x "$tmo" ] || tmo=$root/usr/bin/timeout
+# A group without coreutils uses the copy in the test root.
+[ -x "$tmo" ] || tmo=$testroot/bin/timeout
 # shellcheck disable=SC2016
 reap='"$@"; s=$?; echo $s > "$0"; kill -TERM $PPID 2>/dev/null; exit $s'
 # The cases run below $TMPDIR, or /var/tmp when it is not set: /tmp is

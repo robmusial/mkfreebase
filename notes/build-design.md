@@ -390,10 +390,17 @@ the stage, atf-sh and atf-check into the test root) and each
 program's `tests` directory with `MK_TESTS`, and installs the tests
 below `testroot/usr/tests` as FreeBSD installs them below
 `/usr/tests`. It also builds the group `testtools` (FreeBSD's sh,
-find, grep, sed, awk, jot, m4, cmp, xargs, bc, chflags, mtree,
-primes) and installs it below the test root only (decided
+timeout, find, grep, sed, awk, jot, m4, cmp, xargs, bc, chflags,
+mtree, primes) and installs it below the test root only (decided
 2026-12-19), so that the tests call FreeBSD's programs and not the
-host's. `build.sh test` runs `scripts/tests.sh`, which reads
+host's.
+
+The tests of every group but coreutils also call FreeBSD's coreutils
+(stat, wc, tr, sort and the rest) and expect their output, so they
+are run with the coreutils group installed below the same install
+root, as GNU findutils' checks assume GNU coreutils; `build.sh test`
+warns when it is not. Each release carries its own group only
+(decided 2026-12-20). `build.sh test` runs `scripts/tests.sh`, which reads
 each Kyuafile and runs the programs as Kyua would: each ATF test case
 in a directory of its own, with a clean environment, the install root
 first in `PATH`, no locale variables (the C locale, unless the test
@@ -609,9 +616,11 @@ Publishing is the owner's decision each time.
 4. Test the tarball alone on each host: unpack it outside the
    checkout and run `./build.sh -p <root> build install tests test`
    in it, on macOS with a plain `PATH`
-   (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`). The
-   results must be those of the build from git. A file missing from
-   the manifest shows here and nowhere else.
+   (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`). For a
+   group other than coreutils, install the current coreutils release
+   below the same root first, from its own tarball. The results must
+   be those of the build from git. A file missing from the manifest
+   shows here and nowhere else.
 5. `sh scripts/sign-release.sh -u <fingerprint> <tarball>
    <checksum file>`, and check both signatures against a keyring
    that holds only `release/signing-key.asc`.
