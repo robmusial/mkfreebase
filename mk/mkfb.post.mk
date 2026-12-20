@@ -147,6 +147,14 @@ CFLAGS+=	-UDEFAULT_DIFF_PROGRAM \
 		-DDEFAULT_DIFF_PROGRAM=\"${MKFB_ROOT}/usr/bin/diff\"
 .endif
 
+# libdiff's own portability header (contrib/libdiff/compat/include,
+# which its Makefile puts first) declares strlcpy(3) and strlcat(3);
+# with _FORTIFY_SOURCE, which Apple's clang defines, macOS's
+# <string.h> makes them macros, and the declarations fail.
+.if ${_MKFB_RELDIR} == "lib/libdiff" && ${.MAKE.OS} == "Darwin"
+CFLAGS+=	-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
+.endif
+
 # Catch functions the compatibility library lacks at compile time, not
 # as implicit declarations.
 CFLAGS+=	-Werror=implicit-function-declaration -Werror=implicit-int \

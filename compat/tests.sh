@@ -95,3 +95,10 @@ int main(void) { return el_init("t", stdin, stdout, stderr) == 0 ||
 check MKFB_HAVE_LIBBZ2 link '#include <stdio.h>
 #include <bzlib.h>
 int main(void) { return BZ2_bzlibVersion() == NULL; }' -lbz2
+# The host's liblzma and libzstd, which gzip and xz need; without them
+# build.sh builds FreeBSD's lib/liblzma and lib/libzstd into the stage
+# (Fedora without xz-devel; macOS has neither).
+check MKFB_HAVE_LIBLZMA link '#include <lzma.h>
+int main(void) { return lzma_version_number() == 0; }' -llzma
+check MKFB_HAVE_LIBZSTD link '#include <zstd.h>
+int main(void) { return ZSTD_versionNumber() == 0; }' -lzstd

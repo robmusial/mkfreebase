@@ -43,4 +43,15 @@ __END_DECLS
 #define	fropen(cookie, fn)	funopen(cookie, fn, 0, 0, 0)
 #define	fwopen(cookie, fn)	funopen(cookie, 0, fn, 0, 0)
 
+/*
+ * fopen(3) with FreeBSD's /dev/stdin, /dev/stdout and /dev/stderr,
+ * which duplicate the descriptor (compat/devfd.c).  Not in C++.
+ */
+#ifndef __cplusplus
+__BEGIN_DECLS
+FILE	*mkfb_fopen(const char * __restrict, const char * __restrict);
+__END_DECLS
+#define	fopen	mkfb_fopen
+#endif
+
 #endif

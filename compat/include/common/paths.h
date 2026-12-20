@@ -45,4 +45,9 @@
 #undef _PATH_RM
 #define	_PATH_RM	MKFB_ROOT "/bin/rm"
 
+/* FreeBSD's default tape device, which pax's tar mode names. */
+#ifndef _PATH_DEFTAPE
+#define	_PATH_DEFTAPE	"/dev/sa0"
+#endif
+
 #endif /* !_MKFB_PATHS_H_ */

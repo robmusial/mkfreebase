@@ -68,6 +68,15 @@ LDADD_crypt=
 .if exists(${MKFB_STAGE}/usr/lib/libedit.a)
 LDADD_edit=	-ledit ${LDADD_tinfow}
 .endif
+# The same for FreeBSD's liblzma and libzstd (src.libnames.mk adds
+# their _DP_ libraries only to static programs): liblzma's SHA-256 is
+# libmd's.
+.if exists(${MKFB_STAGE}/usr/lib/liblzma.a)
+LDADD_lzma=	-llzma -lmd -lpthread
+.endif
+.if exists(${MKFB_STAGE}/usr/lib/libzstd.a)
+LDADD_zstd=	-lzstd -lpthread
+.endif
 
 # Provided by the compatibility library (libmkfb and FreeBSD's
 # libegacy), or by the host's libc.

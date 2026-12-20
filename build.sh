@@ -463,12 +463,13 @@ op_stage_base()
 		    "$stage/usr/include/mkfb_config.h" ||
 		    echo "WITHOUT_OPENSSL="
 	} > "$stage/src.conf.host"
-	# FreeBSD's libedit and libbz2 where the host has none (Fedora
-	# without libedit-devel or bzip2-devel): static, into the stage,
-	# like FreeBSD's other libraries; op_tools builds them once the
-	# build tools exist.
+	# FreeBSD's libedit, libbz2, liblzma and libzstd where the host
+	# has none (Fedora without libedit-devel, bzip2-devel or
+	# xz-devel; macOS lacks liblzma and libzstd): static, into the
+	# stage, like FreeBSD's other libraries; op_tools builds them
+	# once the build tools exist.
 	need_libs=
-	for l in edit:LIBEDIT bz2:LIBBZ2; do
+	for l in edit:LIBEDIT bz2:LIBBZ2 lzma:LIBLZMA zstd:LIBZSTD; do
 		if ! grep -q "^#define MKFB_HAVE_${l#*:} " \
 		    "$stage/usr/include/mkfb_config.h" &&
 		    [ ! -f "$stage/usr/lib/lib${l%:*}.a" ]; then
@@ -853,7 +854,8 @@ op_manifest()
 	    die "group $g and its tests are not built (build.sh build=$g tests=$g)"
 	dirs="tools/build lib/libmd usr.bin/xinstall lib/libnetbsd"
 	dirs="$dirs usr.sbin/nmtree usr.bin/yacc usr.bin/mktemp usr.bin/gencat"
-	dirs="$dirs lib/libedit lib/libbz2 lib/atf/libatf-c lib/atf/libatf-c++"
+	dirs="$dirs lib/libedit lib/libbz2 lib/liblzma lib/libzstd"
+	dirs="$dirs lib/atf/libatf-c lib/atf/libatf-c++"
 	dirs="$dirs libexec/atf/atf-check libexec/atf/atf-sh bin/tests"
 	dirs="$dirs usr.bin/tests"
 	dirs="$dirs $(group_dirs "$g") $(group_dirs testtools)"

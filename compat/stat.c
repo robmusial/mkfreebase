@@ -144,11 +144,27 @@ fromstat(struct mkfb_stat *sb, const struct stat *st)
 	sb->st_birthtim.tv_nsec = 0;
 }
 
+int	mkfb_devfd(const char *, int);
+
 static int
 dostat(int fd, const char *path, struct mkfb_stat *sb, int flags)
 {
 	struct statx x;
 	struct stat st;
+	int n;
+
+	/*
+	 * FreeBSD's /dev/fd/0, 1 and 2 are character devices of devfs,
+	 * whatever the descriptor is open on (compat/devfd.c): reported
+	 * as /dev/null with the device numbers FreeBSD 15.2 gives them.
+	 */
+	if (path != NULL && path[0] == '/' && (n = mkfb_devfd(path,
+	    (flags & AT_SYMLINK_NOFOLLOW) != 0)) != -1) {
+		if (dostat(AT_FDCWD, "/dev/null", sb, 0) != 0)
+			return (-1);
+		sb->st_rdev = 0x1c + 2 * n;
+		return (0);
+	}
 
 	if (statx(fd, path, flags | AT_STATX_SYNC_AS_STAT,
 	    STATX_BASIC_STATS | STATX_BTIME, &x) == 0) {

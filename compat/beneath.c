@@ -126,17 +126,24 @@ nofollow_errno(int dirfd, const char *path, int flags, int fd)
 	return (-1);
 }
 
+int	mkfb_devfd(const char *, int);
+int	mkfb_devfd_open(int, int);
+
 int
 mkfb_openat(int dirfd, const char *path, int flags, ...)
 {
 	va_list ap;
 	mode_t mode = 0;
+	int n;
 
 	if (NEEDS_MODE(flags)) {
 		va_start(ap, flags);
 		mode = (mode_t)va_arg(ap, int);
 		va_end(ap);
 	}
+	if (path != NULL && path[0] == '/' &&
+	    (n = mkfb_devfd(path, (flags & O_NOFOLLOW) != 0)) != -1)
+		return (mkfb_devfd_open(n, flags));
 	if (flags & O_RESOLVE_BENEATH)
 		return (nofollow_errno(dirfd, path, flags,
 		    socket_errno(dirfd, path, openat2_beneath(dirfd, path,
