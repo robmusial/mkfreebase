@@ -7,7 +7,7 @@ facts the steps confirm.
 
 ## Current state (2026-12-19)
 
-- The coreutils group (75 directories) builds from the FreeBSD 15.2
+- The coreutils group (77 directories) builds from the FreeBSD 15.2
   sources on Fedora and macOS, installs below `$HOME/.local/mkfb`
   and passes FreeBSD's tests except for 12 cases on Fedora and 8 on
   macOS, which come from the kernels, file systems and locale data
@@ -15,9 +15,10 @@ facts the steps confirm.
 - The release `mkfreebase-coreutils-15.2.tar.xz` is made
   reproducibly by `scripts/mkrelease.sh`, and builds and passes the
   same tests from the tarball alone on both hosts.
-- Done: Phases 0 to 5 (steps 1 to 21), except what is the owner's:
-  the signature with the hardware token (step 20) and the
-  publication (step 21).
+- Done: Phases 0 to 5 (steps 1 to 21). The release
+  `coreutils-15.2` is signed with the release signing key and
+  published on the repository's GitHub Releases; the repository is
+  still private, so only its collaborators can see it.
 - Next: Phase 6, after the owner has reviewed Phase 5.
 
 ## First milestone
@@ -206,15 +207,17 @@ on it.
     Done 2026-12-19: the pages are installed gzip-compressed below
     `usr/share/man`; Fedora's man (man-db, groff) and macOS's
     (mandoc) show them through `MANPATH`.
-20. **Signing and checksums:** SHA512 sums and a GnuPG signature made
-    with the hardware token.
-    Prepared 2026-12-19: `scripts/mkrelease.sh` writes
+20. **Signing and checksums:** SHA512 sums and a GnuPG signature.
+    Done 2026-12-19: `scripts/mkrelease.sh` writes
     `CHECKSUM.SHA512-<name>`; `scripts/sign-release.sh` makes the
-    detached signatures. The signature itself is the owner's, made
-    with the token.
+    detached signatures, with the release signing key
+    (`release/signing-key.asc`; the owner's decision, in place of
+    the hardware token).
 21. **Publish** the first coreutils release.
-    Prepared 2026-12-19; publishing is the owner's decision (where,
-    and with which announcement).
+    Done 2026-12-19: release `coreutils-15.2` on the repository's
+    GitHub Releases (the owner's choice of place). The repository is
+    still private, so only its collaborators see the release until
+    the owner makes the repository public.
 
 ## Phase 6: more groups
 

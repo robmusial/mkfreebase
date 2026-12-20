@@ -264,6 +264,21 @@ As the owner stated them on 2026-12-19:
     removes that variable for Apple's own programs (`/bin`,
     `/usr/bin`), so stdbuf changes the buffering of other programs
     only.
+  - **Release signing key** (the owner, 2026-12-19): releases are
+    signed with a key made for the purpose, not with a hardware
+    token (the owner revoked the token's keys). It is an ed25519
+    signing key without a passphrase, "Rob Musial (mkfreebase
+    release signing) <rob@musials.net>", fingerprint
+    `777471B00DFAFC82DEE7BA654F37E16CE9DAD4D1`, expiring
+    2028-12-19, on the Fedora workstation only. Its public key is
+    `release/signing-key.asc`. Without a passphrase, anyone who can
+    read the owner's `~/.gnupg` on that machine can sign as it.
+  - **Releases are published on GitHub Releases** (the owner,
+    2026-12-19): one release per group and version, tagged
+    `<group>-<version>` (`coreutils-15.2`; the tag's form is Claude's
+    choice, for the owner to confirm) at the commit the tarball was
+    made from, with the tarball, the checksum file and the two
+    signatures as assets.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".

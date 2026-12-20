@@ -198,13 +198,13 @@ and as the shell of TAP and plain test scripts.
 
 | Host | Built | Cases | Passed | Failed | Skipped | Expected failures |
 |---|---|---|---|---|---|---|
-| Fedora | 75 of 75 | 1002 | 932 | 12 | 54 | 4 |
-| macOS | 75 of 75 | 1002 | 942 | 8 | 48 | 4 |
+| Fedora | 77 of 77 | 1002 | 932 | 12 | 54 | 4 |
+| macOS | 77 of 77 | 1002 | 942 | 8 | 48 | 4 |
 
 At the end of Phase 4 the numbers were 895 passed and 47 failed
 (Fedora) and 825 passed and 41 failed of 911 cases (macOS). stty
-now builds on Linux; stdbuf left the group (below), so the group has
-75 directories.
+now builds on Linux, and stdbuf and libstdbuf are in the group
+(below), which has 77 directories.
 
 The new tools found these compatibility bugs, all fixed:
 
@@ -284,5 +284,17 @@ Two patches remain, `bin/cat/cat.c` and `usr.bin/tee/tee.c`. The
 patch to `usr.bin/tr/str.c` is gone: with FreeBSD's signed `wint_t`
 on Linux, FreeBSD's source compiles unchanged.
 
-Signing (`scripts/sign-release.sh`, with the owner's key on the
-hardware token) and publishing are the owner's.
+The release is signed with the release signing key
+(`release/signing-key.asc`) and published on GitHub Releases as
+`coreutils-15.2`.
+
+### stdbuf
+
+stdbuf is in the group (the owner's decision). Its library,
+`libstdbuf`, is built shared and installed at
+`usr/lib/libstdbuf.so.1` below the install root; stdbuf's own source
+is unchanged. `stdbuf -o0` unbuffers a host program's output on both
+hosts, except, on macOS, Apple's own programs in `/bin` and
+`/usr/bin`, for which System Integrity Protection removes
+`DYLD_INSERT_LIBRARIES`. The group now has 77 directories (75
+programs before, stdbuf and libstdbuf).

@@ -54,6 +54,17 @@ Everything is installed below one directory, by default
 
 A release tarball (`mkfreebase-coreutils-15.2.tar.xz`) holds the
 FreeBSD sources its group needs, so nothing else has to be fetched.
+Releases are on the repository's GitHub Releases page, each with a
+`CHECKSUM.SHA512-*` file and detached GnuPG signatures (`.asc`) made
+with the release signing key in `release/signing-key.asc`,
+fingerprint `7774 71B0 0DFA FC82 DEE7  BA65 4F37 E16C E9DA D4D1`:
+
+    gpg --import release/signing-key.asc
+    gpg --verify mkfreebase-coreutils-15.2.tar.xz.asc \
+        mkfreebase-coreutils-15.2.tar.xz
+    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2
+
+(On macOS: `shasum -a 512 -c`.)
 
 From git, FreeBSD's source tree is a git submodule, pinned to a
 release tag. After cloning this repository:
