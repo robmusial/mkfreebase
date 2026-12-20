@@ -197,3 +197,18 @@ UPDATE_DEPENDFILE=	no
 .error ${.CURDIR}: CFLAGS names $${SRCTOP}/sys or $${SRCTOP}/include
 .endif
 .endif
+
+# Directories that share/mk creates for a group of files (bsd.dirs.mk:
+# CONFSDIR and others) get the owner root and the group wheel, which
+# FreeBSD names there without regard to INSTALL_AS_USER.  The recipes
+# read the owner when they run, so the defaults are mapped here as
+# the other owners are (mkfb.pre.mk): the user without root, group 0
+# for wheel on Linux.  An owner a Makefile sets itself is kept.
+.for _d in ${DIRS:O:u}
+.if ${${_d}_OWN:U} == "root"
+${_d}_OWN=	${SHAREOWN}
+.endif
+.if ${${_d}_GRP:U} == "wheel"
+${_d}_GRP=	${SHAREGRP}
+.endif
+.endfor

@@ -1,0 +1,44 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/locate/locate/updatedb.sh
+Same license as the file it changes.
+
+The script names locate's own files and programs by FreeBSD's paths:
+the helper programs in /usr/libexec, the configuration
+/etc/locate.rc and the database /var/db/locate.database.  Below an
+install root other than / they are below that root, and the
+programs the script runs (find, sort and the others) must be
+FreeBSD's from the install root, not the host's, so its bin
+directories come first in PATH.  build.sh replaces @MKFB_ROOT@ with
+the install root, which is empty for /, where the script is
+FreeBSD's again.
+
+--- a/usr.bin/locate/locate/updatedb.sh
++++ b/usr.bin/locate/locate/updatedb.sh
+@@ -34,13 +34,13 @@
+ 	echo ">>> Executing updatedb as root.  This WILL reveal all filenames" 1>&2
+ 	echo ">>> on your machine to all login users, which is a security risk." 1>&2
+ fi
+-: ${LOCATE_CONFIG="/etc/locate.rc"}
++: ${LOCATE_CONFIG="@MKFB_ROOT@/etc/locate.rc"}
+ if [ -f "$LOCATE_CONFIG" -a -r "$LOCATE_CONFIG" ]; then
+        . $LOCATE_CONFIG
+ fi
+ 
+ # The directory containing locate subprograms
+-: ${LIBEXECDIR:=/usr/libexec}; export LIBEXECDIR
++: ${LIBEXECDIR:=@MKFB_ROOT@/usr/libexec}; export LIBEXECDIR
+ : ${TMPDIR:=/tmp}; export TMPDIR
+ if ! TMPDIR=$(mktemp -d $TMPDIR/locateXXXXXXXXXX); then
+ 	exit 1
+@@ -48,10 +48,10 @@
+ tmp=$TMPDIR/_updatedb$$
+ trap 'rc=$?; rm -f $tmp; rmdir $TMPDIR; trap - 0; exit $rc' 0 1 2 3 5 10 15
+ 
+-PATH=$LIBEXECDIR:/bin:/usr/bin:$PATH; export PATH
++PATH=$LIBEXECDIR:@MKFB_ROOT@/bin:@MKFB_ROOT@/usr/bin:/bin:/usr/bin:$PATH; export PATH
+ 
+ : ${mklocatedb:=locate.mklocatedb}	 # make locate database program
+-: ${FCODES:=/var/db/locate.database}	 # the database
++: ${FCODES:=@MKFB_ROOT@/var/db/locate.database}	 # the database
+ : ${SEARCHPATHS="/"}		# directories to be put in the database
+ : ${PRUNEPATHS="/tmp /usr/tmp /var/tmp /var/db/freebsd-update"} # unwanted directories
+ : ${PRUNEDIRS=".zfs"}	# unwanted directories, in any parent

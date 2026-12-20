@@ -247,7 +247,7 @@ usr.bin/logins	portable
 usr.bin/logname	portable	
 usr.bin/look	portable	
 usr.bin/lorder	toolchain	compiler, linker, binutils or ELF tool
-usr.bin/lsvfs	kernel	reads or controls FreeBSD kernel state or devices
+usr.bin/lsvfs	portable	reclassified portable 2026-12-19 (Phase 6): builds with libmkfb's vfs.conflist, and updatedb(8) needs it
 usr.bin/lzmainfo	import	contrib/xz 52k lines 0BSD (tools and liblzma); include (decided 2026-12-19), needed by FreeBSD's own programs that link liblzma
 usr.bin/m4	portable	
 usr.bin/mail	portable	reclassified portable 2026-12-19 (owner: include as much as possible); needs a host implementation of its kernel interfaces

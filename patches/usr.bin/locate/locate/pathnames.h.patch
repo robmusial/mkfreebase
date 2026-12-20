@@ -1,0 +1,19 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/locate/locate/pathnames.h
+Same license as the file it changes.
+
+locate's default database is FreeBSD's /var/db/locate.database, a
+file of locate's own that updatedb(8) writes.  Below an install root
+other than / it belongs below that root, as the other files of the
+install do.  build.sh replaces @MKFB_ROOT@ with the install root,
+which is empty for /, where the file is FreeBSD's again.  The header
+is included in quotes, so no compatibility header can stand in for
+it.
+
+--- a/usr.bin/locate/locate/pathnames.h
++++ b/usr.bin/locate/locate/pathnames.h
+@@ -29,4 +29,4 @@
+  * SUCH DAMAGE.
+  */
+ 
+-#define	_PATH_FCODES	"/var/db/locate.database"
++#define	_PATH_FCODES	"@MKFB_ROOT@/var/db/locate.database"

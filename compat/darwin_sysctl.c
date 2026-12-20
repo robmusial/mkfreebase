@@ -57,8 +57,11 @@ conflist(void *oldp, size_t *oldlenp)
 	for (j = 0; j < count; j++) {
 		seen = 0;
 		for (i = 0; oldp != NULL && i < n; i++)
-			if (strcmp(vfc[i].vfc_name, mnt[j].f_fstypename) == 0)
+			if (strcmp(vfc[i].vfc_name, mnt[j].f_fstypename) == 0) {
+				/* The reference count: mounts of the type. */
+				vfc[i].vfc_refcount++;
 				seen = 1;
+			}
 		if (seen)
 			continue;
 		if (n == max)
@@ -68,8 +71,12 @@ conflist(void *oldp, size_t *oldlenp)
 			(void)strlcpy(vfc[n].vfc_name, mnt[j].f_fstypename,
 			    sizeof(vfc[n].vfc_name));
 			vfc[n].vfc_typenum = (int)mnt[j].f_type;
+			vfc[n].vfc_refcount = 1;
 			if ((mnt[j].f_flags & MNT_LOCAL) == 0)
 				vfc[n].vfc_flags |= VFCF_NETWORK;
+			/* As FreeBSD's devfs. */
+			if (strcmp(mnt[j].f_fstypename, "devfs") == 0)
+				vfc[n].vfc_flags |= VFCF_SYNTHETIC;
 		}
 		n++;
 	}

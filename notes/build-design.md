@@ -237,7 +237,7 @@ What libmkfb covers, by host:
 | Interface | Linux | macOS | How |
 |---|---|---|---|
 | `struct statfs`, `statfs`, `getmntinfo`, `getfsstat` | yes | native | `/proc/self/mountinfo` and `statvfs`; mounts found by path |
-| `vfs.conflist`, `getvfsbyname` | yes | yes | `/proc/filesystems`; mounted types on macOS |
+| `vfs.conflist`, `getvfsbyname` | yes | yes | `/proc/filesystems`; mounted types on macOS; the number of mounts as the reference count |
 | `struct passwd` with `pw_class` and others | yes | native | host structure renamed while its header is read |
 | `pwcache` for that structure | yes | yes | FreeBSD's source |
 | `sysctl` for uname and others | yes | native | `uname(2)`, `sysconf(3)` |
@@ -269,7 +269,7 @@ What libmkfb covers, by host:
 | `strftime` `%+`, `%v` | yes | native | |
 | `nextwctype`, `iswrune` | yes | native | |
 | `devname`, `fdevname_r` | search of `/dev` | `fdevname_r` | |
-| `copy_file_range` | keeps holes | yes, keeps holes | `SEEK_DATA` and `SEEK_HOLE`; read and write on macOS |
+| `copy_file_range` | keeps holes; copies between file systems | yes, keeps holes | `SEEK_DATA` and `SEEK_HOLE`; read and write on macOS and where Linux's fails with `EXDEV` |
 | `pipe2` | native | yes | pipe and fcntl |
 | wide stdio on byte streams | yes | native | `getwc`, `putwchar` and the rest over the byte functions |
 | `dirname`, `basename`, `mkstemp` family | FreeBSD's | native | FreeBSD's sources |
@@ -295,12 +295,30 @@ source directory, and adds `-I${.CURDIR}` for the file's own headers.
 A copy is made again when the patch or the original is newer.
 `build.sh check-patches` checks that every patch applies.
 
+Two additions serve the paths of FreeBSD's own files (Phase 6):
+
+- In a patched file, `@MKFB_ROOT@` is replaced with the install root,
+  which is empty for `/`. A patch that moves a path below the install
+  root therefore leaves the file as FreeBSD has it when the root is
+  `/`.
+- A C source reads a header named in quotes (`#include
+  "pathnames.h"`) from its own directory before any `-I` directory,
+  so no compatibility header can stand in for it, and a patched copy
+  in the object directory is not seen by a source in the FreeBSD
+  tree. When a directory has a patched header, `build.sh` also copies
+  the directory's other `.c` and `.h` files unchanged into the object
+  directory, where bmake finds them first. The notices file lists
+  such copies, and the patched files, as the FreeBSD files they come
+  from.
+
 The patches at the end of Phase 5:
 
 | File | Reason |
 |---|---|
 | `bin/cat/cat.c` | clears `fp->_mbstate`, a member of FreeBSD's `FILE` only |
 | `usr.bin/tee/tee.c` | sets `sun_len`, a member the BSDs only have; the length goes to `connect(2)` instead |
+| `usr.bin/locate/locate/pathnames.h` | the default database below the install root (Phase 6) |
+| `usr.bin/locate/locate/updatedb.sh`, `mklocatedb.sh`, `concatdb.sh` | locate's configuration, helpers and database below the install root, and its `bin` directories first in `PATH` (Phase 6) |
 
 Phase 4 also had a patch for `usr.bin/tr/str.c`, which fills a
 `wint_t` array through an `int *`. Since C is compiled with FreeBSD's
@@ -318,11 +336,26 @@ mechanism). As root the files get FreeBSD's ownership, with group 0
 for FreeBSD's `wheel` on Linux. Only programs that built are
 installed.
 
-Paths compiled into the programs: `MKFB_ROOT` is passed to every
+Paths compiled into the programs: `MKFB_ROOT`, the install root
+without a trailing slash (empty for `/`), is passed to every
 compilation. `compat/include/common/paths.h` points FreeBSD's paths to
 its own programs (`_PATH_CP` and `_PATH_RM`, which mv runs) into the
-install root; paths of the host's system (the shell, devices) stay
-the host's. Others will follow as groups need them.
+install root; paths of the host's system (the shell, devices,
+`/tmp`) stay the host's. A path in a program's own `pathnames.h` or
+in a script needs a patch with `@MKFB_ROOT@` (see "Patches"); the
+first are locate's.
+
+The install creates FreeBSD's directories from
+`etc/mtree/BSD.root.dist`, `BSD.usr.dist` and `BSD.var.dist`.
+Configuration files (`CONFS`, such as `etc/locate.rc`), which FreeBSD
+installs with `installconfig` and not with `install`, are installed
+when they are missing, as on a new FreeBSD system; a file that exists,
+perhaps changed by its user, is kept (`build.sh` says so). With `-U`,
+for a packager's staging directory, they are all installed and
+recorded in the METALOG. The directories that share/mk creates for a
+group of files (`bsd.dirs.mk`) get FreeBSD's `root` and `wheel`
+whatever `INSTALL_AS_USER` says; `mk/mkfb.post.mk` maps them as the
+other owners are mapped.
 
 The install also writes the group's notices file
 (`build.sh notices`, `scripts/notices.sh`) to
@@ -414,6 +447,12 @@ What the programs do differently from FreeBSD's, and why:
   formatter to fill in. FreeBSD's mandoc puts the system's name in
   the footer, and so does macOS's ("macOS 26.6"); groff on Fedora
   prints "GNU". mandoc is part of a later group.
+- **locate** points to FreeBSD's weekly periodic script
+  (`/etc/periodic/weekly/310.locate`) when its database is missing;
+  periodic(8) is not ported. Run `<root>/usr/libexec/locate.updatedb`
+  instead. Until the text tools group is installed, updatedb runs the
+  host's `egrep`, which on Fedora prints a warning that it is
+  obsolescent.
 - **ppoll on macOS** is not atomic (see the table above); sh's
   `read -t` is its only user so far.
 - **id -A** is missing (`WITHOUT_AUDIT`); **id -M** and **id -c**

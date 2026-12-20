@@ -277,8 +277,25 @@ As the owner stated them on 2026-12-19:
     2026-12-19): one release per group and version, tagged
     `<group>-<version>` (`coreutils-15.2`; the form proposed by Claude
     and confirmed by the owner on 2026-12-19) at the commit the
-    tarball was made from, with the tarball, the checksum file and the two
-    signatures as assets.
+    tarball was made from, with the tarball, the checksum file and
+    the two signatures as assets.
+- **Phase 6 choices** (Claude, 2026-12-19, under the owner's
+  instruction to start Phase 6; for the owner to review):
+  - **the findutils group** is find, xargs, locate with its helpers
+    and scripts (updatedb), and lsvfs, which updatedb runs to choose
+    the file systems it indexes (`groups/findutils`);
+  - **FreeBSD's own files below the install root:** a path that a
+    program names in its own `pathnames.h`, or that a script names,
+    is moved below the install root by a recorded patch that writes
+    `@MKFB_ROOT@`, which `build.sh` replaces with the root (empty for
+    `/`, where the file is FreeBSD's again). No compatibility header
+    can stand in for a header included in quotes. 78 program
+    directories have a `pathnames.h`; each is patched only where a
+    path names one of FreeBSD's own files that the group installs;
+  - **configuration files** (`CONFS`, which FreeBSD installs with
+    `installconfig`) are installed when missing and never
+    overwritten, as on a new FreeBSD system; with `-U` they are all
+    installed into the staging directory.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -470,12 +487,15 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 The eight questions from Phases 1 to 4 were decided on 2026-12-19;
 see "Phase 5 decisions" under "Decisions". Open since Phase 5:
 
-- **A second coreutils release, `15.2_1`:** the check before Phase 6
-  fixed defects on `main` that the published `coreutils-15.2`
-  tarball still has (`notes/coreutils-review.md`, "Check before
-  Phase 6"). None of them changes what the released programs do in
-  FreeBSD's tests. Whether and when to release `15.2_1` is the
-  owner's decision.
+- **A second coreutils release, `15.2_1`:** the published
+  `coreutils-15.2` has two defects that users meet, found in
+  Phase 6 and fixed on `main`: on Linux, cp and cat fail with
+  "Cross-device link" when they copy a file from one file system to
+  another (`/tmp` on tmpfs to a home directory, for one), and its
+  `NOTICES` leaves out the two
+  patched files, `bin/cat/cat.c` and `usr.bin/tee/tee.c`. The
+  fixes of the check before Phase 6 are also on `main`. Claude
+  recommends releasing `15.2_1` soon; the decision is the owner's.
 - **Tests for the programs without FreeBSD tests** (df, id, uname
   and the others in `notes/coreutils-review.md`): decided by
   recommendation to be project tests with outputs recorded on a

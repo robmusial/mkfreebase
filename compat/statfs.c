@@ -330,17 +330,20 @@ mkfb_getmntinfo(struct statfs **mntbufp, int mode)
 
 /*
  * The file system types the kernel knows (/proc/filesystems), as
- * FreeBSD's sysctl vfs.conflist lists them.  With vfc == NULL, the
- * size needed.
+ * FreeBSD's sysctl vfs.conflist lists them, with the number of mounts
+ * of each type as its reference count (updatedb(8) indexes only the
+ * types that have mounts).  With vfc == NULL, the size needed.
  */
 int
 mkfb_vfsconflist(struct xvfsconf *vfc, size_t *lenp)
 {
 	char line[256], *name, *p;
+	struct statfs *mnt;
 	size_t n = 0, max;
 	FILE *fp;
-	int i, flags;
+	int i, flags, nmnt;
 
+	nmnt = vfc != NULL ? mkfb_getmntinfo(&mnt, MNT_NOWAIT) : 0;
 	if ((fp = fopen("/proc/filesystems", "re")) == NULL)
 		return (-1);
 	max = vfc == NULL ? SIZE_MAX : *lenp / sizeof(*vfc);
@@ -365,6 +368,9 @@ mkfb_vfsconflist(struct xvfsconf *vfc, size_t *lenp)
 			    sizeof(vfc[n].vfc_name));
 			vfc[n].vfc_typenum = (int)n + 1;
 			vfc[n].vfc_flags = flags;
+			for (i = 0; i < nmnt; i++)
+				if (strcmp(mnt[i].f_fstypename, name) == 0)
+					vfc[n].vfc_refcount++;
 		}
 		n++;
 	}

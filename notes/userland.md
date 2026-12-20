@@ -78,6 +78,11 @@ implementation of the kernel interfaces it uses.
 - `bin/getfacl` and `bin/setfacl` (FreeBSD's ACL system calls and
   NFSv4 ACLs) and `bin/chflags` (BSD file flags).
 
+Reclassified later, as the groups showed what libmkfb covers:
+`usr.bin/lsvfs` (Phase 6, the findutils group), which lists the file
+system types through libmkfb's `vfs.conflist` and which updatedb(8)
+runs.
+
 Classed portable from the start, although they need kernel-specific
 code paths, each with a host equivalent: `nproc`
 (`cpuset_getaffinity`), `timeout` (`procctl` reaper), `pwait`

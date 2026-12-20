@@ -264,7 +264,7 @@ __MAKE_CONF=/dev/null
 MKFB_TOP=$top
 MKFB_FREEBSD_MK=$src/share/mk
 MKFB_STAGE=$stage
-MKFB_ROOT=$root
+MKFB_ROOT=${root%/}
 MKFB_SHARED_LIBS=$shared_libs
 MKFB_TARGET=$target
 MKFB_HOSTCONF=$stage/src.conf.host
@@ -489,22 +489,47 @@ op_stage_base()
 # source before the one in the FreeBSD tree.  The FreeBSD tree itself
 # is never changed.  A copy is made again when the patch or the
 # original is newer.
+#
+# In a patched file, @MKFB_ROOT@ is replaced with the install root
+# (empty for /): the paths of FreeBSD's own files in a script or in a
+# program's pathnames.h point below it.  A source that names a header
+# in quotes reads the header from its own directory first, so when a
+# header is patched the directory's other C sources and headers are
+# copied unchanged into the object directory as well.
 apply_patches()
 {
-	local d=$1 p f obj
+	local d=$1 p f obj rp hdr=
 	[ -d "$top/patches/$d" ] || return 0
 	obj=$("$wrapper" -C "$src/$d" -V '${.OBJDIR}') || return 1
 	run mkdir -p "$obj"
+	rp=$(printf '%s' "${root%/}" | sed 's/[\\|&]/\\&/g')
 	for p in "$top/patches/$d"/*.patch; do
 		[ -f "$p" ] || continue
 		f=$(basename "$p" .patch)
+		case $f in
+		*.h)	hdr=1 ;;
+		esac
 		if [ -f "$obj/$f" ] && [ ! "$p" -nt "$obj/$f" ] &&
 		    [ ! "$src/$d/$f" -nt "$obj/$f" ]; then
 			continue
 		fi
-		run patch -s -f -o "$obj/$f.new" "$src/$d/$f" < "$p" &&
-		    run mv -f "$obj/$f.new" "$obj/$f" ||
-		    { rm -f "$obj/$f.new"; die "patch $p does not apply"; }
+		{ run patch -s -f -o "$obj/$f.new" "$src/$d/$f" < "$p" &&
+		    run sed "s|@MKFB_ROOT@|$rp|g" "$obj/$f.new" > "$obj/$f.sub" &&
+		    run mv -f "$obj/$f.sub" "$obj/$f"; } ||
+		    { rm -f "$obj/$f.new" "$obj/$f.sub"
+		    die "patch $p does not apply"; }
+		rm -f "$obj/$f.new"
+		# The copy keeps the original's mode (a script).
+		[ ! -x "$src/$d/$f" ] || chmod +x "$obj/$f"
+	done
+	[ -n "$hdr" ] || return 0
+	for f in "$src/$d"/*.c "$src/$d"/*.h; do
+		[ -f "$f" ] || continue
+		[ -f "$top/patches/$d/${f##*/}.patch" ] && continue
+		[ -f "$obj/${f##*/}" ] && [ ! "$f" -nt "$obj/${f##*/}" ] &&
+		    continue
+		run cp -p "$f" "$obj/${f##*/}" ||
+		    die "cannot copy $f into $obj"
 	done
 }
 
@@ -602,6 +627,7 @@ op_install()
 	note "installing group $g below $dest"
 	mtree_dirs BSD.root.dist "$dest"
 	mtree_dirs BSD.usr.dist "$dest/usr"
+	mtree_dirs BSD.var.dist "$dest/var"
 	results=$objdir/logs/$g/results
 	[ -f "$results" ] || die "group $g is not built (build.sh build=$g)"
 	if grep -q '^FAILED' "$results"; then
@@ -624,10 +650,39 @@ op_install()
 		if [ -n "$metalog" ]; then
 			mk "$d" DESTDIR="$dest" -DNO_ROOT METALOG="$dest/METALOG" \
 			    INSTALL="$tooldir/bin/install -U -M $dest/METALOG -D $dest" \
-			    install > /dev/null
+			    install installconfig > /dev/null
 		else
 			mk "$d" DESTDIR="$dest" install > /dev/null
 		fi
+	done
+	[ -n "$metalog" ] || install_configs "$g" "$dest" "$results"
+}
+
+# install_configs group dest results: the configuration files of the
+# group's programs (CONFS, such as etc/locate.rc), which FreeBSD
+# installs with installconfig ("make distribution") and not with
+# install.  As on a new FreeBSD system a missing file is installed;
+# a file that exists, perhaps changed by its user, is kept.  With -U
+# (a staging directory for packagers) op_install installs them all.
+install_configs()
+{
+	local g=$1 dest=$2 results=$3 cstage d f
+	cstage=$objdir/confstage/$g
+	run rm -rf "$cstage"
+	run mkdir -p "$cstage"
+	for d in $(sed -n 's/^ok //p' "$results"); do
+		mk "$d" DESTDIR="$cstage" installconfig > /dev/null
+	done
+	[ -n "$dryrun" ] && return 0
+	(cd "$cstage" && find . ! -type d) | while IFS= read -r f; do
+		f=${f#./}
+		if [ -e "$dest/$f" ] || [ -L "$dest/$f" ]; then
+			note "kept $dest/$f"
+			continue
+		fi
+		mkdir -p "$(dirname "$dest/$f")" &&
+		    cp -pP "$cstage/$f" "$dest/$f" ||
+		    die "cannot install $dest/$f"
 	done
 }
 
@@ -727,7 +782,7 @@ op_notices()
 		dirs="$dirs $("$wrapper" -C "$src/$d" -V .OBJDIR)"
 	done
 	# shellcheck disable=SC2086
-	sh "$top/scripts/notices.sh" "$top" "$src" \
+	MKFB_MAKEOBJ=$makeobj sh "$top/scripts/notices.sh" "$top" "$src" \
 	    "mkfreebase-$g $(release_version)" $dirs \
 	    > "$objdir/logs/$g/NOTICES" ||
 	    die "notices of group $g failed"
