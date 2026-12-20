@@ -251,6 +251,13 @@ As the owner stated them on 2026-12-19:
     `lib/libc/gen/errlst.c`) and its own `strerror`, `strerror_r`,
     `perror` and err(3) family; an errno that FreeBSD does not have
     keeps the host's message.
+  - **stdbuf is left out of the first coreutils release**
+    (Claude's judgement while preparing it, 2026-12-19; for the
+    owner to confirm): it preloads FreeBSD's shared `libstdbuf` from
+    the literal path `/usr/lib/libstdbuf.so`, which needs shared
+    libraries from share/mk on both hosts, a recorded patch for the
+    path and `DYLD_INSERT_LIBRARIES` on macOS. As built it only
+    printed a loader error.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".

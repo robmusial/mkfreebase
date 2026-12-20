@@ -182,3 +182,107 @@ Before or alongside more groups:
    remaining failures into a check of the programs.
 2. A kqueue emulation for file events on Linux (tail -f).
 3. stty on Linux.
+
+## Phase 5: the release (steps 18 to 21)
+
+Done 2026-12-19 on both hosts, after the owner's decisions on the
+questions of step 17 (`CONSIDERATIONS.md`, "Phase 5 decisions").
+
+### Tests with FreeBSD's own tools
+
+The programs the tests call (FreeBSD's sh, jot, find, grep, sed,
+awk, bc, m4, cmp, xargs, primes, chflags and mtree, with libnetbsd,
+libopenbsd and libregex) are the group `testtools`, installed below
+the test root only. The tests run with FreeBSD's sh as `ATF_SHELL`
+and as the shell of TAP and plain test scripts.
+
+| Host | Built | Cases | Passed | Failed | Skipped | Expected failures |
+|---|---|---|---|---|---|---|
+| Fedora | 75 of 75 | 1002 | 932 | 12 | 54 | 4 |
+| macOS | 75 of 75 | 1002 | 942 | 8 | 48 | 4 |
+
+At the end of Phase 4 the numbers were 895 passed and 47 failed
+(Fedora) and 825 passed and 41 failed of 911 cases (macOS). stty
+now builds on Linux; stdbuf left the group (below), so the group has
+75 directories.
+
+The new tools found these compatibility bugs, all fixed:
+
+- **Bracket expressions never matched on Linux.** glibc's `wint_t`
+  is unsigned, FreeBSD's signed; FreeBSD's regex code compares
+  against a negative "no character" value, so with glibc's type no
+  bracket expression matched (`sort -k`, `expr`, `split -p`). C is
+  compiled with FreeBSD's signed `wint_t` on Linux.
+- **cp -Rp of a directory failed with EBADF on Linux.** cp opens the
+  directories it creates with `O_SEARCH`, which is `O_PATH` on Linux,
+  and Linux's `fchmod`, `fchown`, `futimens` and `fchflags` refuse
+  such descriptors. libmkfb redoes them through `/proc/self/fd`.
+- **dd's seek overflow check** passed because the cross-build
+  header's `OFF_MAX` was unsigned.
+- **tee to a socket:** Linux's `open(2)` of a socket fails with
+  `ENXIO`, FreeBSD's with `EOPNOTSUPP`, on which tee connects to it.
+- **Sparse files on tmpfs:** the runner works below `/var/tmp`, as
+  tmpfs allocates holes read through a shared mapping.
+- **A test that leaves processes** (uniq's `interactive`) hung the
+  run for 300 seconds; the runner now ends what a case leaves
+  running, as Kyua does.
+
+### Remaining failures
+
+The kernel and file system (`notes/build-design.md`, "Known
+differences from FreeBSD"):
+
+- chmod's `-h`, `-RH` and `-RP` (Linux symbolic links have no mode)
+  and install's `metalog` (a link's mode is 0777 there);
+- chmod `f` and ls `o` (no user-settable `uchg` on Linux, no `uarch`
+  on either host);
+- tail's `broken_pipe` (a write to a closed pipe raises `SIGPIPE`
+  on both hosts where FreeBSD returns the bytes written);
+- touch's `touch_absolute`, which is expected to fail on FreeBSD and
+  passes here (the time -1 is accepted);
+- du's `d` on btrfs and `A` and `t` on APFS (directory sizes and
+  sparse files are counted differently).
+
+The host's environment:
+
+- sort's Greek month names come from the host's locale data;
+- echo's `append_c_output` runs `/bin/echo`, the host's;
+- ls's `F` needs FreeBSD's daemon(8), which is not built (it needs
+  FreeBSD's `pidfile(3)` and process descriptors).
+
+### The release
+
+`scripts/mkrelease.sh coreutils` makes
+`mkfreebase-coreutils-15.2.tar.xz` (6.4 MB; 8,028 files and 42 MB
+unpacked) reproducibly from the committed tree (two runs give the
+same SHA512), with `NOTICES` (the notices of every source compiled
+in, and the Berkeley acknowledgement) and
+`CHECKSUM.SHA512-mkfreebase-coreutils-15.2`. A build of
+the tarball alone, with `build.sh -p <root> build install tests
+test`, gives the results above on both hosts, on macOS with a plain
+`PATH`.
+
+The first builds from the tarball failed for missing files, which
+the build from git had hidden. The manifest is now made from four
+sources per directory: the dependency files of a complete build
+(`release-files.sh` stops when a directory with sources has none,
+and a change to `compat/`, `mk/` or `patches/` rebuilds everything
+but bmake, so the staged libraries can no longer outlive their
+objects); the directories of `.PATH`, since the dependency files name
+a source found there without its directory; bmake's dependency graph
+(`-dg1`), for a source a rule copies from elsewhere
+(`sys/libkern/explicit_bzero.c` on macOS); and the commands of a dry
+run against an empty object tree, with the tests, for files named
+only in commands (gh-bc's manuals) or in `TESTSRC`
+(`contrib/netbsd-tests`). The clean builds also showed that libmkfb's
+renaming of `strerror`, `perror` and `strftime` broke C++ code that
+names `std::strerror` (ATF on macOS); the renames apply to C only.
+
+### The patch set
+
+Two patches remain, `bin/cat/cat.c` and `usr.bin/tee/tee.c`. The
+patch to `usr.bin/tr/str.c` is gone: with FreeBSD's signed `wint_t`
+on Linux, FreeBSD's source compiles unchanged.
+
+Signing (`scripts/sign-release.sh`, with the owner's key on the
+hardware token) and publishing are the owner's.

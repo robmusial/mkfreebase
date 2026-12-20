@@ -7,14 +7,18 @@ facts the steps confirm.
 
 ## Current state (2026-12-19)
 
-- The first milestone is reached: `build.sh` builds the coreutils
-  group from the unmodified FreeBSD 15.2 sources on Fedora (75 of 76
-  directories; stty fails) and on macOS (76 of 76), installs it below
-  `$HOME/.local/mkfb`, and runs FreeBSD's tests for it
-  (`notes/coreutils-review.md`). The patch set has three patches.
-- Done: Phases 0 to 4 (steps 1 to 17).
-- Next: Phase 5, step 18, after the owner has reviewed the result of
-  step 17.
+- The coreutils group (75 directories) builds from the FreeBSD 15.2
+  sources on Fedora and macOS, installs below `$HOME/.local/mkfb`
+  and passes FreeBSD's tests except for 12 cases on Fedora and 8 on
+  macOS, which come from the kernels, file systems and locale data
+  (`notes/coreutils-review.md`). The patch set has two patches.
+- The release `mkfreebase-coreutils-15.2.tar.xz` is made
+  reproducibly by `scripts/mkrelease.sh`, and builds and passes the
+  same tests from the tarball alone on both hosts.
+- Done: Phases 0 to 5 (steps 1 to 21), except what is the owner's:
+  the signature with the hardware token (step 20) and the
+  publication (step 21).
+- Next: Phase 6, after the owner has reviewed Phase 5.
 
 ## First milestone
 
@@ -190,11 +194,27 @@ on it.
     imported code requires (see "Licenses with an advertising clause
     are accepted" in `CONSIDERATIONS.md`), and the GPL's text while a
     release contains GPL code.
+    Done 2026-12-19: `scripts/mkrelease.sh` makes
+    `mkfreebase-coreutils-15.2.tar.xz` from HEAD and the manifest
+    `release/coreutils.files` (`build.sh manifest`, run on both
+    hosts), reproducibly with GNU tar; `build.sh notices` writes
+    `NOTICES` from the sources compiled in, and `build.sh install`
+    installs it. A build from the tarball alone, with its tests,
+    passes on both hosts (`notes/build-design.md`, "Releases").
 19. **Man pages:** install FreeBSD's mdoc pages in FreeBSD's layout;
     check that the host's `man` reads them on both targets.
+    Done 2026-12-19: the pages are installed gzip-compressed below
+    `usr/share/man`; Fedora's man (man-db, groff) and macOS's
+    (mandoc) show them through `MANPATH`.
 20. **Signing and checksums:** SHA512 sums and a GnuPG signature made
     with the hardware token.
+    Prepared 2026-12-19: `scripts/mkrelease.sh` writes
+    `CHECKSUM.SHA512-<name>`; `scripts/sign-release.sh` makes the
+    detached signatures. The signature itself is the owner's, made
+    with the token.
 21. **Publish** the first coreutils release.
+    Prepared 2026-12-19; publishing is the owner's decision (where,
+    and with which announcement).
 
 ## Phase 6: more groups
 
