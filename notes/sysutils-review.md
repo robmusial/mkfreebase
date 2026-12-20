@@ -10,12 +10,17 @@ differences, and the small administration tools that work on files.
 makefs, mkimg, mkuzip, etdump, newfs_msdos and fsck_msdosfs (on
 image files), bsdiff and bspatch, vtfontcvt, zic and zdump, chkgrp,
 ckdist, crunchgen and crunchide, fifolog, manctl, nologin, rmt,
-services_mkdb, uefisign, chroot, mknod and freebsd-version.
+services_mkdb, uefisign, chroot, mknod, freebsd-version and mtree
+(nmtree), which the build already used as one of its tools.
 
 Left out: pwd_mkdb and pw, which rewrite FreeBSD's account databases;
 certctl, which manages the trust store in `/etc/ssl` that the host's
-OpenSSL reads. newsyslog is not here yet: it needs FreeBSD's
-glob(3), whose ranges use the C library's collation data.
+OpenSSL reads. Not here yet: newsyslog, which needs FreeBSD's
+glob(3), whose ranges use the C library's collation data; the UFS
+tools (newfs, fsck_ffs, dumpfs, tunefs, growfs, fsdb, dump,
+restore), whose libufs needs more of FreeBSD's kernel headers
+(`ufs/ufs/extattr.h`, `sys/gsb_crc32.h`, `dbtob`, `EINTEGRITY`) and
+which ask FreeBSD's kernel about mounted file systems.
 
 ## What the group needed
 

@@ -1,0 +1,23 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/talk/get_iface.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (sa_len, sin_len),
+which Linux's do not.  talk(1) sets the length of the addresses it
+fills in; here it does so only where the field exists (SIN6_LEN is
+defined).  Nothing reads the field back: the lengths passed to the
+system calls are sizeof the structure, as before.
+
+--- a/usr.bin/talk/get_iface.c
++++ b/usr.bin/talk/get_iface.c
+@@ -57,3 +57,5 @@
+ 	remote.sin_family = AF_INET;
++#ifdef SIN6_LEN
+ 	remote.sin_len = sizeof remote;
++#endif
+ 
+@@ -62,3 +64,5 @@
+ 	local.sin_family = AF_INET;
++#ifdef SIN6_LEN
+ 	local.sin_len = sizeof local;
++#endif
+ 

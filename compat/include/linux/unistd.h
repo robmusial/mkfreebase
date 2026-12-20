@@ -26,8 +26,9 @@
  */
 
 /*
- * mkfreebase: FreeBSD declares initgroups(3) in <unistd.h>; the GNU C
- * library in <grp.h>.
+ * mkfreebase: FreeBSD declares initgroups(3) and setgroups(2) in
+ * <unistd.h>; the GNU C library in <grp.h>, setgroups with its own
+ * prototype, which is the one declared here.
  */
 #include_next <unistd.h>
 
@@ -38,6 +39,7 @@
 
 __BEGIN_DECLS
 int	initgroups(const char *, gid_t);
+int	setgroups(size_t, const gid_t *);
 __END_DECLS
 
 /* On a descriptor opened with O_SEARCH (O_PATH) as well (compat/opath.c). */

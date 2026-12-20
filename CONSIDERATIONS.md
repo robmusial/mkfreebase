@@ -366,12 +366,13 @@ As the owner stated them on 2026-12-19:
   - **the groups after miscutils** (2026-12-20): devtools (lex,
     yacc, rpcgen, ctags, indent, dtc, the catalog and string tools,
     and FreeBSD's make with `share/mk`), editors (vi, ee, less, man
-    and mandoc, grdc, resizewin), nettools (fetch, ftp, nc, finger,
-    whois, getaddrinfo, tcpdchk and tcpdmatch), sysutils (image and
-    file system tools, zic and zdump, bsdiff, chroot, mknod and the
-    small administration tools that work on files) and commutils
-    (mail, from, msgs, write, wall, last, lastlogin, logins, chat,
-    ssh-copy-id). Each group file names what it leaves out and why.
+    and mandoc, grdc, resizewin), nettools (fetch, ftp, tftp, nc,
+    finger, whois, getaddrinfo, tcpdchk and tcpdmatch), sysutils
+    (image and file system tools, zic and zdump, bsdiff, chroot,
+    mknod and the small administration tools that work on files) and
+    commutils (mail, from, msgs, write, wall, last, lastlogin,
+    logins, tip and cu, chat, ssh-copy-id). Each group file names
+    what it leaves out and why.
     Left out across them: the programs that need FreeBSD's kernel
     interfaces (ps, ifconfig, mount, sysctl and the like); the
     imports CLAUDE.md excludes and the programs that need them
@@ -397,9 +398,34 @@ As the owner stated them on 2026-12-19:
   - **bspatch is built without its Capsicum sandbox**
     (`WITHOUT_CAPSICUM`, in its own source): it calls `cap_enter(2)`
     itself and exits when it fails, which it does on every host;
+  - **FreeBSD's sh is in the coreutils group,** though GNU
+    coreutils has no shell: it is the interpreter of FreeBSD's
+    scripts in every group, and coreutils is the group all others
+    require. Below an install root other than `/`, installed
+    scripts that start with `#!/bin/sh` are given the root's sh, so
+    they run with FreeBSD's shell as on FreeBSD; with the root `/`
+    the line is FreeBSD's already;
   - **nc is built without IPsec** and FreeBSD's statistics library
     is not built (`WITHOUT_STATS`): both need kernel interfaces the
     hosts lack.
+  - **more programs after the first groups** (2026-12-20), chosen by
+    comparing what a FreeBSD 15.2 system installs in `/bin`,
+    `/sbin`, `/usr/bin`, `/usr/sbin` and `/usr/libexec` with what the
+    groups install: mtree (sysutils); tcpd and tftpd (nettools);
+    talk, talkd and comsat (commutils). Not built by FreeBSD's
+    default build, so left out: xopo, xohtml, xolint and vgrind. In
+    FreeBSD's toolchain package, so left out with the toolchain: c89,
+    c99 and lorder. Left out with FreeBSD's rc system: sysrc, which
+    reads bsdconfig's libraries and `/etc/defaults/rc.conf`, service
+    and periodic. Not here yet:
+    - cron, at with atrun, and lock call PAM unconditionally, and
+      Fedora has PAM's headers only in pam-devel (the owner's
+      decision whether the build may require it);
+    - lpd, fingerd and bootpd use the socket address length
+      throughout, also through FreeBSD's libc and libutil
+      (`__ivaliduser_sa`, `realhostname_sa`);
+    - inetd and daemon need kqueue(2);
+    - the UFS tools (`notes/sysutils-review.md`).
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".

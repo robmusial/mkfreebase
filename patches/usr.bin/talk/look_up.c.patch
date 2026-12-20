@@ -1,0 +1,17 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/talk/look_up.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (sa_len, sin_len),
+which Linux's do not.  talk(1) sets the length of the addresses it
+fills in; here it does so only where the field exists (SIN6_LEN is
+defined).  Nothing reads the field back: the lengths passed to the
+system calls are sizeof the structure, as before.
+
+--- a/usr.bin/talk/look_up.c
++++ b/usr.bin/talk/look_up.c
+@@ -71,3 +71,5 @@
+ 		addr.sa_family = rp->addr.sa_family;
++#ifdef SIN6_LEN
+ 		addr.sa_len = sizeof(addr);
++#endif
+ 		errno = 0;

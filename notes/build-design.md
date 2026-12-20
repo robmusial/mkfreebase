@@ -163,14 +163,15 @@ its functions use the host's types.
 ## Build tools
 
 FreeBSD's `install(1)` (with libmd), `mtree(8)` (NetBSD's, as
-`usr.sbin/nmtree`, with libnetbsd), `yacc(1)` (byacc), `mktemp(1)`
-and `gencat(1)` are built first and used by the build, as FreeBSD's
-bootstrap does. The host's `install` differs between systems; mtree
-creates FreeBSD's directories from `etc/mtree/BSD.*.dist` (flags
-`-deUW`, as FreeBSD's `_worldtmp`), which needs no root; macOS's
-`yacc` is bison and needs Xcode; sh's Makefile runs `mktemp -t`,
-which GNU mktemp reads differently; glibc's `gencat` rejects bc's
-UTF-8 catalogs.
+`usr.sbin/nmtree`, with libnetbsd), `yacc(1)` (byacc), `mktemp(1)`,
+`gencat(1)`, `sed(1)` and `jot(1)` are built first and used by the
+build, as FreeBSD's bootstrap does. The host's `install` differs between
+systems; mtree creates FreeBSD's directories from `etc/mtree/BSD.*.dist`
+(flags `-deUW`, as FreeBSD's `_worldtmp`), which needs no root; macOS's
+`yacc` is bison and needs Xcode; sh's Makefile runs `mktemp -t`, which
+GNU mktemp reads differently; glibc's `gencat` rejects bc's UTF-8
+catalogs; share/mk's `tap.test.mk` runs sed without a script, which GNU
+sed refuses; mkimg's tests make their data with jot.
 
 FreeBSD libraries that a host may lack are built into the stage when
 the feature tests do not find them: libedit (with `filecomplete.h`
@@ -316,16 +317,42 @@ Two additions serve the paths of FreeBSD's own files (Phase 6):
   such copies, and the patched files, as the FreeBSD files they come
   from.
 
-The patches (2026-12-20):
+A patch may also change a file that the directory reaches through
+`.PATH`, in another FreeBSD directory (tftp builds tftpd's sources
+from `libexec/tftpd`): the patch is under the directory that builds
+it, and its `--- a/` line names the original, which the notices file
+lists.
+
+The patches (2026-12-20), 32 in all. Paths of FreeBSD's own files
+below the install root (Phase 6):
+
+| File | Path |
+|---|---|
+| `bin/freebsd-version/freebsd-version.sh.in` | the kernel's release from `uname -r`, not sysctl(8) |
+| `usr.bin/caesar/rot13.sh` | `/usr/bin/caesar` |
+| `usr.bin/calendar/pathnames.h` | the system calendars |
+| `usr.bin/diff/pr.c` | `/usr/bin/pr`, which `diff -l` runs |
+| `usr.bin/fortune/fortune/pathnames.h` | the fortune files |
+| `usr.bin/locate/locate/pathnames.h` | the default database |
+| `usr.bin/locate/locate/updatedb.sh`, `mklocatedb.sh`, `concatdb.sh` | locate's configuration, helpers and database, and its `bin` directories first in `PATH` |
+| `usr.bin/look/pathnames.h` | the words file |
+| `usr.bin/mail/pathnames.h` | the help and start-up files, ex and less |
+| `usr.bin/man/man.sh` | the manual, `man.conf` and the programs man runs; the machine from uname(1) |
+| `usr.bin/sdiff/sdiff.c` | `/usr/bin/diff` |
+| `usr.bin/units/units.c` | the unit definitions |
+
+Interfaces the hosts lack, or bugs that FreeBSD's C library hides:
 
 | File | Reason |
 |---|---|
 | `bin/cat/cat.c` | clears `fp->_mbstate`, a member of FreeBSD's `FILE` only |
 | `usr.bin/tee/tee.c` | sets `sun_len`, a member the BSDs only have; the length goes to `connect(2)` instead |
-| `usr.bin/cut/cut.c` | `cut -b -n` gives `getline(3)` and `free(3)` a pointer it has moved; FreeBSD's allocator lets that pass, glibc's aborts (2026-12-20) |
-| `usr.bin/xargs/xargs.c` | the child reports a failed exec through a variable it shares with the parent after `vfork(2)`; macOS's `vfork` shares no memory, so the variable goes into a shared mapping (2026-12-20) |
-| `usr.bin/locate/locate/pathnames.h` | the default database below the install root (Phase 6) |
-| `usr.bin/locate/locate/updatedb.sh`, `mklocatedb.sh`, `concatdb.sh` | locate's configuration, helpers and database below the install root, and its `bin` directories first in `PATH` (Phase 6) |
+| `lib/libfetch/ftp.c`, `usr.bin/logger/logger.c`, `usr.bin/tftp/main.c`, `libexec/tftpd/tftp-io.c`, `tftp-utils.c` (for tftp and for tftpd), `libexec/tftpd/tftpd.c` | the address length of `sin_len` and `ss_len`, which Linux lacks |
+| `usr.bin/talk/ctl.c`, `get_iface.c`, `look_up.c`, `libexec/talkd/talkd.c` | set `sin_len` and `sa_len`, which Linux lacks, only where they exist |
+| `usr.bin/cut/cut.c` | `cut -b -n` gives `getline(3)` and `free(3)` a pointer it has moved; FreeBSD's allocator lets that pass, glibc's aborts |
+| `usr.bin/jot/jot.c` | builds a format with the precision -1, which FreeBSD's printf(3) reads as none |
+| `sbin/rcorder/rcorder.c` | reads an uninitialized member that FreeBSD's malloc(3) returns zeroed |
+| `usr.bin/xargs/xargs.c` | the child reports a failed exec through a variable it shares with the parent after `vfork(2)`; macOS's `vfork` shares no memory, so the variable goes into a shared mapping |
 
 Phase 4 also had a patch for `usr.bin/tr/str.c`, which fills a
 `wint_t` array through an `int *`. Since C is compiled with FreeBSD's
@@ -396,27 +423,26 @@ mtree, primes) and installs it below the test root only (decided
 host's.
 
 The tests of every group but coreutils also call FreeBSD's coreutils
-(stat, wc, tr, sort and the rest) and expect their output, so they
-are run with the coreutils group installed below the same install
-root, as GNU findutils' checks assume GNU coreutils; `build.sh test`
-warns when it is not. Each release carries its own group only
-(decided 2026-12-20). `build.sh test` runs `scripts/tests.sh`, which reads
-each Kyuafile and runs the programs as Kyua would: each ATF test case
-in a directory of its own, with a clean environment, the install root
-first in `PATH`, no locale variables (the C locale, unless the test
-sets one) and `TZ=UTC`, a time limit with FreeBSD's timeout, and the
-case's cleanup afterwards. `PATH` has the install root, then the test
-root, then the host's directories; ATF scripts run with FreeBSD's sh
-(`ATF_SHELL`), and so do TAP and plain test scripts that start with
-`#!/bin/sh`. When a case ends, what it left running is ended, as Kyua
-does: the case runs under a wrapper that writes its exit status and
-then sends SIGTERM to timeout(1), which passes it to all its
-descendants. The cases run below `$TMPDIR`, or `/var/tmp` when it is
-not set: `/tmp` is tmpfs on Fedora, where reading a hole through a
-shared mapping allocates it, and FreeBSD's cmp maps the files it
-compares, which filled in the sparse files of cp's tests. Cases that
-require root or missing programs are skipped. Kyua itself (C++, Lua
-and SQLite) is not built.
+(stat, wc, tr, sort and the rest) and expect their output, so they are
+run with the coreutils group installed below the same install root, as
+GNU findutils' checks assume GNU coreutils; `build.sh test` warns when
+it is not. Each release carries its own group only (decided 2026-12-20).
+`build.sh test` runs `scripts/tests.sh`, which reads each Kyuafile and
+runs the programs as Kyua would: each ATF test case in a directory of
+its own, with a clean environment, the install root first in `PATH`, no
+locale variables (the C locale, unless the test sets one) and `TZ=UTC`,
+a time limit with FreeBSD's timeout, and the case's cleanup afterwards.
+`PATH` has the install root, then the test root, then the host's
+directories; ATF scripts run with FreeBSD's sh (`ATF_SHELL`), and so do
+TAP and plain test scripts that start with `#!/bin/sh`. When a case
+ends, what it left running is ended, as Kyua does: the case runs under a
+wrapper that writes its exit status and then sends SIGTERM to
+timeout(1), which passes it to all its descendants. The cases run below
+`$TMPDIR`, or `/var/tmp` when it is not set: `/tmp` is tmpfs on Fedora,
+where reading a hole through a shared mapping allocates it, and
+FreeBSD's cmp maps the files it compares, which filled in the sparse
+files of cp's tests. Cases that require root or missing programs are
+skipped. Kyua itself (C++, Lua and SQLite) is not built.
 
 FreeBSD's tests leave gaps: many programs have none, and none copies
 between two file systems. The project's own cases fill them
@@ -482,7 +508,8 @@ What the programs do differently from FreeBSD's, and why:
 - **Manual pages:** FreeBSD's pages leave `.Os` empty for the
   formatter to fill in. FreeBSD's mandoc puts the system's name in
   the footer, and so does macOS's ("macOS 26.6"); groff on Fedora
-  prints "GNU". mandoc is part of a later group.
+  prints "GNU". FreeBSD's mandoc and man, in the editors group, put
+  the host's name and release there, from uname(3).
 - **locate** points to FreeBSD's weekly periodic script
   (`/etc/periodic/weekly/310.locate`) when its database is missing;
   periodic(8) is not ported. Run `<root>/usr/libexec/locate.updatedb`
@@ -533,6 +560,18 @@ What the programs do differently from FreeBSD's, and why:
   system's: btrfs gives an empty directory the size 0, where
   `test -s` is false, and a Linux symbolic link is always
   `lrwxrwxrwx`.
+- **Compressed images on Fedora:** mkimg's VMDK images with
+  compressed grains (`vmdks`) and anything else that deflates with
+  zlib hold other bytes than FreeBSD's: Fedora's zlib is zlib-ng,
+  which compresses the same data differently. The images read the
+  same. FreeBSD's tests compare the bytes and fail (20 cases).
+- **Tests that name system paths:** xo's tests run `/usr/bin/xo`,
+  and file's tests read `/usr/share/misc/magic`, the host's database
+  where the host has one. The programs below the install root pass
+  the same cases when run in their place (checked 2026-12-20).
+- **Tests that need FreeBSD's kernel:** makefs's tests mount the
+  images they make with mdconfig(8) and FreeBSD's file systems;
+  tftp's run a server as root.
 - **Kernel differences the tests show:** a write to a pipe whose
   reader exits part-way returns the bytes written on FreeBSD and
   raises `SIGPIPE` on Linux and macOS (tail's `broken_pipe`);

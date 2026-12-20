@@ -25,10 +25,12 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The nettools group: FreeBSD's network clients: nc, fetch, ftp
-# (tnftp), tftp, whois, finger and getaddrinfo, and tcp_wrappers'
-# tcpdchk and tcpdmatch, which check the access tables hosts.allow
-# and hosts.deny.  fetch and libfetch link the host's OpenSSL where
-# the host has one.
+# (tnftp), tftp, whois, finger and getaddrinfo; tcp_wrappers' tcpd,
+# and tcpdchk and tcpdmatch, which check the access tables
+# hosts.allow and hosts.deny; and tftpd, the TFTP server, which an
+# inetd starts.  fetch and libfetch link the host's OpenSSL where the
+# host has one.  FreeBSD's inetd itself is left out: it needs kqueue(2)
+# and FreeBSD's RPC library.
 #
 # nc is built without IPsec (its -e and -E options): FreeBSD's
 # libipsec sets policies through the kernel's PF_KEY interface
@@ -39,6 +41,8 @@ lib/libsbuf
 lib/libfetch
 lib/libwrap
 
+libexec/tcpd
+libexec/tftpd
 usr.bin/fetch
 usr.bin/finger
 usr.bin/ftp

@@ -1,0 +1,16 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: libexec/talkd/talkd.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (sa_len), which
+Linux's do not.  talkd(8) sets the length of the caller's control
+address it rebuilds from a request; here it does so only where the
+field exists (SIN6_LEN is defined).  Nothing reads the field back.
+
+--- a/libexec/talkd/talkd.c
++++ b/libexec/talkd/talkd.c
+@@ -105,3 +105,5 @@
+ 		ctl_addr.sa_family = ntohs(mp->ctl_addr.sa_family);
++#ifdef SIN6_LEN
+ 		ctl_addr.sa_len = sizeof(ctl_addr);
++#endif
+ 		process_request(mp, &response);

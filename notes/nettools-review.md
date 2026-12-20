@@ -7,8 +7,9 @@ table checkers.
 ## Contents
 
 fetch with libfetch, ftp (tnftp), tftp, nc, finger, whois,
-getaddrinfo, and tcpdchk and tcpdmatch with libwrap. fetch and
-libfetch link the host's OpenSSL.
+getaddrinfo, tcp_wrappers' tcpd, tcpdchk and tcpdmatch with libwrap,
+and the TFTP server tftpd. fetch and libfetch link the host's
+OpenSSL.
 
 ## What the group needed
 
@@ -38,6 +39,13 @@ libfetch link the host's OpenSSL.
   yp_get_default_domain(3), and the NIS domain name is FreeBSD's
   empty string where Linux says "(none)" (`compat/ypdomain.c`).
   `hosts.allow` and `hosts.deny` are below the install root.
+- **tcpd** names the same tables, and runs a daemon given without a
+  directory from FreeBSD's `/usr/libexec` below the install root.
+- **tftpd** shares tftp's address-length patches (recorded copies
+  for `libexec/tftpd`, and one for `tftpd.c`); glibc declares its
+  setgroups(2) in `<grp.h>`, FreeBSD in `<unistd.h>`, where libmkfb
+  now declares it. FreeBSD's inetd, which starts tftpd on FreeBSD,
+  is left out: it needs kqueue(2) and FreeBSD's RPC library.
 
 ## Test results
 

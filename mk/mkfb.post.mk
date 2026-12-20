@@ -306,6 +306,16 @@ CFLAGS+=	-UHOSTS_ALLOW -DHOSTS_ALLOW=\"${MKFB_ROOT}/etc/hosts.allow\" \
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/wrap_option.h
 .endif
 
+# tcpd names the same tables in its messages, and runs a daemon named
+# without a directory from REAL_DAEMON_DIR, FreeBSD's /usr/libexec,
+# which is below the install root.
+.if ${_MKFB_RELDIR} == "libexec/tcpd"
+CFLAGS+=	-UHOSTS_ALLOW -DHOSTS_ALLOW=\"${MKFB_ROOT}/etc/hosts.allow\" \
+		-UHOSTS_DENY -DHOSTS_DENY=\"${MKFB_ROOT}/etc/hosts.deny\" \
+		-UREAL_DAEMON_DIR \
+		-DREAL_DAEMON_DIR=\"${MKFB_ROOT}${LIBEXECDIR}\"
+.endif
+
 # A shared library on macOS: FreeBSD's bsd.lib.mk links it with GNU
 # ld's options (-soname, --fatal-warnings, --warn-shared-textrel),
 # which Apple's linker does not take; mk/darwin-shlib-ld.sh gives it

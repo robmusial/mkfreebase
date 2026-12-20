@@ -1,0 +1,57 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: libexec/tftpd/tftp-io.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (ss_len, sin_len),
+which Linux's do not.  tftp(1) and tftpd(8) pass the peer's address
+length to sendto(2) and bind(2) from ss_len; here it is ss_len where
+the system has it (SIN6_LEN is defined) and the length of the
+address family's structure elsewhere, and the lengths are set only
+where the field exists.  The same change is in usr.bin/tftp, which
+builds this file through .PATH.
+
+--- a/libexec/tftpd/tftp-io.c
++++ b/libexec/tftpd/tftp-io.c
+@@ -50,2 +50,13 @@
+ 
++/*
++ * mkfreebase: the length of a socket address, which FreeBSD keeps in
++ * ss_len and other systems do not have.
++ */
++#ifdef SIN6_LEN
++#define	SS_LEN(ss)	((ss)->ss_len)
++#else
++#define	SS_LEN(ss)	((ss)->ss_family == AF_INET6 ?			\
++	sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in))
++#endif
++
+ struct sockaddr_storage peer_sock;
+@@ -104,3 +115,3 @@
+ 		if (sendto(peer, pkt, size, 0, (struct sockaddr *)&peer_sock,
+-		    peer_sock.ss_len) == size) {
++		    SS_LEN(&peer_sock)) == size) {
+ 			if (i)
+@@ -160,3 +171,3 @@
+ 	if (sendto(peer, buf, length, 0,
+-		(struct sockaddr *)&peer_sock, peer_sock.ss_len) != length)
++		(struct sockaddr *)&peer_sock, SS_LEN(&peer_sock)) != length)
+ 		tftp_log(LOG_ERR, "send_error: %s", strerror(errno));
+@@ -204,3 +215,3 @@
+ 	n = sendto(peer, buf, size, 0,
+-	    (struct sockaddr *)&peer_sock, peer_sock.ss_len);
++	    (struct sockaddr *)&peer_sock, SS_LEN(&peer_sock));
+ 	if (n != size) {
+@@ -257,3 +268,3 @@
+ 	n = sendto(peer, buf, size, 0,
+-	    (struct sockaddr *)&peer_sock, peer_sock.ss_len);
++	    (struct sockaddr *)&peer_sock, SS_LEN(&peer_sock));
+ 	if (n != size) {
+@@ -307,3 +318,3 @@
+ 	if (sendto(peer, buf, size, 0,
+-		(struct sockaddr *)&peer_sock, peer_sock.ss_len) != size) {
++		(struct sockaddr *)&peer_sock, SS_LEN(&peer_sock)) != size) {
+ 		tftp_log(LOG_INFO, "send_oack: %s", strerror(errno));
+@@ -336,3 +347,3 @@
+ 	if (sendto(fp, buf, size, 0,
+-	    (struct sockaddr *)&peer_sock, peer_sock.ss_len) != size) {
++	    (struct sockaddr *)&peer_sock, SS_LEN(&peer_sock)) != size) {
+ 		tftp_log(LOG_INFO, "send_ack: %s", strerror(errno));

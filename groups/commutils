@@ -26,11 +26,15 @@
 #
 # The commutils group: FreeBSD's tools for mail, serial lines,
 # messages to other users and logins: mail (mailx), from, msgs, write,
-# wall, last, lastlogin, logins, chat and ssh-copy-id.
+# wall, talk, last, lastlogin, logins, chat and ssh-copy-id; and the
+# daemons talkd, which talk calls, and comsat, which tells biff(1)'s
+# users of new mail.  talk links the host's ncurses, as vi does.
 #
 # Left out (decided 2026-12-20): at and batch, whose jobs FreeBSD's
 # atrun(8) runs from cron(8); the hosts have neither, so jobs would be
-# queued and never run.
+# queued and never run.  FreeBSD's cron, atrun and lock use PAM
+# unconditionally; Fedora has PAM's headers only in pam-devel, which
+# is not installed.
 #
 # tip and cu raise and drop a serial line's DTR with FreeBSD's
 # TIOCSDTR and TIOCCDTR; on Linux, which does it with TIOCMBIS and
@@ -38,6 +42,8 @@
 
 lib/libxo/libxo
 
+libexec/comsat
+libexec/talkd		# ntalkd
 usr.bin/chat
 usr.bin/from
 usr.bin/last
@@ -45,6 +51,7 @@ usr.bin/logins
 usr.bin/mail		# Mail, mailx
 usr.bin/msgs
 usr.bin/ssh-copy-id
+usr.bin/talk
 usr.bin/tip		# cu
 usr.bin/wall
 usr.bin/write

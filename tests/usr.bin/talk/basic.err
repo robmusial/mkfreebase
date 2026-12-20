@@ -1,0 +1,3 @@
+usage: talk person [ttyname]
+talk: standard input must be a tty, not a pipe or a file
+talk: standard input must be a tty, not a pipe or a file

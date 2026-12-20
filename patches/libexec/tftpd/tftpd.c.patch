@@ -1,0 +1,50 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: libexec/tftpd/tftpd.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (ss_len, sin_len),
+which Linux's do not.  tftpd(8) passes the peer's address length to
+getnameinfo(3) and bind(2) from ss_len; here it is ss_len where the
+system has it (SIN6_LEN is defined) and the length of the address
+family's structure elsewhere, and the length is set only where the
+field exists.
+
+--- a/libexec/tftpd/tftpd.c
++++ b/libexec/tftpd/tftpd.c
+@@ -66,2 +66,13 @@
+ 
++/*
++ * mkfreebase: the length of a socket address, which FreeBSD keeps in
++ * ss_len and other systems do not have.
++ */
++#ifdef SIN6_LEN
++#define	SS_LEN(ss)	((ss)->ss_len)
++#else
++#define	SS_LEN(ss)	((ss)->ss_family == AF_INET6 ?			\
++	sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in))
++#endif
++
+ #ifdef	LIBWRAP
+@@ -226,3 +237,3 @@
+ 	}
+-	getnameinfo((struct sockaddr *)&peer_sock, peer_sock.ss_len,
++	getnameinfo((struct sockaddr *)&peer_sock, SS_LEN(&peer_sock),
+ 	    peername, sizeof(peername), NULL, 0, NI_NUMERICHOST);
+@@ -327,5 +338,5 @@
+ 			statret = -1;
+-			memcpy(&ss, &peer_sock, peer_sock.ss_len);
++			memcpy(&ss, &peer_sock, SS_LEN(&peer_sock));
+ 			unmappedaddr((struct sockaddr_in6 *)&ss);
+-			getnameinfo((struct sockaddr *)&ss, ss.ss_len,
++			getnameinfo((struct sockaddr *)&ss, SS_LEN(&ss),
+ 				    hbuf, sizeof(hbuf), NULL, 0,
+@@ -387,3 +398,5 @@
+ 		me_sock.ss_family = peer_sock.ss_family;
++#ifdef SIN6_LEN
+ 		me_sock.ss_len = peer_sock.ss_len;
++#endif
+ 	}
+@@ -397,3 +410,3 @@
+ 	}
+-	if (bind(peer, (struct sockaddr *)&me_sock, me_sock.ss_len) < 0) {
++	if (bind(peer, (struct sockaddr *)&me_sock, SS_LEN(&me_sock)) < 0) {
+ 		tftp_log(LOG_ERR, "bind: %s", strerror(errno));

@@ -6,11 +6,15 @@ messages to other users and logins.
 
 ## Contents
 
-mail (Mail, mailx), from, msgs, write, wall, last, lastlogin, logins,
-tip and cu, chat and ssh-copy-id.
+mail (Mail, mailx), from, msgs, write, wall, talk, last, lastlogin,
+logins, tip and cu, chat and ssh-copy-id; and two daemons: talkd
+(ntalkd), which talk calls, and comsat, which tells biff(1)'s users
+of new mail.
 
 Left out: at and batch, whose jobs FreeBSD's atrun(8) runs from
-cron(8).
+cron(8). cron, atrun and lock call PAM unconditionally; Fedora has
+PAM's headers only in the pam-devel package, which the workstation
+does not have, so they wait for the owner's decision on it.
 
 ## What the group needed
 
@@ -24,6 +28,14 @@ cron(8).
   into `TIOCMBIS` and `TIOCMBIC` with `TIOCM_DTR`
   (`compat/override/compat/tip_dtr.h`), and `SIGEMT`, with which
   tip's two processes signal each other, is `SIGUSR1`.
+- **talk and talkd** set the length of the socket addresses they
+  fill in (`sin_len`, `sa_len`), which Linux's addresses lack; four
+  recorded patches set them only where the field exists. The lengths
+  given to the system calls are `sizeof` the structure, as before.
+  Their protocol header is FreeBSD's `<protocols/talkd.h>`, whose
+  `struct tsockaddr` glibc's copy calls `struct osockaddr`
+  (`compat/include/common/protocols/talkd.h`). talk links the host's
+  ncurses, as vi does.
 
 ## Test results
 
