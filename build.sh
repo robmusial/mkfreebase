@@ -992,10 +992,12 @@ op_manifest()
 	dirs="$dirs $(group_dirs "$g") $(group_dirs testtools)"
 	m=$top/release/$g.files
 	run mkdir -p "$top/release"
+	sh "$top/scripts/release-files.sh" "$src" "$makeobj" "$wrapper" \
+	    $dirs > "$objdir/manifest.read" ||
+	    die "cannot list the sources that group $g read"
 	{
 		[ -f "$m" ] && sed -e '/^#/d' "$m"
-		sh "$top/scripts/release-files.sh" "$src" "$makeobj" \
-		    "$wrapper" $dirs
+		cat "$objdir/manifest.read"
 	} | LC_ALL=C sort -u > "$objdir/manifest.new"
 	{
 		echo "# The FreeBSD sources in a release of group $g, made by"

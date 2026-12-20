@@ -16,16 +16,30 @@ The aim is that every command behaves the same, with the same
 options, on every system it is installed on. That behaviour is
 FreeBSD's. A package's version is the FreeBSD release it comes from.
 
-Status: early development. The current release, `coreutils-15.2_1`,
-has the coreutils group (cat, ls, cp, date, sort and the rest, 76
-programs); the suffix `_1` is mkfreebase's own revision of FreeBSD
-15.2. It builds from FreeBSD 15.2 on Fedora Linux and macOS and
-passes FreeBSD's own tests except for a few cases that depend on
-FreeBSD's kernel or file systems, and the project's tests of
-FreeBSD's behaviour, whose expected results are recorded on FreeBSD
-(`notes/coreutils-review.md`, `tests/README`). See
-`CONSIDERATIONS.md` for the decisions so far and `ROADMAP.md` for the
-steps.
+Status: early development. The programs are built and released in
+groups; the current releases, all at revision `_2` of FreeBSD 15.2
+(the suffix is mkfreebase's own revision), are:
+
+| Group | Programs |
+|---|---|
+| `coreutils` | cat, ls, cp, date, sort, sh and the rest (77 directories) |
+| `findutils` | find, xargs, locate with updatedb, lsvfs |
+| `textutils` | grep, sed, awk, diff, diff3, patch, m4, ed and the text filters |
+| `archivers` | pax, gzip, bzip2, xz, compress |
+| `miscutils` | the remaining general commands: bc, calendar, file, units, the games and others |
+| `devtools` | lex, yacc, rpcgen, ctags, indent, dtc, make with `share/mk` |
+| `editors` | vi, ee, less, man and mandoc |
+| `nettools` | fetch, ftp, tftp and tftpd, nc, finger, whois, tcp_wrappers |
+| `sysutils` | makefs, mkimg, mtree, zic and zdump, msdosfs tools, bsdiff, chroot |
+| `commutils` | mail, write, wall, talk, last, tip and cu, chat |
+
+They build from FreeBSD 15.2 on Fedora Linux and macOS and pass
+FreeBSD's own tests except for cases that depend on FreeBSD's kernel
+or file systems, and the project's tests of FreeBSD's behaviour,
+whose expected results are recorded on FreeBSD (`tests/README`). Each
+group's `notes/<group>-review.md` has its results; each group file
+in `groups/` names what it leaves out and why. See `CONSIDERATIONS.md`
+for the decisions so far and `ROADMAP.md` for the steps.
 
 ## Scope
 
@@ -56,7 +70,7 @@ Everything is installed below one directory, by default
 
 ## Getting the sources
 
-A release tarball (`mkfreebase-coreutils-15.2_1.tar.xz`) holds the
+A release tarball (`mkfreebase-<group>-15.2_2.tar.xz`) holds the
 FreeBSD sources its group needs, so nothing else has to be fetched.
 Releases are on the repository's GitHub Releases page, each with a
 `CHECKSUM.SHA512-*` file and detached GnuPG signatures (`.asc`) made
@@ -64,9 +78,9 @@ with the release signing key in `release/signing-key.asc`,
 fingerprint `7774 71B0 0DFA FC82 DEE7  BA65 4F37 E16C E9DA D4D1`:
 
     gpg --import release/signing-key.asc
-    gpg --verify mkfreebase-coreutils-15.2_1.tar.xz.asc \
-        mkfreebase-coreutils-15.2_1.tar.xz
-    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_1
+    gpg --verify mkfreebase-coreutils-15.2_2.tar.xz.asc \
+        mkfreebase-coreutils-15.2_2.tar.xz
+    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_2
 
 (On macOS: `shasum -a 512 -c`.)
 
@@ -85,11 +99,21 @@ FreeBSD's own copies are built for the programs that need them. Then:
 
     ./build.sh tools build install
 
-builds the coreutils group and installs it below `$HOME/.local/mkfb`
-(`-p` chooses another directory). `./build.sh tests test` builds and
-runs FreeBSD's tests for it, with FreeBSD's sh, find, grep and the
-other programs the tests call, built for the tests only, and then
-the project's own cases.
+builds a release tarball's group, or the coreutils group in a git
+checkout, and installs it below `$HOME/.local/mkfb` (`-p` chooses
+another directory). In a checkout, `build=<group>` and
+`install=<group>` name another group; `./build.sh list-groups`
+lists them. `./build.sh tests test` builds and runs FreeBSD's tests
+for the group, with FreeBSD's sh, find, grep and the other programs
+the tests call, built for the tests only, and then the project's own
+cases. The tests of every group call FreeBSD's coreutils, so install
+the coreutils group first.
+
+The editors group (vi, less, ee) and talk link the host's ncurses,
+whose development headers they need (ncurses-devel on Fedora). The
+compressors link the host's zlib, libbz2, liblzma and libzstd where
+it has them, and FreeBSD's own copies, which `build.sh` builds,
+where it does not.
 `./build.sh -h` lists the operations and options;
 `notes/build-design.md` describes the build. `build.sh` exits with
 status 1 when a program did not build or a test case failed.
@@ -105,7 +129,7 @@ The empty entry at the end of `MANPATH` keeps the host's own manual
 pages after FreeBSD's.
 
 The license notices of the code compiled into the programs are
-installed as `usr/share/doc/mkfreebase/coreutils/NOTICES` below the
+installed as `usr/share/doc/mkfreebase/<group>/NOTICES` below the
 install root.
 
 ## License
