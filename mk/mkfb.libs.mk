@@ -125,6 +125,12 @@ LDADD_bsdxml=
 .if exists(${MKFB_STAGE}/usr/lib/libprivateldns.a)
 LDADD_ldns=	-lprivateldns -lssl -lcrypto
 .endif
+# FreeBSD's libgeom reads the configuration of the kernel's GEOM layer,
+# which the hosts do not have; it is not built.  fstyp, built without
+# ZFS, names it and calls none of it.  A program that calls it fails to
+# link.
+DPADD_geom=
+LDADD_geom=
 # FreeBSD's libssh (OpenSSH) is static: the programs link the libraries
 # it uses, and on Linux libresolv, which has __b64_ntop and __b64_pton.
 .if exists(${MKFB_STAGE}/usr/lib/libprivatessh.a)

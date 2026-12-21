@@ -70,6 +70,16 @@ CFLAGS+=	${.PATH:M/*:N${.CURDIR}:N${.OBJDIR}:S/^/-iquote /}
 
 # OpenSSH (secure/): FreeBSD's config.h, patched to include
 # mkfb_openssh.h, which turns off what the host lacks.
+# fstyp: its Makefile puts FreeBSD's kernel tree ahead of the host's
+# headers, for the structures of the file systems it recognizes; the
+# compatibility headers give those (compat/include/common/fs and
+# others) instead.
+.if ${_MKFB_RELDIR} == "usr.sbin/fstyp"
+.for _s in ${SRCS}
+CFLAGS.${_s}:=	${CFLAGS.${_s}:N-I${SRCTOP}/sys}
+.endfor
+.endif
+
 # FreeBSD's libbsm: OpenBSM's configure tests glibc's names for the
 # members of struct ipc_perm (contrib/openbsm/config/config.h has
 # FreeBSD's answers).

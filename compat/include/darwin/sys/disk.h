@@ -50,6 +50,10 @@
 #ifndef DIOCGFWSECTORS
 #define	DIOCGFWSECTORS	_IOR('d', 130, u_int)
 #endif
+/* FreeBSD's number, which macOS refuses; fsck_ffs(8) ignores that. */
+#ifndef DIOCGDELETE
+#define	DIOCGDELETE	_IOW('d', 136, off_t[2])
+#endif
 #ifndef DIOCGFWHEADS
 #define	DIOCGFWHEADS	_IOR('d', 131, u_int)
 #endif

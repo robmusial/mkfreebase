@@ -458,6 +458,7 @@ mtree_dirs()
 # feature tests and the compatibility library.
 op_stage_base()
 {
+	local f d
 	if [ ! -f "$stage/usr/lib/libegacy.a" ]; then
 		note "stage: FreeBSD's tools/build (libegacy)"
 		run mkdir -p "$stage/usr/include" "$stage/usr/lib"
@@ -492,6 +493,19 @@ op_stage_base()
 			    die "cannot stage bsm/${f##*/}"
 		done
 	fi
+	# FreeBSD's UFS headers (include/Makefile installs sys/ufs/ffs
+	# and sys/ufs/ufs), for libufs and the UFS tools; tools/build
+	# stages three of them.
+	for f in "$src"/sys/ufs/ffs/*.h "$src"/sys/ufs/ufs/*.h \
+	    "$src"/sys/sys/gsb_crc32.h "$src"/sys/sys/_lock.h \
+	    "$src"/sys/sys/_sx.h; do
+		d=${f%/*}
+		d=${d#"$src"/sys/}
+		[ -f "$stage/usr/include/$d/${f##*/}" ] && continue
+		run mkdir -p "$stage/usr/include/$d" &&
+		    run cp "$f" "$stage/usr/include/$d/" ||
+		    die "cannot stage $d/${f##*/}"
+	done
 	note "stage: feature tests"
 	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
 	    die "feature tests failed"

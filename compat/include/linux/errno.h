@@ -27,11 +27,11 @@
 
 /*
  * mkfreebase: FreeBSD's RPC authentication errors, which libfetch
- * reports, and EDOOFUS, which pidfile(3) reports; Linux has none of
- * them.  Their numbers are FreeBSD's plus
- * 1000, outside what the Linux kernel returns; strerror(3) gives
+ * reports, EDOOFUS, which pidfile(3) reports, and EINTEGRITY, which
+ * libufs reports; Linux has none of them.  Their numbers are FreeBSD's
+ * plus 1000, outside what the Linux kernel returns; strerror(3) gives
  * FreeBSD's messages for them (compat/errlst.awk).  macOS has the
- * first two (compat/include/darwin/errno.h adds EDOOFUS).
+ * first two (compat/include/darwin/errno.h adds the others).
  */
 #include_next <errno.h>
 
@@ -47,6 +47,11 @@
 /* FreeBSD's "Programming error" (pidfile(3)). */
 #ifndef EDOOFUS
 #define	EDOOFUS		1088	/* FreeBSD's 88 */
+#endif
+
+/* FreeBSD's "Integrity check failed" (libufs). */
+#ifndef EINTEGRITY
+#define	EINTEGRITY	1097	/* FreeBSD's 97 */
 #endif
 
 #endif /* !_MKFB_LINUX_ERRNO_H_ */

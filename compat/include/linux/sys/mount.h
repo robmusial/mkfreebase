@@ -32,3 +32,7 @@
  */
 #include_next <sys/mount.h>
 #include <sys/statfs.h>
+
+/* FreeBSD's nmount(2) (compat/nmount.c). */
+struct iovec;
+int	nmount(struct iovec *, unsigned int, int);

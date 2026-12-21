@@ -86,4 +86,8 @@ struct xvfsconf {
 
 int	fhstat(const fhandle_t *, struct stat *);
 
+/* FreeBSD's nmount(2) (compat/nmount.c). */
+struct iovec;
+int	nmount(struct iovec *, unsigned int, int);
+
 #endif /* !_MKFB_DARWIN_SYS_MOUNT_H_ */
