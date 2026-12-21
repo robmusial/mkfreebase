@@ -82,7 +82,10 @@ Options:
   -h           this help
   -j jobs      parallel jobs (default: number of CPUs)
   -M objdir    object directory (default: obj/<host>-<target>)
-  -m target    target, a triple or an alias (default: the host)
+  -m target    target, a triple or an alias (default: the host); for
+               another CPU, CC and CXX name the cross compiler, STRIP
+               its strip (default llvm-strip or eu-strip), and HOST_CC
+               and HOST_CXX the host's compiler (default cc and c++)
   -n           show what would be done
   -p root      install root (default: \$HOME/.local/mkfb)
   -U           also write a METALOG with FreeBSD's ownership and modes
@@ -209,8 +212,28 @@ tos=$(echo "$tline" | cut -f 3)
 machine=$(echo "$tline" | cut -f 4)
 machine_arch=$(echo "$tline" | cut -f 5)
 halias=$(find_target "$host" | cut -f 2 | cut -d , -f 1)
+# A cross build: the build tools are built for the host by a native
+# build in the object directory's host/ (with HOST_CC and HOST_CXX,
+# default cc and c++), everything else with CC and CXX, the cross
+# compiler.  The compatibility library chooses its sources by the
+# host's system (.MAKE.OS), so the two systems must be the same.
+cross=
 if [ "$target" != "$host" ]; then
-	die "cross builds ($host to $target) are not implemented yet (roadmap step 28)"
+	cross=1
+	[ "$(find_target "$host" | cut -f 3)" = "$tos" ] ||
+	    die "cross builds to another system ($host to $target) are not supported"
+	[ -n "${CC:-}" ] && [ -n "${CXX:-}" ] ||
+	    die "a cross build needs CC and CXX, the cross compiler for $target"
+	# The host's strip(1) may read only its own CPU's files;
+	# llvm-strip and elfutils' eu-strip read any.
+	if [ -z "${STRIP:-}" ]; then
+		for STRIP in llvm-strip eu-strip ""; do
+			[ -z "$STRIP" ] || ! command -v "$STRIP" >/dev/null ||
+			    break
+		done
+		[ -n "$STRIP" ] ||
+		    die "a cross build needs STRIP, a strip(1) for $target"
+	fi
 fi
 
 case $root in
@@ -239,9 +262,11 @@ case "$top$objdir$root$destdir" in
 esac
 
 tooldir=$objdir/tools
+hostobj=
+[ -z "$cross" ] || { hostobj=$objdir/host; tooldir=$hostobj/tools; }
 stage=$objdir/stage
 makeobj=$objdir/o
-wrapper=$tooldir/bin/bmake-$talias
+wrapper=$objdir/tools/bin/bmake-$talias
 bmake=$tooldir/bin/bmake
 
 # FreeBSD libraries that are built shared and installed below the
@@ -250,10 +275,14 @@ bmake=$tooldir/bin/bmake
 # FreeBSD library is static, in the stage only (mk/bsd.lib.mk).
 shared_libs="lib/libstdbuf"
 
-# FreeBSD's programs in usr.bin that op_tools builds for the build
-# itself, because the host's differ or are missing; op_manifest puts
+# FreeBSD's programs that op_tools builds for the build itself,
+# because the host's differ or are missing.  strfile, which fortune's
+# data files need, and services_mkdb, which makes services.db when the
+# configuration is installed, are among FreeBSD's bootstrap tools: in a
+# cross build the group's own run only on the target.  op_manifest puts
 # their sources in every release.
-build_tools="mktemp gencat sed jot cap_mkdb"
+build_tools="usr.bin/mktemp usr.bin/gencat usr.bin/sed usr.bin/jot
+    usr.bin/cap_mkdb usr.bin/fortune/strfile usr.sbin/services_mkdb"
 
 # The bmake environment, one variable per line; the wrapper is written
 # from it.
@@ -278,6 +307,9 @@ PATH=$tooldir/bin:${PATH}
 ENV
 	[ -z "${CC:-}" ] || echo "CC=$CC"
 	[ -z "${CXX:-}" ] || echo "CXX=$CXX"
+	# FreeBSD's install(1) strips with STRIPBIN; in a cross build the
+	# host's strip may not read the target's files.
+	[ -z "$cross" ] || echo "STRIPBIN=$STRIP"
 	if [ -x "$tooldir/bin/install" ]; then
 		echo "INSTALL=$tooldir/bin/install"
 	else
@@ -295,7 +327,7 @@ shell_quote()
 write_wrapper()
 {
 	local line var
-	mkdir -p "$tooldir/bin"
+	mkdir -p "${wrapper%/*}"
 	{
 		echo "#!/bin/sh"
 		echo "# Written by mkfreebase's build.sh for $target."
@@ -376,21 +408,87 @@ check_inputs()
 		note "compat/, mk/, patches/ or the install root changed:" \
 		    "rebuilding everything but bmake"
 		run rm -rf "$makeobj" "$stage"
+		# A cross build's tools are the host build's, which looks
+		# after them itself.
+		[ -n "$cross" ] ||
 		for t in install mtree yacc m4 lex sh $build_tools; do
-			run rm -f "$tooldir/bin/$t"
+			run rm -f "$tooldir/bin/${t##*/}"
 		done
 	fi
 	[ -n "$dryrun" ] || echo "$sum" > "$objdir/.inputs"
 }
 
+# host_build op...: in a cross build, run build.sh for the host, with
+# the host's compiler, in the object directory's host/.
+host_build()
+{
+	env CC="${HOST_CC:-cc}" CXX="${HOST_CXX:-c++}" \
+	    sh "$top/build.sh" -j "$jobs" -M "$hostobj" -p "$root" "$@"
+}
+
+# cross_helpers dir: in a cross build, the programs that dir's Makefile
+# builds and runs during the build (its build-tools target: sh's
+# mknodes, ncurses' make_keys) are built for the host, as FreeBSD's
+# buildworld builds them first in the host's environment: in the
+# target's object directory, with the host's compiler, stage and
+# libmkfb (the wrapper bmake-helpers).  The target's build then finds
+# them, and the headers they needed, up to date.
+cross_helpers()
+{
+	local d=$1 hw=$objdir/tools/bin/bmake-helpers
+	[ -n "$cross" ] || return 0
+	grep -q '^build-tools:' "$src/$d/Makefile" 2>/dev/null || return 0
+	if [ ! -x "$hw" ]; then
+		(stage=$hostobj/stage target=$host wrapper=$hw \
+		    CC=${HOST_CC:-cc} CXX=${HOST_CXX:-c++} write_wrapper) ||
+		    return 1
+	fi
+	(cd "$src/$d" && "$hw" build-tools)
+}
+
 op_tools()
 {
-	bootstrap_bmake
+	if [ -n "$cross" ]; then
+		note "the build tools, for the host ($host)"
+		host_build tools || die "the build tools for $host failed"
+	else
+		bootstrap_bmake
+	fi
 	check_inputs
 	# After check_inputs, which can remove FreeBSD's install(1): the
 	# wrapper names it only when it exists.
 	write_wrapper
 	op_stage_base
+	if [ -n "$cross" ]; then
+		# The libraries that a native build stages with its tools
+		# (install, mtree) and FreeBSD's libraries then use
+		# (liblzma includes libmd's <sha256.h>), for the target.
+		for l in libmd libnetbsd; do
+			[ -f "$stage/usr/lib/$l.a" ] && continue
+			note "stage: FreeBSD's lib/$l"
+			apply_patches "lib/$l"
+			mk "lib/$l" -j "$jobs" MK_MAN=no all
+			mk "lib/$l" MK_MAN=no DESTDIR="$stage" install
+		done
+	else
+		native_tools
+	fi
+	mtree_dirs BSD.usr.dist "$stage/usr"
+	mtree_dirs BSD.include.dist "$stage/usr/include"
+	for l in ${need_libs:-}; do
+		note "stage: FreeBSD's lib/$l (the host has none)"
+		apply_patches "lib/$l"
+		mk "lib/$l" -j "$jobs" MK_MAN=no all
+		mk "lib/$l" MK_MAN=no DESTDIR="$stage" install
+	done
+	need_libs=
+	[ -n "$cross" ] || native_sh
+}
+
+# native_tools: FreeBSD's tools that the build runs, for this host.
+native_tools()
+{
+	local d t
 	if [ ! -x "$tooldir/bin/install" ]; then
 		note "FreeBSD's install(1) for the build"
 		apply_patches lib/libmd
@@ -449,25 +547,22 @@ op_tools()
 	# usr.bin/mkimg/tests runs to make its data, and cap_mkdb(1),
 	# which share/termcap runs to make termcap.db; the host's differ
 	# or are missing.
-	for t in $build_tools; do
+	for d in $build_tools; do
+		t=${d##*/}
 		[ -x "$tooldir/bin/$t" ] && continue
 		note "FreeBSD's $t(1) for the build"
 		# Patched first: the group's build reuses these objects,
 		# and would not see a patch applied after them (jot).
-		apply_patches "usr.bin/$t"
-		mk "usr.bin/$t" -j "$jobs" all
-		run cp "$("$wrapper" -C "$src/usr.bin/$t" -V '${.OBJDIR}')/$t" \
+		apply_patches "$d"
+		mk "$d" -j "$jobs" all
+		run cp "$("$wrapper" -C "$src/$d" -V '${.OBJDIR}')/$t" \
 		    "$tooldir/bin/$t" || die "cannot copy FreeBSD's $t"
 	done
-	mtree_dirs BSD.usr.dist "$stage/usr"
-	mtree_dirs BSD.include.dist "$stage/usr/include"
-	for l in ${need_libs:-}; do
-		note "stage: FreeBSD's lib/$l (the host has none)"
-		apply_patches "lib/$l"
-		mk "lib/$l" -j "$jobs" MK_MAN=no all
-		mk "lib/$l" MK_MAN=no DESTDIR="$stage" install
-	done
-	need_libs=
+}
+
+# native_sh: FreeBSD's sh(1) for the build, after the staged libraries.
+native_sh()
+{
 	if [ ! -x "$tooldir/bin/sh" ]; then
 		# FreeBSD's sh(1), after libedit, which it links: the
 		# scripts that FreeBSD's Makefiles run as "sh script"
@@ -773,7 +868,7 @@ op_build()
 		[ -n "$dryrun" ] || apply_patches "$d"
 		# In a subshell: mk's own message on failure goes to the
 		# log with the rest.
-		(mk "$d" -j "$jobs" MK_MAN=no all &&
+		(cross_helpers "$d" && mk "$d" -j "$jobs" MK_MAN=no all &&
 		    mk "$d" MK_MAN=no DESTDIR="$stage" install) \
 		    > "$logdir/$(echo "$d" | tr / _).log" 2>&1 ||
 		    die "$d failed; see $logdir"
@@ -782,6 +877,8 @@ op_build()
 	[ -n "$dryrun" ] && return 0
 	for d in $progs; do
 		apply_patches "$d"
+		cross_helpers "$d" >> "$logdir/$(echo "$d" | tr / _).log" 2>&1 ||
+		    true
 	done
 	rm -f "$logdir/results"
 	echo "$progs" | MKFB_WRAPPER=$wrapper MKFB_SRC=$src MKFB_LOGDIR=$logdir \
@@ -820,6 +917,7 @@ op_install()
 	    die "installing to / needs root"
 	[ -z "$metalog" ] || run mkdir -p "$dest"
 	note "installing group $g below $dest"
+	write_wrapper
 	mtree_dirs BSD.root.dist "$dest"
 	mtree_dirs BSD.usr.dist "$dest/usr"
 	mtree_dirs BSD.var.dist "$dest/var"
@@ -1017,6 +1115,10 @@ op_tests()
 op_test()
 {
 	local g=$1 testroot logdir d golden rv=0
+	if [ -n "$cross" ]; then
+		echo "build.sh: the tests of a cross build run on $target" >&2
+		return 1
+	fi
 	testroot=$objdir/testroot
 	logdir=$objdir/logs/$g
 	[ -f "$logdir/tests-results" ] ||
@@ -1108,7 +1210,7 @@ op_manifest()
 	dirs="$dirs lib/libopenbsd tools/build/bootstrap-m4 usr.bin/m4"
 	dirs="$dirs usr.bin/lex bin/sh"
 	for d in $build_tools; do
-		dirs="$dirs usr.bin/$d"
+		dirs="$dirs $d"
 	done
 	dirs="$dirs lib/libedit lib/libbz2 lib/liblzma lib/libzstd"
 	dirs="$dirs lib/atf/libatf-c lib/atf/libatf-c++"

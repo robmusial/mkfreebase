@@ -229,14 +229,6 @@ CFLAGS+=	-DO_PATH=O_SEARCH
 CFLAGS+=	-DWITHOUT_CAPSICUM
 .endif
 
-# services_mkdb's installconfig builds var/db/services.db from
-# etc/services with services_mkdb, which FreeBSD's build finds among
-# its bootstrap tools.  A native build runs the program it has just
-# built.
-.if ${_MKFB_RELDIR} == "usr.sbin/services_mkdb"
-SERVICES_MKDB_CMD=	${.OBJDIR}/services_mkdb
-.endif
-
 # nc sets IPsec policies (-e, -E) through FreeBSD's libipsec and the
 # kernel's PF_KEY interface, which the hosts lack; it is built as
 # without IPsec (groups/nettools).

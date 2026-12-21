@@ -134,4 +134,4 @@ int main(void) { return lzma_version_number() == 0; }' -llzma
 check MKFB_HAVE_LIBZSTD link '#include <stddef.h>
 #include <zstd.h>
 void *POOL_create(size_t, size_t);
-int main(void) { return ZSTD_versionNumber() == 0 || POOL_create == NULL; }' -lzstd
+int main(void) { return ZSTD_versionNumber() == 0 || POOL_create(1, 1) == NULL; }' -lzstd
