@@ -32,7 +32,7 @@
  * only the pattern itself.  The GNU C library has no such field.
  * newsyslog on Linux is compiled with this header first; it puts a
  * glob_t with gl_matchc in place of the host's, around the host's
- * glob(3).
+ * glob(3) (libmkfb's on Linux, compat/glob.c).
  */
 #ifndef _MKFB_NEWSYSLOG_GLOB_H_
 #define	_MKFB_NEWSYSLOG_GLOB_H_
@@ -47,11 +47,11 @@ typedef struct {
 	char	**gl_pathv;
 	glob_t	mkfb_glob;
 	char	*mkfb_nocheck[2];
-} mkfb_glob_t;
+} mkfb_nsl_glob_t;
 
 static inline int
-mkfb_glob(const char *pattern, int flags,
-    int (*errfunc)(const char *, int), mkfb_glob_t *g)
+mkfb_nsl_glob(const char *pattern, int flags,
+    int (*errfunc)(const char *, int), mkfb_nsl_glob_t *g)
 {
 	int r;
 
@@ -73,7 +73,7 @@ mkfb_glob(const char *pattern, int flags,
 }
 
 static inline void
-mkfb_globfree(mkfb_glob_t *g)
+mkfb_nsl_globfree(mkfb_nsl_glob_t *g)
 {
 
 	if (g->gl_pathv == g->mkfb_nocheck)
@@ -83,8 +83,9 @@ mkfb_globfree(mkfb_glob_t *g)
 	g->gl_pathv = NULL;
 }
 
-#define	glob_t		mkfb_glob_t
-#define	glob(p, f, e, g)	mkfb_glob(p, f, e, g)
-#define	globfree(g)	mkfb_globfree(g)
+#define	glob_t		mkfb_nsl_glob_t
+#undef	glob
+#define	glob(p, f, e, g)	mkfb_nsl_glob(p, f, e, g)
+#define	globfree(g)	mkfb_nsl_globfree(g)
 
 #endif /* !_MKFB_NEWSYSLOG_GLOB_H_ */

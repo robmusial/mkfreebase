@@ -23,5 +23,9 @@
 # CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-# killall: bad option
-killall -Q; echo $?
+# killall: an unknown signal name.  The list of valid signals that
+# follows the first line is the host's (Linux has real-time signals,
+# and numbers its signals otherwise), so only the first line and the
+# exit status are compared.
+killall -Q 2>&1 | sed -n 1p
+killall -Q 2>/dev/null; echo $?

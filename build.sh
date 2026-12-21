@@ -699,7 +699,7 @@ static_libs()
 	local d
 	for d in $(group_dirs "$1"); do
 		case $d in
-		lib/*)	case " $shared_libs " in
+		lib/*|secure/lib/*)	case " $shared_libs " in
 			*" $d "*) ;;
 			*)	echo "$d" ;;
 			esac ;;
@@ -717,12 +717,12 @@ op_build()
 	op_tools
 	logdir=$objdir/logs/$g
 	run mkdir -p "$logdir"
-	# Static libraries go to the stage first; the shared ones are
-	# built and installed with the programs.
+	# Static libraries (lib/ and secure/lib/) go to the stage first;
+	# the shared ones are built and installed with the programs.
 	libs= progs=
 	for d in $(group_dirs "$g"); do
 		case $d in
-		lib/*)	case " $shared_libs " in
+		lib/*|secure/lib/*)	case " $shared_libs " in
 			*" $d "*)	progs="$progs $d" ;;
 			*)		libs="$libs $d" ;;
 			esac ;;

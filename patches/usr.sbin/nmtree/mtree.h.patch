@@ -1,0 +1,22 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: contrib/mtree/mtree.h
+Same license as the file it changes.
+
+FreeBSD's mtree writes FreeBSD's names for the digest keywords
+(sha256digest, ripemd160digest and the rest) where NetBSD's writes
+its own (sha256, rmd160); the header chooses them with __FreeBSD__,
+which no other system's compiler defines.  The programs mkfreebase
+builds for installing (MKFB_ROOT) get FreeBSD's names too.  mtree
+reads both.
+
+--- a/contrib/mtree/mtree.h
++++ b/contrib/mtree/mtree.h
+@@ -128,3 +128,3 @@
+ 
+-#ifdef __FreeBSD__
++#if defined(__FreeBSD__) || defined(MKFB_ROOT)
+ #define KEY_DIGEST "digest"
+@@ -135,3 +135,3 @@
+ #define	MD5KEY		"md5"		KEY_DIGEST
+-#ifdef __FreeBSD__
++#if defined(__FreeBSD__) || defined(MKFB_ROOT)
+ #define	RMD160KEY	"ripemd160"	KEY_DIGEST

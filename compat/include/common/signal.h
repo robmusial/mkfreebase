@@ -49,7 +49,7 @@ int	str2sig(const char * __restrict, int * __restrict);
 #undef sys_nsig
 #define	sys_signame	mkfb_sys_signame
 #define	sys_nsig	mkfb_sys_nsig
-extern const char *const mkfb_sys_signame[];
+extern const char *mkfb_sys_signame[];
 extern const int mkfb_sys_nsig;
 
 /*
