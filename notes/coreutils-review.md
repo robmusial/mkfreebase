@@ -569,3 +569,13 @@ helper, gethost, that it compiles with the host's compiler
 are. FreeBSD has no tests for csh; the project's case
 (`tests/bin/csh`) checks options, variables, arithmetic, loops,
 modifiers and errors, recorded on FreeBSD 15.2.
+
+## Results on 2026-12-21
+
+Built from the repository (`main`, the state prepared for revision
+4) on both hosts, with every group installed below one root.
+
+| Host | Cases | Passed | Failed | Skipped | Expected failures | Broken | Recorded cases passed |
+|---|---|---|---|---|---|---|---|
+| Fedora | 1513 | 1433 | 21 | 55 | 4 | 0 | 162 of 162 |
+| macOS | 1513 | 1442 | 19 | 48 | 4 | 0 | 162 of 162 |

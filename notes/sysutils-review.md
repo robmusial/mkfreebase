@@ -96,11 +96,29 @@ The failures:
 - daemon, 5 on Fedora and 3 on macOS: the cases read the process
   title and the processes with ps(1), the host's, whose output
   differs from FreeBSD's;
-- newsyslog, 16 on macOS: the zstd cases. newsyslog runs
-  `/usr/bin/zstd`, as on FreeBSD, and macOS has no zstd. All 186
-  cases pass on Fedora.
+- newsyslog, 16 on macOS: the zstd cases. newsyslog ran
+  `/usr/bin/zstd`, and macOS has no zstd. All 186 cases pass on
+  Fedora. Fixed on 2026-12-21 (see below).
 
 The project's own cases: 12 on Fedora and 13 on macOS, recorded on
 FreeBSD 15.2, for the programs without FreeBSD tests (cron, crontab
 and at have none). cron's case runs only where cron is built, which
 needs PAM's headers (macOS here). They pass on both hosts.
+
+## Results on 2026-12-21
+
+Built from the repository (`main`, the state prepared for revision
+4) on both hosts, with every group installed below one root.
+
+| Host | Cases | Passed | Failed | Skipped | Expected failures | Broken | Recorded cases passed |
+|---|---|---|---|---|---|---|---|
+| Fedora | 511 | 401 | 78 | 32 | 0 | 0 | 12 of 12 |
+| macOS | 480 | 420 | 28 | 32 | 0 | 0 | 13 of 13 |
+
+The failures: makefs's cases mount the images they make (53 on
+Fedora, 23 on macOS); mkimg's compare images compressed with
+FreeBSD's zlib (20, Fedora); daemon's read the host's ps (3); and
+mtree's two `-c` cases need the link count of a directory as
+FreeBSD's file systems give it, which btrfs and APFS do not (2).
+newsyslog's zstd cases pass on macOS since newsyslog runs the
+install root's zstd (archivers), not `/usr/bin/zstd`.

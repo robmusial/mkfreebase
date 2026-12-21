@@ -358,7 +358,7 @@ Paths of FreeBSD's own files below the install root (Phase 6):
 | `usr.sbin/cron/crontab/crontab.c` | the system crontab, which crontab will not install |
 | `usr.sbin/inetd/pathnames.h` | `inetd.conf` and the pid file |
 | `usr.sbin/lpr/common_source/pathnames.h` | the spool, lock, socket, printcap, hosts.lpd, pr and chkprintcap |
-| `usr.sbin/newsyslog/pathnames.h` | `newsyslog.conf`, and FreeBSD's gzip, bzip2 and xz |
+| `usr.sbin/newsyslog/pathnames.h` | `newsyslog.conf`, and FreeBSD's gzip, bzip2, xz and zstd |
 | `libexec/dma/dmagent/dma.c` | dma's aliases file and spool directory |
 | `usr.sbin/mailwrapper/pathnames.h` | `mailer.conf` and the default mail transfer agent |
 | `usr.sbin/mailwrapper/mailer.conf` | dma, which `mailer.conf` names |

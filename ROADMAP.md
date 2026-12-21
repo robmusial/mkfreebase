@@ -7,7 +7,8 @@ facts the steps confirm.
 
 ## Current state (2026-12-21)
 
-- Done: Phases 0 to 6 (steps 1 to 22). Next is Phase 7, the ports.
+- Done: Phases 0 to 6 (steps 1 to 22); the release of revision 4 is
+  the owner's to make. Next is Phase 7, the ports.
 - Twelve groups build from the FreeBSD 15.2 sources on Fedora and
   macOS and install below `$HOME/.local/mkfb`: coreutils, findutils,
   textutils, archivers, miscutils, devtools, editors, nettools,
@@ -27,9 +28,15 @@ facts the steps confirm.
     (2026-12-20);
   - `findutils-15.2_1` (2026-12-20);
   - revision 2 of ten groups (2026-12-20): `<group>-15.2_2`;
-  - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`;
-  - revision 4 of all twelve groups (2026-12-21): `<group>-15.2_4`,
-    with the programs below.
+  - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`.
+
+  Revision 4 of all twelve groups, with the programs below, is
+  prepared (`release/REVISION` is 4, the manifests are written) but
+  not published: the owner stopped it on 2026-12-21, before its
+  tarballs were tested, signed or tagged. The first tarballs lacked
+  the sources of a build tool (cap_mkdb); the manifests are fixed,
+  and the tarballs are to be made again from `main` when the owner
+  decides to release.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
 - PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login
@@ -39,7 +46,7 @@ facts the steps confirm.
 - Added in revision 3 (2026-12-20): csh (tcsh), cron with
   crontab, at with atrun, daemon, newsyslog, inetd, fingerd and the
   line printer system (lpd and the rest).
-- Added in revision 4 (2026-12-21), for a userland that stands
+- Added for revision 4 (2026-12-21), for a userland that stands
   alone (`CONSIDERATIONS.md`, "Choices for a userland that stands
   alone"): OpenSSH (the ssh group); libarchive's tar, cpio, unzip and
   bsdcat; the zstd command; the ncurses programs; ldns's host and
@@ -274,7 +281,7 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     Revision 3 (2026-12-20) added cron, at, daemon, newsyslog, inetd,
     fingerd, lpd and csh.
     Added the same day (owner, 2026-12-20), so that mkfreebase alone
-    gives a productive system, and released as revision 4: telnet and
+    gives a productive system, for revision 4: telnet and
     bsddialog; the imports with their own releases that provide
     FreeBSD commands (libarchive's tar, cpio, unzip and bsdcat; the
     ncurses programs clear, reset, tset, tput, tic, infocmp, toe and

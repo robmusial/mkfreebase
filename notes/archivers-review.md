@@ -74,6 +74,6 @@ libarchive's programs and the zstd command: tar (bsdtar), cpio
 - **cpio's tests** build cmdline.c with cpio's recorded patch (the
   type `struct option`, which `<getopt.h>` declares too).
 
-FreeBSD's tests of the group with revision 4: 199 cases on each
-host, all passed. The project's own cases: 2, which pass on both
+FreeBSD's tests of the group with the additions (built from the
+repository, 2026-12-21): 199 cases on each host, all passed. The project's own cases: 2, which pass on both
 hosts.

@@ -53,3 +53,13 @@ On macOS all 4 pass.
 
 The project's own cases: 3, recorded on FreeBSD 15.2, for from, mail
 and talk. They pass on both hosts.
+
+## Results on 2026-12-21
+
+Built from the repository (`main`, the state prepared for revision
+4) on both hosts, with every group installed below one root.
+
+| Host | Cases | Passed | Failed | Skipped | Expected failures | Broken | Recorded cases passed |
+|---|---|---|---|---|---|---|---|
+| Fedora | 4 | 3 | 1 | 0 | 0 | 0 | 3 of 3 |
+| macOS | 4 | 4 | 0 | 0 | 0 | 0 | 3 of 3 |

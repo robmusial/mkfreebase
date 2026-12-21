@@ -81,3 +81,13 @@ The failures come from the hosts, not from the programs:
 The project's own cases: 8 (`tests/bin/ed`, `tests/gnu/usr.bin/diff3`,
 colrm, getopt, look, rev, vis with unvis, what), which pass on both
 hosts.
+
+## Results on 2026-12-21
+
+Built from the repository (`main`, the state prepared for revision
+4) on both hosts, with every group installed below one root.
+
+| Host | Cases | Passed | Failed | Skipped | Expected failures | Broken | Recorded cases passed |
+|---|---|---|---|---|---|---|---|
+| Fedora | 420 | 412 | 5 | 1 | 1 | 1 | 11 of 11 |
+| macOS | 420 | 415 | 3 | 1 | 1 | 0 | 11 of 11 |

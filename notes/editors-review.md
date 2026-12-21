@@ -31,3 +31,12 @@ left out with ncurses.
 FreeBSD has no tests for these programs. The project's own cases: 6,
 recorded on FreeBSD 15.2 (2026-12-20). They pass on both hosts.
 
+## Results on 2026-12-21
+
+Built from the repository (`main`, the state prepared for revision
+4) on both hosts, with every group installed below one root.
+
+| Host | Cases | Passed | Failed | Skipped | Expected failures | Broken | Recorded cases passed |
+|---|---|---|---|---|---|---|---|
+| Fedora | 0 | 0 | 0 | 0 | 0 | 0 | 6 of 6 |
+| macOS | 0 | 0 | 0 | 0 | 0 | 0 | 6 of 6 |

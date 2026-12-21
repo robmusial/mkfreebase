@@ -102,3 +102,13 @@ file systems.
 The group is not released yet. Its first release takes the
 project's revision of the day (`CONSIDERATIONS.md`, "Phase 6
 choices") and is the owner's decision.
+
+## Results on 2026-12-21
+
+Built from the repository (`main`, the state prepared for revision
+4) on both hosts, with every group installed below one root.
+
+| Host | Cases | Passed | Failed | Skipped | Expected failures | Broken | Recorded cases passed |
+|---|---|---|---|---|---|---|---|
+| Fedora | 27 | 24 | 1 | 2 | 0 | 0 | 3 of 3 |
+| macOS | 27 | 25 | 1 | 1 | 0 | 0 | 3 of 3 |
