@@ -37,6 +37,8 @@
 #ifndef _MKFB_LINUX_STDLIB_H_
 #define	_MKFB_LINUX_STDLIB_H_
 
+#include <sys/cdefs.h>
+
 __BEGIN_DECLS
 char	*mkfb_mkdtemp(char *);
 int	mkfb_mkostemp(char *, int);

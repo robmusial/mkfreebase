@@ -33,6 +33,8 @@
 #if !defined(_MKFB_STDIO_H_) && !defined(MKFB_STRERROR_REAL)
 #define	_MKFB_STDIO_H_
 
+#include <sys/cdefs.h>
+
 __BEGIN_DECLS
 void	mkfb_perror(const char *);
 __END_DECLS

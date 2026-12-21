@@ -36,6 +36,8 @@
 #ifndef _MKFB_PWD_H_
 #define	_MKFB_PWD_H_
 
+/* FreeBSD's <pwd.h> (tools/build) uses __unused; musl has no cdefs. */
+#include <sys/cdefs.h>
 #define	passwd	mkfb_host_passwd
 #include_next <pwd.h>
 #undef passwd

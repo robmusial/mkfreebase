@@ -41,6 +41,8 @@
 #if !defined(_MKFB_LINUX_GLOB_H_) && !defined(MKFB_GLOB_REAL)
 #define	_MKFB_LINUX_GLOB_H_
 
+#include <sys/cdefs.h>
+
 __BEGIN_DECLS
 int	mkfb_glob(const char *, int, int (*)(const char *, int), glob_t *);
 __END_DECLS

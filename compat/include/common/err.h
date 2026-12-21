@@ -35,6 +35,8 @@
 #if !defined(_MKFB_ERR_H_) && !defined(MKFB_ERR_REAL)
 #define	_MKFB_ERR_H_
 
+#include <sys/cdefs.h>
+
 #include <stdarg.h>
 
 __BEGIN_DECLS

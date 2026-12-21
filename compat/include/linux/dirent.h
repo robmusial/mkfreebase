@@ -35,6 +35,8 @@
 #if !defined(_MKFB_LINUX_DIRENT_H_) && !defined(MKFB_DIRENT_REAL)
 #define	_MKFB_LINUX_DIRENT_H_
 
+#include <sys/cdefs.h>
+
 #include <sys/types.h>
 
 struct mkfb_dirent {

@@ -82,6 +82,7 @@ struct mkfb_stat {
 
 int	mkfb_glob(const char *, int, int (*)(const char *, int), glob_t *);
 
+#ifdef GLOB_ALTDIRFUNC
 /* The program's functions, for the glob(3) call in progress. */
 static __thread struct {
 	void			*(*opendir)(const char *);
@@ -182,11 +183,13 @@ shim_stat(const char *path, struct stat *sb)
 
 	return (shim_conv(prog.stat(path, &m), &m, sb));
 }
+#endif /* GLOB_ALTDIRFUNC */
 
 int
 mkfb_glob(const char *pattern, int flags, int (*errfunc)(const char *, int),
     glob_t *pglob)
 {
+#ifdef GLOB_ALTDIRFUNC
 	glob_t saved;
 	int r;
 
@@ -211,6 +214,13 @@ mkfb_glob(const char *pattern, int flags, int (*errfunc)(const char *, int),
 	pglob->gl_lstat = saved.gl_lstat;
 	pglob->gl_stat = saved.gl_stat;
 	return (r);
+#else
+	/*
+	 * musl has no GLOB_ALTDIRFUNC; a program that needs it (restore)
+	 * does not build there.
+	 */
+	return (glob(pattern, flags, errfunc, pglob));
+#endif
 }
 
 #endif /* __linux__ */

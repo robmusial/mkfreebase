@@ -36,6 +36,8 @@
 #ifndef _MKFB_LINUX_LIBGEN_H_
 #define	_MKFB_LINUX_LIBGEN_H_
 
+#include <sys/cdefs.h>
+
 __BEGIN_DECLS
 char	*mkfb_basename(char *);
 char	*mkfb_dirname(char *);

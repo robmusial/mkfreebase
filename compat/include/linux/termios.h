@@ -36,7 +36,19 @@
 #ifndef _MKFB_LINUX_TERMIOS_H_
 #define	_MKFB_LINUX_TERMIOS_H_
 
+#include <sys/cdefs.h>
+
 #include <unistd.h>		/* _POSIX_VDISABLE */
+/* CTRL() and the default characters; the GNU C library's <termios.h>
+ * includes it, musl's does not. */
+#include <sys/ttydefaults.h>
+
+#ifndef __GLIBC__
+/* musl's names of the members that FreeBSD and the GNU C library call
+ * c_ispeed and c_ospeed. */
+#define	c_ispeed	__c_ispeed
+#define	c_ospeed	__c_ospeed
+#endif
 
 /*
  * Modes that FreeBSD's terminal driver has and Linux's has not.  As

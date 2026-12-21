@@ -37,6 +37,18 @@
 
 #include <stdint.h>
 
+/*
+ * FreeBSD's <sys/param.h> includes <sys/signal.h>, and the GNU C
+ * library's includes <signal.h>; programs rely on it (rm, du, wc).
+ * musl's does not.
+ */
+#include <signal.h>
+
+/* FreeBSD's and the GNU C library's; musl has none. */
+#ifndef NODEV
+#define	NODEV		((dev_t)-1)
+#endif
+
 #ifndef ALIGNBYTES
 #define	ALIGNBYTES	(sizeof(long) - 1)
 #endif

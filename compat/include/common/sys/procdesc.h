@@ -36,6 +36,8 @@
 #ifndef _MKFB_SYS_PROCDESC_H_
 #define	_MKFB_SYS_PROCDESC_H_
 
+#include <sys/cdefs.h>
+
 #include <sys/types.h>
 #include <signal.h>
 #include <spawn.h>
