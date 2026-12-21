@@ -166,6 +166,7 @@ usr.bin/awk/
 usr.bin/bsdcat/
 usr.bin/bzip2/
 usr.bin/bzip2recover/
+usr.bin/cap_mkdb/
 usr.bin/cmp/
 usr.bin/compress/
 usr.bin/cpio/

@@ -196,6 +196,7 @@ usr.bin/*
 usr.bin/awk/
 usr.bin/basename/
 usr.bin/bintrans/
+usr.bin/cap_mkdb/
 usr.bin/cksum/
 usr.bin/cmp/
 usr.bin/comm/

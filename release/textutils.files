@@ -168,6 +168,7 @@ usr.bin/*
 usr.bin/apply/
 usr.bin/asa/
 usr.bin/awk/
+usr.bin/cap_mkdb/
 usr.bin/cmp/
 usr.bin/col/
 usr.bin/colrm/

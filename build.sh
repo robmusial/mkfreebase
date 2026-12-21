@@ -250,6 +250,11 @@ bmake=$tooldir/bin/bmake
 # FreeBSD library is static, in the stage only (mk/bsd.lib.mk).
 shared_libs="lib/libstdbuf"
 
+# FreeBSD's programs in usr.bin that op_tools builds for the build
+# itself, because the host's differ or are missing; op_manifest puts
+# their sources in every release.
+build_tools="mktemp gencat sed jot cap_mkdb"
+
 # The bmake environment, one variable per line; the wrapper is written
 # from it.
 makeenv()
@@ -423,7 +428,7 @@ op_tools()
 	# usr.bin/mkimg/tests runs to make its data, and cap_mkdb(1),
 	# which share/termcap runs to make termcap.db; the host's differ
 	# or are missing.
-	for t in mktemp gencat sed jot cap_mkdb; do
+	for t in $build_tools; do
 		[ -x "$tooldir/bin/$t" ] && continue
 		note "FreeBSD's $t(1) for the build"
 		# Patched first: the group's build reuses these objects,
@@ -1066,8 +1071,10 @@ op_manifest()
 	[ -f "$objdir/logs/$g/tests-results" ] ||
 	    die "group $g and its tests are not built (build.sh build=$g tests=$g)"
 	dirs="tools/build lib/libmd usr.bin/xinstall lib/libnetbsd"
-	dirs="$dirs usr.sbin/nmtree usr.bin/yacc usr.bin/mktemp usr.bin/gencat"
-	dirs="$dirs usr.bin/sed"
+	dirs="$dirs usr.sbin/nmtree usr.bin/yacc"
+	for d in $build_tools; do
+		dirs="$dirs usr.bin/$d"
+	done
 	dirs="$dirs lib/libedit lib/libbz2 lib/liblzma lib/libzstd"
 	dirs="$dirs lib/atf/libatf-c lib/atf/libatf-c++"
 	dirs="$dirs libexec/atf/atf-check libexec/atf/atf-sh bin/tests"

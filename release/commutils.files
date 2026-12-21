@@ -155,6 +155,7 @@ tools/build/
 tools/install.sh
 usr.bin/*
 usr.bin/awk/
+usr.bin/cap_mkdb/
 usr.bin/chat/
 usr.bin/cmp/
 usr.bin/find/

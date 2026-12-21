@@ -148,6 +148,7 @@ tools/install.sh
 usr.bin/*
 usr.bin/awk/
 usr.bin/bmake/
+usr.bin/cap_mkdb/
 usr.bin/cmp/
 usr.bin/ctags/
 usr.bin/dtc/
