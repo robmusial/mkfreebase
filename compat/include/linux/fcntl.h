@@ -52,6 +52,11 @@
  * FreeBSD's O_VERIFY asks mac_veriexec(4) to check the file.  The host
  * has no veriexec, which on FreeBSD makes the flag a no-op.
  */
+/* FreeBSD's and the GNU C library's name of O_SYNC; musl has none. */
+#ifndef O_FSYNC
+#define	O_FSYNC		O_SYNC
+#endif
+
 #ifndef O_VERIFY
 #define	O_VERIFY	0
 #endif

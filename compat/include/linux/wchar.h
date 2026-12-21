@@ -40,6 +40,8 @@
     defined(__GLIBC__)
 #define	_MKFB_LINUX_WCHAR_H_
 
+#include <sys/cdefs.h>
+
 #include <stdarg.h>
 #include <stdio.h>
 

@@ -36,6 +36,8 @@
 #if !defined(_MKFB_LINUX_TIME_H_) && !defined(MKFB_TIME_REAL)
 #define	_MKFB_LINUX_TIME_H_
 
+#include <sys/cdefs.h>
+
 #include <stddef.h>
 
 __BEGIN_DECLS

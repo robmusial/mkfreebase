@@ -29,7 +29,8 @@
  * strftime(3) with FreeBSD's %+ and %v on Linux (see
  * compat/include/linux/time.h).  For %+ FreeBSD takes the locale's
  * date_fmt; the GNU C library has it as _DATE_FMT, and the C locale's
- * is FreeBSD's "%a %b %e %H:%M:%S %Z %Y".
+ * is FreeBSD's "%a %b %e %H:%M:%S %Z %Y", which is used where the host
+ * has none (musl).
  */
 #ifdef __linux__
 
@@ -54,7 +55,11 @@ mkfb_strftime(char * __restrict s, size_t maxsize,
 
 	if (strstr(format, "%+") == NULL && strstr(format, "%v") == NULL)
 		return (strftime(s, maxsize, format, tm));
+#ifdef _DATE_FMT
 	datefmt = nl_langinfo(_DATE_FMT);
+#else
+	datefmt = NULL;		/* musl has no date_fmt */
+#endif
 	if (datefmt == NULL || *datefmt == '\0')
 		datefmt = "%a %b %e %H:%M:%S %Z %Y";
 	/* Each conversion of two characters grows to at most this. */

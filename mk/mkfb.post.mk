@@ -136,11 +136,15 @@ CFLAGS+=	-I${_MKFB_CB}/linux -D_GNU_SOURCE=1
 # matched.  glibc takes the type from the compiler's __WINT_TYPE__;
 # C compilations get FreeBSD's type and limits.  Size and calling
 # convention are the same, so calls into glibc are unaffected.
+# musl declares its own unsigned type unless __DEFINED_wint_t is set;
+# compat/override/compat/wint.h then gives FreeBSD's.
 # STATIC_CFLAGS is in the C compile rule only: in C++ the type is
 # part of mangled names, and CXXFLAGS derives from CFLAGS.
 STATIC_CFLAGS+=	-U__WINT_TYPE__ -D__WINT_TYPE__=int \
 		-U__WINT_MAX__ -D__WINT_MAX__=__INT_MAX__ \
-		-U__WINT_MIN__ '-D__WINT_MIN__=(-__INT_MAX__-1)'
+		-U__WINT_MIN__ '-D__WINT_MIN__=(-__INT_MAX__-1)' \
+		-D__DEFINED_wint_t \
+		-include ${MKFB_TOP}/compat/override/compat/wint.h
 .else
 CFLAGS+=	-I${_MKFB_CB}/mac -D_DARWIN_C_SOURCE=1
 # FreeBSD has the IPv6 API of RFC 3542 (IPV6_RECVPKTINFO for inetd,

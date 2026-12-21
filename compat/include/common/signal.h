@@ -37,6 +37,8 @@
 #ifndef _MKFB_SIGNAL_H_
 #define	_MKFB_SIGNAL_H_
 
+#include <sys/cdefs.h>
+
 #include <mkfb_config.h>
 
 #ifndef MKFB_HAVE_SIG2STR

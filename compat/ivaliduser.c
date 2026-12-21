@@ -44,6 +44,12 @@
 #include <netdb.h>
 #include <stdio.h>
 #include <string.h>
+#include <mkfb_config.h>
+
+#ifndef MKFB_HAVE_INNETGR
+/* musl has no netgroups: no host or user is in one, as without NIS. */
+#define	innetgr(group, host, user, domain)	0
+#endif
 
 int	__ivaliduser_sa(FILE *, const struct sockaddr *, socklen_t,
 	    const char *, const char *);

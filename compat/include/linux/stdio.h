@@ -33,6 +33,8 @@
 #if !defined(_MKFB_LINUX_STDIO_H_) && !defined(MKFB_STDIO_REAL)
 #define	_MKFB_LINUX_STDIO_H_
 
+#include <sys/cdefs.h>
+
 #include <sys/types.h>
 
 /* FILE is declared, as FreeBSD's <stdio.h> says (tcp_wrappers' tcpd.h). */

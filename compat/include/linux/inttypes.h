@@ -35,6 +35,8 @@
 #ifndef _MKFB_LINUX_INTTYPES_H_
 #define	_MKFB_LINUX_INTTYPES_H_
 
+#include <sys/cdefs.h>
+
 #ifndef __cplusplus
 __BEGIN_DECLS
 intmax_t	mkfb_strtoimax(const char *, char **, int);

@@ -62,6 +62,16 @@ check MKFB_HAVE_ISWRUNE link '#include <wctype.h>
 int main(void) { return iswrune(65); }'
 check MKFB_HAVE_SETUTXDB link '#include <utmpx.h>
 int main(void) { return setutxdb(0, 0); }'
+check MKFB_HAVE_GETPWENT_R link '#define _GNU_SOURCE 1
+#include <pwd.h>
+int main(void) { struct passwd p, *r; char b[1024];
+return getpwent_r(&p, b, sizeof(b), &r); }'
+check MKFB_HAVE_INNETGR link '#include <netdb.h>
+int main(void) { return innetgr("g", "h", 0, 0); }'
+check MKFB_HAVE_B64_NTOP link '#include <sys/types.h>
+#include <netinet/in.h>
+#include <resolv.h>
+int main(void) { char b[8]; return b64_ntop((const unsigned char *)"a", 1, b, 8); }'
 check MKFB_HAVE_UNDELETE link '#include <unistd.h>
 int main(void) { return undelete("/"); }'
 check MKFB_HAVE_CFMAKESANE link '#include <termios.h>

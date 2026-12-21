@@ -35,6 +35,8 @@
 #ifndef _MKFB_LINUX_UNISTD_H_
 #define	_MKFB_LINUX_UNISTD_H_
 
+#include <sys/cdefs.h>
+
 #include <sys/types.h>
 
 __BEGIN_DECLS

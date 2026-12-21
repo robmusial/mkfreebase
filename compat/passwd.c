@@ -38,6 +38,7 @@
 #include <sys/types.h>
 
 #include <errno.h>
+#include <mkfb_config.h>
 #include <stddef.h>
 #include <string.h>
 #include <time.h>
@@ -141,6 +142,62 @@ mkfb_getpwuid_r(uid_t uid, struct passwd *pwd, char *buf, size_t len,
 {
 	REENTRANT(getpwuid_r(uid, &h, buf, len, &hp));
 }
+
+#ifndef MKFB_HAVE_GETPWENT_R
+/*
+ * musl has no getpwent_r(3): getpwent(3), with the entry copied into
+ * the caller's buffer, as compat/getpwent_r.c does on macOS.  The end
+ * of the database gives 0 with *result set to NULL, and a buffer too
+ * small for the entry gives ERANGE, as the GNU C library's does.
+ */
+static int
+hostcopy(char **dst, const char *src, char **bp, char *end)
+{
+	size_t n;
+
+	if (src == NULL) {
+		*dst = NULL;
+		return (0);
+	}
+	n = strlen(src) + 1;
+	if ((size_t)(end - *bp) < n)
+		return (-1);
+	memcpy(*bp, src, n);
+	*dst = *bp;
+	*bp += n;
+	return (0);
+}
+
+static int
+host_getpwent_r(struct mkfb_host_passwd *pwd, char *buf, size_t len,
+    struct mkfb_host_passwd **result)
+{
+	struct mkfb_host_passwd *p;
+	char *bp, *end;
+	int error, saved;
+
+	*result = NULL;
+	saved = errno;
+	errno = 0;
+	p = getpwent();
+	error = errno;
+	errno = saved;
+	if (p == NULL)
+		return (error);
+	*pwd = *p;
+	bp = buf;
+	end = buf + len;
+	if (hostcopy(&pwd->pw_name, p->pw_name, &bp, end) == -1 ||
+	    hostcopy(&pwd->pw_passwd, p->pw_passwd, &bp, end) == -1 ||
+	    hostcopy(&pwd->pw_gecos, p->pw_gecos, &bp, end) == -1 ||
+	    hostcopy(&pwd->pw_dir, p->pw_dir, &bp, end) == -1 ||
+	    hostcopy(&pwd->pw_shell, p->pw_shell, &bp, end) == -1)
+		return (ERANGE);
+	*result = pwd;
+	return (0);
+}
+#define	getpwent_r	host_getpwent_r
+#endif /* !MKFB_HAVE_GETPWENT_R */
 
 int
 mkfb_getpwent_r(struct passwd *pwd, char *buf, size_t len,

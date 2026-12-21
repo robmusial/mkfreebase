@@ -47,6 +47,8 @@
 #ifndef _MKFB_SYS_USER_H_
 #define	_MKFB_SYS_USER_H_
 
+#include <sys/cdefs.h>
+
 #include <sys/types.h>
 #include <sys/param.h>
 #include <sys/time.h>

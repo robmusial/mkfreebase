@@ -32,11 +32,25 @@
  * by the argument's type: a struct timeval goes to gettimeofday(2),
  * anything else to compat/utmpx.c, which fills the pair.  ctime(3)
  * of ut_tv.tv_sec and FreeBSD's SHUTDOWN_TIME, below, likewise.
+ * musl's struct utmpx has a member named __unused, which FreeBSD's
+ * <sys/cdefs.h> defines as a macro (tools/build's workaround).
  */
+#include "__unused_workaround_start.h"
 #include_next <utmpx.h>
+#include "__unused_workaround_end.h"
 
 #ifndef _MKFB_UTMPX_H_
 #define	_MKFB_UTMPX_H_
+
+/*
+ * The utmpx file's name, which the GNU C library gives as _PATH_UTMPX
+ * (tcsh's watch reads the file).  musl keeps no such file; its own
+ * <utmp.h> names /dev/null/utmp.
+ */
+#if !defined(_PATH_UTMPX) && !defined(__UTMPX_FILE) && !defined(UTMPX_FILE)
+#include <utmp.h>
+#define	_PATH_UTMPX	_PATH_UTMP
+#endif
 
 #include <sys/time.h>
 
