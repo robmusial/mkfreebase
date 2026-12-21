@@ -30,6 +30,9 @@ contrib/bc/tests/bc/scripts/*
 contrib/bc/tests/dc/*
 contrib/bc/tests/dc/errors/*
 contrib/bc/tests/dc/scripts/*
+contrib/blocklist/include/*
+contrib/blocklist/lib/*
+contrib/blocklist/port/*
 contrib/bmake/
 contrib/byacc/*
 contrib/byacc/test/*
@@ -84,6 +87,7 @@ lib/*
 lib/atf/*
 lib/atf/libatf-c++/
 lib/atf/libatf-c/
+lib/libblocklist/
 lib/libbz2/
 lib/libc/*
 lib/libc/db/*
@@ -119,6 +123,7 @@ libexec/*
 libexec/atf/*
 libexec/atf/atf-check/
 libexec/atf/atf-sh/
+libexec/fingerd/
 libexec/tcpd/
 libexec/tftpd/
 share/mk/
@@ -175,6 +180,8 @@ usr.bin/xargs/
 usr.bin/xinstall/
 usr.bin/yacc/
 usr.sbin/*
+usr.sbin/inetd/
+usr.sbin/lpr/
 usr.sbin/nmtree/
 usr.sbin/tcpdchk/
 usr.sbin/tcpdmatch/

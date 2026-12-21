@@ -7,6 +7,7 @@ bin/cat/
 bin/chflags/
 bin/chmod/
 bin/cp/
+bin/csh/
 bin/date/
 bin/dd/
 bin/df/
@@ -82,6 +83,17 @@ contrib/netbsd-tests/usr.bin/sort/*
 contrib/netbsd-tests/usr.sbin/mtree/*
 contrib/one-true-awk/*
 contrib/one-true-awk/bugs-fixed/*
+contrib/tcsh/*
+contrib/tcsh/nls/et/*
+contrib/tcsh/nls/finnish/*
+contrib/tcsh/nls/french/*
+contrib/tcsh/nls/german/*
+contrib/tcsh/nls/greek/*
+contrib/tcsh/nls/italian/*
+contrib/tcsh/nls/ja/*
+contrib/tcsh/nls/russian/*
+contrib/tcsh/nls/spanish/*
+contrib/tcsh/nls/ukrainian/*
 contrib/xz/src/common/*
 contrib/xz/src/liblzma/*
 contrib/xz/src/liblzma/api/*
