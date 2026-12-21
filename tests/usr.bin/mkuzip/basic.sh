@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # mkuzip: a compressed image of a file, with zstd
-jot 3000 > in
+seq 3000 > in
 mkuzip -A zstd -o out.uz in > /dev/null; echo $?
 md5 -q out.uz
 head -c 128 out.uz | od -An -c | head -4

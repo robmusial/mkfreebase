@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # bzip2: compressing and decompressing
-jot 2000 > f
+seq 2000 > f
 cp f orig
 bzip2 f; echo $?
 ls f f.bz2 2>&1 | sort

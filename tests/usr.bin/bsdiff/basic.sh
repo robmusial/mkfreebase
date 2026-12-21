@@ -25,8 +25,8 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # bsdiff and bspatch: a binary difference and its application
-jot 2000 > old
-jot 2000 | sed 's/^1/one/' > new
+seq 2000 > old
+seq 2000 | sed 's/^1/one/' > new
 bsdiff old new patch; echo $?
 od -An -c patch | head -2
 bspatch old out patch; echo $?

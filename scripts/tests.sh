@@ -89,6 +89,13 @@ tpath=$tpath:$testroot/usr/sbin:/usr/bin:/bin:/usr/sbin:/sbin
 # /bin/sh does on FreeBSD; otherwise the host's.
 fsh=$testroot/bin/sh
 [ -x "$fsh" ] || fsh=/bin/sh
+# The shell that sh's own tests test (bin.sh.test_shell, /bin/sh by
+# default, which on FreeBSD is FreeBSD's sh): the installed one, not
+# the host's /bin/sh.
+atfvars=
+if [ -x "$root/bin/sh" ]; then
+	atfvars="-v bin.sh.test_shell=$root/bin/sh"
+fi
 # FreeBSD's timeout(1) from the install root limits each test case.
 # It reaps the processes a case leaves behind and waits for them, so
 # the case runs under a wrapper ($reap) that writes the exit status of
@@ -237,12 +244,12 @@ run_atf()
 		if head -c 2 "$prog" | grep -q '#!'; then
 			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" \
 			    "$fsh" -c "$reap" "$w/.status" "$atfsh" \
-			    "$prog" -r "$w/.result" -s "$srcdir" "$id" \
+			    "$prog" -r "$w/.result" -s "$srcdir" $atfvars "$id" \
 			    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
 		else
 			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" \
 			    "$fsh" -c "$reap" "$w/.status" "$prog" \
-			    -r "$w/.result" -s "$srcdir" "$id" \
+			    -r "$w/.result" -s "$srcdir" $atfvars "$id" \
 			    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
 		fi
 		if [ -s "$w/.result" ]; then
@@ -339,11 +346,17 @@ run_plain()
 	fi
 }
 
-for d in "$@"; do
+# run_dir dir: the test programs that dir's Kyuafile names, then the
+# directories it includes (sh's, awk's and bmake's tests are in
+# subdirectories that only include() names).  The pipelines run in
+# subshells, so the recursion keeps its own $d.
+run_dir()
+{
+	local d=$1 k
 	k=$testroot/usr/tests/$d/Kyuafile
 	if [ ! -f "$k" ]; then
 		result "$d" "-" "-" broken "no Kyuafile"
-		continue
+		return
 	fi
 	sed -n 's/^\([a-z]*\)_test_program{name="\([^"]*\)".*/\1 \2/p' "$k" |
 	while read -r kind p; do
@@ -354,6 +367,14 @@ for d in "$@"; do
 		*)	result "$d" "$p" "-" broken "unknown interface $kind" ;;
 		esac
 	done
+	sed -n 's|^include("\(.*\)/Kyuafile")$|\1|p' "$k" |
+	while read -r sub; do
+		(run_dir "$d/$sub")
+	done
+}
+
+for d in "$@"; do
+	run_dir "$d"
 done
 
 awk -F '\t' '{ n[$4]++; t++ }

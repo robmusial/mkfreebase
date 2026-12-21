@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # mkimg: an MBR image of a file
-jot 1000 > part
+seq 1000 > part
 mkimg -s mbr -p fat32:=part -o img; echo $?
 ls -l img | awk '{ print $5 }'
 od -An -tx1 -j 446 -N 66 img

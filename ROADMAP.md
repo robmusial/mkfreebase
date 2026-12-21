@@ -98,7 +98,7 @@ on it.
    Done 2026-12-19 by the owner's decision: FreeBSD has no adopted
    policy yet, the developer survey is enough for now, and nothing is
    sent to FreeBSD yet. Read the adopted policy before anything is
-   offered to FreeBSD (step 30).
+   offered to FreeBSD (step 29).
 
 ## Phase 1: decisions before code
 
@@ -277,10 +277,7 @@ Not before the two first targets work.
     software services or self-hosted runners.
 28. **Packaging:** help Homebrew, Termux, pkgsrc and distributions
     package the releases.
-29. **mkcath:** replace uutils, nbsed and BWK awk there where
-    mkfreebase's groups cover them (awk if step 4 includes FreeBSD's
-    awk).
-30. **Working with FreeBSD:** report the portability problems found
+29. **Working with FreeBSD:** report the portability problems found
     in FreeBSD's sources and offer fixes, under FreeBSD's rules for
     contributions (step 5), when the owner decides to.
 
@@ -289,7 +286,7 @@ Not before the two first targets work.
 A later nice-to-have. Not before the build infrastructure and the
 base groups are done.
 
-31. **Extend FreeBSD's ports to other systems,** the way pkgsrc
+30. **Extend FreeBSD's ports to other systems,** the way pkgsrc
     works: what the ports framework assumes about FreeBSD, and what
     it would take to build ports with mkfreebase's userland on
     another host.

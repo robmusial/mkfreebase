@@ -387,8 +387,10 @@ op_tools()
 	op_stage_base
 	if [ ! -x "$tooldir/bin/install" ]; then
 		note "FreeBSD's install(1) for the build"
+		apply_patches lib/libmd
 		mk lib/libmd -j "$jobs" MK_MAN=no all
 		mk lib/libmd MK_MAN=no DESTDIR="$stage" install
+		apply_patches usr.bin/xinstall
 		mk usr.bin/xinstall -j "$jobs" all
 		run cp "$("$wrapper" -C "$src/usr.bin/xinstall" -V '${.OBJDIR}')/xinstall" \
 		    "$tooldir/bin/install" || die "cannot copy FreeBSD's install"
@@ -396,8 +398,10 @@ op_tools()
 	fi
 	if [ ! -x "$tooldir/bin/mtree" ]; then
 		note "FreeBSD's mtree(8) for the build"
+		apply_patches lib/libnetbsd
 		mk lib/libnetbsd -j "$jobs" MK_MAN=no all
 		mk lib/libnetbsd MK_MAN=no DESTDIR="$stage" install
+		apply_patches usr.sbin/nmtree
 		mk usr.sbin/nmtree -j "$jobs" all
 		run cp "$("$wrapper" -C "$src/usr.sbin/nmtree" -V '${.OBJDIR}')/mtree" \
 		    "$tooldir/bin/mtree" || die "cannot copy FreeBSD's mtree"
@@ -407,6 +411,7 @@ op_tools()
 		# others); the host's yacc may be missing or need more
 		# (on macOS it is bison and needs Xcode).
 		note "FreeBSD's yacc(1) for the build"
+		apply_patches usr.bin/yacc
 		mk usr.bin/yacc -j "$jobs" all
 		run cp "$("$wrapper" -C "$src/usr.bin/yacc" -V '${.OBJDIR}')/yacc" \
 		    "$tooldir/bin/yacc" || die "cannot copy FreeBSD's yacc"
@@ -420,6 +425,9 @@ op_tools()
 	for t in mktemp gencat sed jot; do
 		[ -x "$tooldir/bin/$t" ] && continue
 		note "FreeBSD's $t(1) for the build"
+		# Patched first: the group's build reuses these objects,
+		# and would not see a patch applied after them (jot).
+		apply_patches "usr.bin/$t"
 		mk "usr.bin/$t" -j "$jobs" all
 		run cp "$("$wrapper" -C "$src/usr.bin/$t" -V '${.OBJDIR}')/$t" \
 		    "$tooldir/bin/$t" || die "cannot copy FreeBSD's $t"
@@ -428,6 +436,7 @@ op_tools()
 	mtree_dirs BSD.include.dist "$stage/usr/include"
 	for l in ${need_libs:-}; do
 		note "stage: FreeBSD's lib/$l (the host has none)"
+		apply_patches "lib/$l"
 		mk "lib/$l" -j "$jobs" MK_MAN=no all
 		mk "lib/$l" MK_MAN=no DESTDIR="$stage" install
 	done

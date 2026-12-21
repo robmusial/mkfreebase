@@ -25,7 +25,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # xz, xzdec and lzmainfo: compressing and decompressing
-jot 2000 > f
+seq 2000 > f
 cp f orig
 xz f; echo $?
 ls f f.xz 2>&1 | sort

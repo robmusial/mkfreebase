@@ -102,7 +102,7 @@ and contribute to it, so the work has to stay acceptable to them.
   FreeBSD tree), since the project's code sits next to FreeBSD's.
 - Makefiles follow FreeBSD's `style.Makefile(5)`
   (`share/man/man5/style.Makefile.5`).
-- Shell scripts are POSIX sh, as in mkcath.
+- Shell scripts are POSIX sh.
 - Markdown and plain-text documents are wrapped at 72 columns.
 - New files carry this header (in the comment syntax of the file),
   followed by the license text from `LICENSE`:
@@ -173,9 +173,3 @@ it:
   `https://github.com/freebsd/freebsd-ports`. Not in this repository.
 - NetBSD's build infrastructure, the model: `build.sh`, `tools/`,
   `tools/compat` and `share/mk` in `reference/netbsd/11.1/src`.
-
-## Related project
-
-mkcath (`~/src/github.com/robmusial/mkcath`) sets up a permissive
-userland without root on Linux, the BSDs and macOS. mkfreebase's
-packages may later replace uutils, nbsed and BWK awk there.

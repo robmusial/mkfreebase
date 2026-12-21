@@ -593,11 +593,7 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
   followed.
 - **What the project does meanwhile:** it marks every LLM-assisted
   commit, records the provenance of every import, and sends nothing
-  to FreeBSD unless the owner asks. The project's history before
-  2026-12-19 is in its former repository (`mkmene` on the owner's
-  GitHub account, SHA-256, last commit `939aedf4cb`). Every commit
-  there after the initial one carries the trailer; the initial
-  commit (`914d855e61`) has none.
+  to FreeBSD unless the owner asks.
 
 ## Turned down
 
@@ -666,7 +662,7 @@ None. The eight questions from Phases 1 to 4 were decided on
   with per-system files (`Linux.sys.mk`, `Darwin.bsd.lib.mk` and
   others). Versions as of the `pkgsrc-2026Q3` branch
   (`https://github.com/NetBSD/pkgsrc`); pkgsrc is not in this
-  repository. mkcath ships nbsed from pkgsrc.
+  repository.
 - **lobase:** OpenBSD's userland ported to Linux.
 - **OpenBSD's portable projects:** upstream code untouched, plus a
   compatibility layer and build glue.
@@ -984,7 +980,7 @@ build infrastructure is kept here.
 - That the ports framework assumes FreeBSD (`OPSYS` and `OSVERSION`
   checks, base libraries, FreeBSD tool behaviour), has no bootstrap
   for other systems, and that DragonFly BSD needs a translation layer
-  for it (DeltaPorts). Roadmap step 31.
+  for it (DeltaPorts). Roadmap step 30.
 - That macOS's userland is derived from FreeBSD's, so that FreeBSD's
   programs behave much like the ones macOS users know.
 - The descriptions of chimerautils and lobase under "Prior art".
@@ -997,13 +993,3 @@ Codeberg. Domain names were not checked. The bare word "freebase" is
 in use elsewhere: Google's former Freebase database, and packages
 named `freebase` on PyPI and npm. Check again before registering
 anything.
-
-## Relation to mkcath
-
-mkcath (`~/src/github.com/robmusial/mkcath`) sets up a permissive
-userland without root on Linux, the BSDs and macOS, using pkgsrc for
-bmake, less, bsdtar, nbsed, BWK awk and Gavin Howard's bc, and uutils
-for coreutils and findutils. If mkfreebase's coreutils group works,
-it may replace uutils, nbsed and BWK awk there. mkcath's main case is
-machines without root, so mkfreebase should install into a home
-directory without root from the start.

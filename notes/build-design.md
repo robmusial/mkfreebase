@@ -434,17 +434,24 @@ The tests of every group but coreutils also call FreeBSD's coreutils
 run with the coreutils group installed below the same install root, as
 GNU findutils' checks assume GNU coreutils; `build.sh test` warns when
 it is not. Each release carries its own group only (decided 2026-12-20).
-`build.sh test` runs `scripts/tests.sh`, which reads each Kyuafile and
-runs the programs as Kyua would: each ATF test case in a directory of
+`build.sh test` runs `scripts/tests.sh`, which reads each Kyuafile,
+and the Kyuafiles it includes (sh's, awk's and bmake's tests are in
+subdirectories), and runs the programs as Kyua would: each ATF test
+case in a directory of
 its own, with a clean environment, the install root first in `PATH`, no
 locale variables (the C locale, unless the test sets one) and `TZ=UTC`,
 a time limit with FreeBSD's timeout, and the case's cleanup afterwards.
 `PATH` has the install root, then the test root, then the host's
 directories; ATF scripts run with FreeBSD's sh (`ATF_SHELL`), and so do
-TAP and plain test scripts that start with `#!/bin/sh`. When a case
-ends, what it left running is ended, as Kyua does: the case runs under a
-wrapper that writes its exit status and then sends SIGTERM to
-timeout(1), which passes it to all its descendants. The cases run below
+TAP and plain test scripts that start with `#!/bin/sh`. sh's own
+tests test the installed sh (`bin.sh.test_shell`, which defaults to
+`/bin/sh`, FreeBSD's sh on FreeBSD but the host's shell here). When a
+case ends, what it left running is ended, as Kyua does: the case runs
+under a wrapper that writes its exit status and then sends SIGTERM to
+timeout(1), which passes it to all its descendants. On macOS, which
+has no subreaper, processes whose parent has exited escape timeout(1);
+`scripts/tests.sh` ends those that still use the case's directory, with
+lsof(8), before it removes the directory. The cases run below
 `$TMPDIR`, or `/var/tmp` when it is not set: `/tmp` is tmpfs on Fedora,
 where reading a hole through a shared mapping allocates it, and
 FreeBSD's cmp maps the files it compares, which filled in the sparse
