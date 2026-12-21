@@ -35,6 +35,15 @@
  * (compat/kinfo_proc.c).  FreeBSD's header also describes the kernel's
  * own structures, which no program outside the kernel uses.
  */
+
+/*
+ * While the C library's <sys/procfs.h> is read, its own <sys/user.h>
+ * (compat/include/linux/sys/procfs.h).
+ */
+#ifdef _MKFB_SYS_PROCFS_READING
+#include_next <sys/user.h>
+#else
+
 #ifndef _MKFB_SYS_USER_H_
 #define	_MKFB_SYS_USER_H_
 
@@ -215,3 +224,4 @@ char	**mkfb_proc_strings(pid_t, int, int);
 __END_DECLS
 
 #endif /* !_MKFB_SYS_USER_H_ */
+#endif /* _MKFB_SYS_PROCFS_READING */

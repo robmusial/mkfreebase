@@ -421,6 +421,26 @@ op_tools()
 		run cp "$("$wrapper" -C "$src/usr.bin/yacc" -V '${.OBJDIR}')/yacc" \
 		    "$tooldir/bin/yacc" || die "cannot copy FreeBSD's yacc"
 	fi
+	if [ ! -x "$tooldir/bin/m4" ] || [ ! -x "$tooldir/bin/lex" ]; then
+		# FreeBSD's m4(1) and lex(1), bootstrapped as FreeBSD's
+		# Makefile.inc1 does: m4 from tools/build/bootstrap-m4,
+		# with its scanner already generated, and lex from its
+		# generated parser and scanner ("make bootstrap").  lex
+		# runs m4.  The host may have neither (Debian, Alpine,
+		# Fedora without flex), and m4, dma and lex itself need
+		# them.
+		note "FreeBSD's m4(1) and lex(1) for the build"
+		apply_patches lib/libopenbsd
+		mk lib/libopenbsd -j "$jobs" all
+		mk tools/build/bootstrap-m4 -j "$jobs" all
+		run cp "$("$wrapper" -C "$src/tools/build/bootstrap-m4" -V '${.OBJDIR}')/m4" \
+		    "$tooldir/bin/m4" || die "cannot copy FreeBSD's m4"
+		apply_patches usr.bin/lex
+		mk usr.bin/lex bootstrap
+		mk usr.bin/lex -j "$jobs" lex
+		run cp "$("$wrapper" -C "$src/usr.bin/lex" -V '${.OBJDIR}')/lex" \
+		    "$tooldir/bin/lex" || die "cannot copy FreeBSD's lex"
+	fi
 	# FreeBSD's mktemp(1) and gencat(1), which the Makefiles of sh
 	# (mktemp -t) and bc (its UTF-8 catalogs) run, and sed(1), which
 	# share/mk's tap.test.mk runs without a script to copy a test
@@ -1072,6 +1092,8 @@ op_manifest()
 	    die "group $g and its tests are not built (build.sh build=$g tests=$g)"
 	dirs="tools/build lib/libmd usr.bin/xinstall lib/libnetbsd"
 	dirs="$dirs usr.sbin/nmtree usr.bin/yacc"
+	dirs="$dirs lib/libopenbsd tools/build/bootstrap-m4 usr.bin/m4"
+	dirs="$dirs usr.bin/lex"
 	for d in $build_tools; do
 		dirs="$dirs usr.bin/$d"
 	done

@@ -40,6 +40,16 @@
 #include <sys/stat.h>
 #include <stdint.h>
 
+#ifndef __GLIBC__
+/*
+ * musl defines fsid_t only in its own <sys/statfs.h>, which this file
+ * replaces; glibc defines it in <sys/types.h>.  This is musl's type.
+ */
+typedef struct __fsid_t {
+	int	__val[2];
+} fsid_t;
+#endif
+
 #define	MFSNAMELEN	16
 #define	MNAMELEN	1024
 #define	STATFS_VERSION	0x20140518
