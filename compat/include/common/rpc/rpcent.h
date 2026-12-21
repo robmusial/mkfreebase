@@ -33,7 +33,24 @@
 #ifndef _MKFB_RPC_RPCENT_H_
 #define	_MKFB_RPC_RPCENT_H_
 
-#ifdef __linux__
+#include <mkfb_config.h>
+
+#if !defined(MKFB_HAVE_GETRPCBYNAME)
+/* musl's C library has no RPC database (compat/rpcent.c). */
+#include <sys/cdefs.h>
+struct rpcent {
+	char	*r_name;
+	char	**r_aliases;
+	int	r_number;
+};
+__BEGIN_DECLS
+struct rpcent	*getrpcbyname(const char *);
+struct rpcent	*getrpcbynumber(int);
+struct rpcent	*getrpcent(void);
+void	setrpcent(int);
+void	endrpcent(void);
+__END_DECLS
+#elif defined(__linux__)
 #include <rpc/netdb.h>
 #else
 #include <netdb.h>

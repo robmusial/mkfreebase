@@ -30,6 +30,13 @@
  * through FreeBSD's cross-build header, which adds <sys/statfs.h>;
  * that name is compat/include/linux/sys/statfs.h.
  */
+/*
+ * Some versions of the GNU C library (Ubuntu's 2.43) include <fcntl.h>
+ * from <sys/mount.h>.  Through the compatibility headers that reaches
+ * <sys/statfs.h>, which defines FreeBSD's MNT_FORCE before the C
+ * library's enum that names it.  <fcntl.h> is read first instead.
+ */
+#include <fcntl.h>
 #include_next <sys/mount.h>
 #include <sys/statfs.h>
 

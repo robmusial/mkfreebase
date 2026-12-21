@@ -46,4 +46,12 @@ int	b64_pton(char const *, unsigned char *, size_t);
 __END_DECLS
 #endif
 
+/* FreeBSD's names for the same functions (OpenSSH). */
+#ifndef __b64_ntop
+#define	__b64_ntop	b64_ntop
+#endif
+#ifndef __b64_pton
+#define	__b64_pton	b64_pton
+#endif
+
 #endif /* !_MKFB_LINUX_RESOLV_H_ */

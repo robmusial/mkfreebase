@@ -42,4 +42,10 @@ typedef	uint32_t	fixpt_t;
 typedef	intptr_t	segsz_t;
 typedef	int		lwpid_t;
 
+/* FreeBSD's daddr_t, which musl's C library lacks. */
+#include <mkfb_config.h>
+#ifndef MKFB_HAVE_DADDR_T
+typedef	int64_t		daddr_t;
+#endif
+
 #endif

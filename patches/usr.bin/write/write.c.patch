@@ -1,0 +1,24 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/write/write.c
+Same license as the file it changes.
+
+write points stdout at the other user's terminal by assigning the
+result of fdopen(3) to stdout.  musl's C library declares stdout
+const, so the assignment does not compile there.  dup2(2) puts the
+terminal on descriptor 1 instead; stdout has not been written to
+yet, so its buffering is decided by the terminal as before.
+
+--- a/usr.bin/write/write.c
++++ b/usr.bin/write/write.c
+@@ -288,10 +288,9 @@
+ 	fd = openat(devfd, tty, O_WRONLY);
+ 	if (fd < 0)
+ 		err(1, "openat(%s%s)", _PATH_DEV, tty);
+-	fclose(stdout);
+-	stdout = fdopen(fd, "w");
+-	if (stdout == NULL)
++	if (dup2(fd, STDOUT_FILENO) == -1)
+ 		err(1, "%s%s", _PATH_DEV, tty);
++	(void)close(fd);
+ 
+ 	(void)signal(SIGINT, done);
+ 	(void)signal(SIGHUP, done);

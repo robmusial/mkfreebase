@@ -34,6 +34,23 @@
 #ifndef _MKFB_NETINET_IN_H_
 #define	_MKFB_NETINET_IN_H_
 
+/*
+ * The RFC 3542 routing header functions, which musl's C library lacks
+ * (FreeBSD's lib/libc/net/rthdr.c, built by compat/mkfb_rthdr.c).
+ */
+#include <sys/cdefs.h>
+#include <mkfb_config.h>
+#ifndef MKFB_HAVE_INET6_RTH_INIT
+__BEGIN_DECLS
+socklen_t	inet6_rth_space(int, int);
+void	*inet6_rth_init(void *, socklen_t, int, int);
+int	inet6_rth_add(void *, const struct in6_addr *);
+int	inet6_rth_reverse(const void *, void *);
+int	inet6_rth_segments(const void *);
+struct in6_addr	*inet6_rth_getaddr(const void *, int);
+__END_DECLS
+#endif
+
 #ifndef IPPORT_MAX
 #define	IPPORT_MAX	65535
 #endif

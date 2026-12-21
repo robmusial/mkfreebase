@@ -43,7 +43,12 @@ SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_f
 		stdbuf_env.c strtol.c \
 		ppoll.c procdesc.c recallocarray.c darwin_open.c \
 		devfd.c crypt.c darwin_stat.c setproctitle.c gai_strerror.c \
-		c_locale.c ypdomain.c darwin_socket.c closefrom.c b64.c
+		c_locale.c ypdomain.c darwin_socket.c closefrom.c b64.c \
+		innetgr.c sigsetmask.c strptime_l.c rpcent.c rresvport.c rcmd.c \
+		mkfb_fstab.c mkfb_ttyent.c mkfb_rthdr.c
+CFLAGS.mkfb_fstab.c+=	-I${SRCTOP}/lib/libc/gen -I${.CURDIR}/override/compat
+CFLAGS.mkfb_ttyent.c+=	-I${SRCTOP}/lib/libc/gen
+CFLAGS.mkfb_rthdr.c+=	-I${SRCTOP}/lib/libc/net
 CFLAGS.b64.c+=	-I${SRCTOP}/lib/libc/net
 
 # FreeBSD's regex(3), libc's build (compat/include/common/regex.h).

@@ -58,6 +58,10 @@
  * FreeBSD's prefix of the ports, where calendar(1) and fortune(6) look
  * for more data files (getlocalbase(3) reads LOCALBASE first).
  */
+/* musl's <paths.h> lacks it. */
+#ifndef _PATH_CSHELL
+#define	_PATH_CSHELL	"/bin/csh"
+#endif
 #ifndef _PATH_LOCALBASE
 #define	_PATH_LOCALBASE	"/usr/local"
 #endif

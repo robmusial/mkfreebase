@@ -41,6 +41,21 @@
 
 #include <mkfb_config.h>
 
+/*
+ * FreeBSD's 4.2BSD signal mask functions, which musl's C library
+ * lacks (compat/sigsetmask.c).
+ */
+#ifndef MKFB_HAVE_SIGSETMASK
+#ifndef sigmask
+#define	sigmask(m)	(1 << ((m) - 1))
+#endif
+__BEGIN_DECLS
+int	sigblock(int);
+int	siggetmask(void);
+int	sigsetmask(int);
+__END_DECLS
+#endif
+
 #ifndef MKFB_HAVE_SIG2STR
 #define	SIG2STR_MAX	32
 int	sig2str(int, char *);

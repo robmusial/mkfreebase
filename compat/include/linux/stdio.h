@@ -37,6 +37,18 @@
 
 #include <sys/types.h>
 
+/*
+ * FreeBSD's programs size some buffers that hold a path name with
+ * BUFSIZ, which is 1024 there, as is PATH_MAX (lpd checks it).  Linux
+ * has a PATH_MAX of 4096; the GNU C library's BUFSIZ is 8192, musl's
+ * 1024.  With musl the GNU C library's value is used.  The C library
+ * itself does not depend on it: setbuf(3) takes at least BUFSIZ bytes.
+ */
+#if !defined(__GLIBC__) && BUFSIZ < 8192
+#undef	BUFSIZ
+#define	BUFSIZ	8192
+#endif
+
 /* FILE is declared, as FreeBSD's <stdio.h> says (tcp_wrappers' tcpd.h). */
 #ifndef _STDFILE_DECLARED
 #define	_STDFILE_DECLARED

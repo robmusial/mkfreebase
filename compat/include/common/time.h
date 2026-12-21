@@ -65,4 +65,15 @@
 #define	CLOCK_MONOTONIC_PRECISE	CLOCK_MONOTONIC
 #endif
 
+/* strptime_l(3), which musl's C library lacks (compat/strptime_l.c). */
+#include <mkfb_config.h>
+#ifndef MKFB_HAVE_STRPTIME_L
+#include <sys/cdefs.h>
+#include <locale.h>
+__BEGIN_DECLS
+char	*strptime_l(const char * __restrict, const char * __restrict,
+	    struct tm * __restrict, locale_t);
+__END_DECLS
+#endif
+
 #endif /* !_MKFB_TIME_H_ */

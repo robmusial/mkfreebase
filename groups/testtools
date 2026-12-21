@@ -33,6 +33,8 @@
 # Not here yet: nc (needs libipsec and libstats).  daemon is left out
 # as well: the only test that calls it (ls's F_flag) also needs nc and
 # pkill.  stdbuf, which uniq's tests call, is in the coreutils group.
+# which(1) is here because the tests of tar, cpio, unzip and bsdcat
+# find their program with it, and not every host has one.
 
 lib/libnetbsd
 lib/libopenbsd
@@ -50,5 +52,6 @@ usr.bin/jot
 usr.bin/m4
 usr.bin/primes
 usr.bin/sed
+usr.bin/which
 usr.bin/xargs
 usr.sbin/nmtree

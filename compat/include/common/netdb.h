@@ -35,6 +35,35 @@
 #ifndef _MKFB_NETDB_H_
 #define	_MKFB_NETDB_H_
 
+#include <sys/cdefs.h>
+#include <mkfb_config.h>
+
+/* FreeBSD's and the GNU C library's <netdb.h> have it; musl's not. */
+#ifndef _PATH_SERVICES
+#define	_PATH_SERVICES	"/etc/services"
+#endif
+
+/* rresvport_af(3), which musl lacks (compat/rresvport.c). */
+#ifndef MKFB_HAVE_RRESVPORT_AF
+__BEGIN_DECLS
+int	rresvport_af(int *, int);
+__END_DECLS
+#endif
+
+/* rcmd(3), which musl lacks (compat/rcmd.c). */
+#ifndef MKFB_HAVE_RCMD
+__BEGIN_DECLS
+int	rcmd(char **, int, const char *, const char *, const char *, int *);
+__END_DECLS
+#endif
+
+/* innetgr(3), which musl lacks (compat/innetgr.c). */
+#ifndef MKFB_HAVE_INNETGR
+__BEGIN_DECLS
+int	innetgr(const char *, const char *, const char *, const char *);
+__END_DECLS
+#endif
+
 #if !defined(__cplusplus) && !defined(MKFB_GAI_STRERROR_REAL)
 const char	*mkfb_gai_strerror(int);
 #undef	gai_strerror

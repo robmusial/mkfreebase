@@ -41,6 +41,14 @@
 #if !defined(_MKFB_LINUX_GLOB_H_) && !defined(MKFB_GLOB_REAL)
 #define	_MKFB_LINUX_GLOB_H_
 
+/*
+ * musl's glob(3) has no brace expansion; a pattern with braces
+ * matches them literally there (ftp's mget and the like).
+ */
+#ifndef GLOB_BRACE
+#define	GLOB_BRACE	0
+#endif
+
 #include <sys/cdefs.h>
 
 __BEGIN_DECLS

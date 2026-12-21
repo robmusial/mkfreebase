@@ -99,6 +99,20 @@ __END_DECLS
 #endif
 
 /*
+ * fgetwln(3) on a C library other than GNU's (musl): libegacy has
+ * libbsd's copy; FreeBSD's cross-build <stdio.h> declares it only
+ * when <wchar.h> was read first.
+ */
+#if !defined(__GLIBC__) && !defined(__cplusplus) && \
+    !defined(_MKFB_LINUX_WCHAR_FGETWLN_)
+#define	_MKFB_LINUX_WCHAR_FGETWLN_
+#include <stdio.h>
+__BEGIN_DECLS
+wchar_t	*fgetwln(FILE * __restrict, size_t * __restrict);
+__END_DECLS
+#endif
+
+/*
  * The multibyte conversions of FreeBSD's C locale, in which every
  * byte is a character (compat/c_locale.c).
  */

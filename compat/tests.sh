@@ -68,6 +68,38 @@ int main(void) { struct passwd p, *r; char b[1024];
 return getpwent_r(&p, b, sizeof(b), &r); }'
 check MKFB_HAVE_INNETGR link '#include <netdb.h>
 int main(void) { return innetgr("g", "h", 0, 0); }'
+check MKFB_HAVE_SIGSETMASK link '#include <signal.h>
+int main(void) { return sigsetmask(sigblock(0)); }'
+check MKFB_HAVE_RPMATCH link '#include <stdlib.h>
+int main(void) { return rpmatch("y"); }'
+check MKFB_HAVE_STRPTIME_L link '#define _GNU_SOURCE 1
+#include <locale.h>
+#include <time.h>
+int main(void) { struct tm t;
+return strptime_l("1", "%d", &t, (locale_t)0) == 0; }'
+check MKFB_HAVE_DADDR_T compile '#include <sys/types.h>
+daddr_t d;'
+check MKFB_HAVE___VA_COPY compile '#include <stdarg.h>
+#ifndef __va_copy
+#error no __va_copy
+#endif'
+check MKFB_HAVE_FSTAB_H compile '#include <fstab.h>'
+check MKFB_HAVE_TTYENT_H compile '#include <ttyent.h>'
+check MKFB_HAVE_GETRPCBYNAME link '#include <netdb.h>
+int main(void) { return getrpcbyname("x") != 0; }'
+check MKFB_HAVE_RRESVPORT_AF link '#define _GNU_SOURCE 1
+#include <netdb.h>
+#include <sys/socket.h>
+int main(void) { int p = 0; return rresvport_af(&p, AF_INET); }'
+check MKFB_HAVE_INET6_RTH_INIT link '#define _GNU_SOURCE 1
+#include <netinet/in.h>
+#include <netinet/ip6.h>
+int main(void) { char b[64]; return inet6_rth_init(b, 64, 0, 0) == 0; }'
+check MKFB_HAVE_RCMD link '#include <netdb.h>
+#include <unistd.h>
+int main(void) { char *h = "x"; return rcmd(&h, 514, "a", "b", "c", 0); }'
+check MKFB_HAVE_GLOB_ALTDIRFUNC compile '#include <glob.h>
+int f = GLOB_ALTDIRFUNC;'
 check MKFB_HAVE_B64_NTOP link '#include <sys/types.h>
 #include <netinet/in.h>
 #include <resolv.h>

@@ -95,7 +95,7 @@ sbin/growfs
 sbin/mknod
 sbin/newfs
 sbin/newfs_msdos
-sbin/restore		# rrestore
+sbin/restore		MKFB_GLOB_ALTDIRFUNC	# rrestore
 sbin/tunefs
 usr.bin/at		# atq, atrm, batch
 usr.bin/bsdiff		# bspatch

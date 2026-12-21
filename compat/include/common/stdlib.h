@@ -37,6 +37,13 @@
 #include <sys/types.h>
 #include <mkfb_config.h>
 
+/* rpmatch(3): libegacy has FreeBSD's; musl does not declare one. */
+#ifndef MKFB_HAVE_RPMATCH
+__BEGIN_DECLS
+int	rpmatch(const char *);
+__END_DECLS
+#endif
+
 #ifndef MKFB_HAVE_GETBSIZE
 char	*getbsize(int *, long *);
 #endif

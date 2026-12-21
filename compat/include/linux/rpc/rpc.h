@@ -36,6 +36,7 @@
 
 #include <sys/types.h>
 #include <netdb.h>
+#include <rpc/rpcent.h>
 #include <rpc/mkfb_rpcb.h>
 
 #endif /* !_MKFB_LINUX_RPC_RPC_H_ */

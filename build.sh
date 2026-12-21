@@ -591,7 +591,7 @@ mtree_dirs()
 # feature tests and the compatibility library.
 op_stage_base()
 {
-	local f d
+	local f d h
 	if [ ! -f "$stage/usr/lib/libegacy.a" ]; then
 		note "stage: FreeBSD's tools/build (libegacy)"
 		run mkdir -p "$stage/usr/include" "$stage/usr/lib"
@@ -642,6 +642,15 @@ op_stage_base()
 	note "stage: feature tests"
 	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
 	    die "feature tests failed"
+	# FreeBSD's <fstab.h> and <ttyent.h> where the C library has
+	# none (musl); libmkfb then builds FreeBSD's fstab.c and
+	# getttyent.c (compat/mkfb_fstab.c, compat/mkfb_ttyent.c).
+	for h in fstab:FSTAB_H ttyent:TTYENT_H; do
+		grep -q "^#define MKFB_HAVE_${h#*:} " \
+		    "$stage/usr/include/mkfb_config.h" && continue
+		run cp "$src/include/${h%:*}.h" "$stage/usr/include/" ||
+		    die "cannot stage ${h%:*}.h"
+	done
 	# Build options that follow from the feature tests: FreeBSD's own
 	# options for a system without the component.
 	{
@@ -652,6 +661,11 @@ op_stage_base()
 		grep -q '^#define MKFB_HAVE_PAM ' \
 		    "$stage/usr/include/mkfb_config.h" ||
 		    echo "WITHOUT_PAM="
+		# A glob(3) without GLOB_ALTDIRFUNC (musl): restore's
+		# interactive mode needs it.
+		grep -q '^#define MKFB_HAVE_GLOB_ALTDIRFUNC ' \
+		    "$stage/usr/include/mkfb_config.h" ||
+		    echo "WITHOUT_MKFB_GLOB_ALTDIRFUNC="
 		# The host's own libbsm (macOS): FreeBSD's is not built.
 		! grep -q '^#define MKFB_HAVE_LIBBSM ' \
 		    "$stage/usr/include/mkfb_config.h" ||
@@ -1149,8 +1163,11 @@ op_test()
 	sh "$top/scripts/compare.sh" -T "$testroot" -R "$destdir$root" \
 	    -o "$logdir/test-results.tsv" -L "$logdir/test-failures" \
 	    $golden || rv=1
-	note "$(awk -F '\t' '$2 == "golden" { t++; if ($4 == "passed") p++ }
-	    END { printf "%d of %d cases recorded on FreeBSD passed", p, t }' \
+	note "$(awk -F '\t' '$2 != "golden" { next }
+	    $4 == "skipped" { k++; next }
+	    { t++; if ($4 == "passed") p++ }
+	    END { printf "%d of %d cases recorded on FreeBSD passed", p, t
+		if (k) printf ", %d skipped", k }' \
 	    "$logdir/test-results.tsv")"
 	return "$rv"
 }

@@ -31,26 +31,6 @@
  * of FreeBSD's 64-bit platforms (amd64 and arm64) align to 8 bytes.
  */
 
-/*
- * The GNU C library's <sys/param.h> reaches <bits/struct_mutex.h>,
- * which in some versions (Ubuntu's 2.43) has a member named __unused,
- * the name of a macro of FreeBSD's <sys/cdefs.h>.  In C that is a
- * warning, in C++ an error.  For C++ the C library's thread types are
- * read first, with the macro set aside; FreeBSD's <sys/cdefs.h> is
- * read before, so that it does not define the macro in between.
- */
-#if defined(__cplusplus) && __has_include(<bits/pthreadtypes.h>)
-#include <sys/cdefs.h>
-#ifdef __unused
-#define	_MKFB_PARAM_UNUSED
-#undef	__unused
-#endif
-#include <bits/pthreadtypes.h>
-#ifdef _MKFB_PARAM_UNUSED
-#undef	_MKFB_PARAM_UNUSED
-#define	__unused	__attribute__((__unused__))
-#endif
-#endif
 #include_next <sys/param.h>
 
 #ifndef _MKFB_LINUX_SYS_PARAM_H_

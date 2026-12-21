@@ -111,6 +111,30 @@ trap 'scrub "$work"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# A case that sets a locale the host does not have is skipped: the C
+# library, not the program, decides what that locale means.  A host
+# whose locale(1) lists nothing (musl's C library has no list, and
+# treats every locale as UTF-8) runs the case.
+locales=
+if command -v locale > /dev/null 2>&1; then
+	locales=$(locale -a 2>/dev/null | tr 'A-Z' 'a-z' | tr -d -- -)
+fi
+missing_locale()
+{
+	local l n
+
+	[ -n "$locales" ] || return 1
+	for l in $(sed -n 's/.*L[A-Z_]*=\([A-Za-z_]*\.[A-Za-z0-9-]*\).*/\1/p' \
+	    "$1"); do
+		n=$(echo "$l" | tr 'A-Z' 'a-z' | tr -d -- -)
+		if ! echo "$locales" | grep -qx "$n"; then
+			echo "$l"
+			return 0
+		fi
+	done
+	return 1
+}
+
 failed=0
 for d in "$@"; do
 	for c in "$top/tests/$d"/*.sh; do
@@ -121,6 +145,11 @@ for d in "$@"; do
 			printf '%s\tgolden\t%s\tbroken\tnot recorded on FreeBSD\n' \
 			    "$d" "$name" >> "$out"
 			failed=1
+			continue
+		fi
+		if l=$(missing_locale "$c"); then
+			printf '%s\tgolden\t%s\tskipped\tthe host has no %s locale\n' \
+			    "$d" "$name" "$l" >> "$out"
 			continue
 		fi
 		w=$work/run

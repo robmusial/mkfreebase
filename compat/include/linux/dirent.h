@@ -97,3 +97,8 @@ __END_DECLS
 #define	versionsort	mkfb_versionsort
 
 #endif
+
+/* FreeBSD's MAXNAMLEN, which musl's <dirent.h> lacks. */
+#ifndef MAXNAMLEN
+#define	MAXNAMLEN	255
+#endif
