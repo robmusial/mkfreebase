@@ -8,6 +8,10 @@ option, the name of the type that <getopt.h> declares.  FreeBSD's
 system, does, and the two definitions clash.  The type is renamed
 struct cpio_option, as tar's is struct bsdtar_option.
 
+cpio's tests build cmdline.c into their own program; their
+directory (usr.bin/cpio/tests) shares this patch through a symbolic
+link.
+
 --- a/contrib/libarchive/cpio/cmdline.c
 +++ b/contrib/libarchive/cpio/cmdline.c
 @@ -41,3 +41,3 @@

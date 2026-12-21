@@ -5,38 +5,51 @@ Each step ends with a condition that says when it is done.
 `CONSIDERATIONS.md` records the decisions, the open questions and the
 facts the steps confirm.
 
-## Current state (2026-12-20)
+## Current state (2026-12-21)
 
-- Done: Phases 0 to 5 (steps 1 to 21). Phase 6 is under way.
-- Ten groups build from the FreeBSD 15.2 sources on Fedora and macOS
-  and install below `$HOME/.local/mkfb`: coreutils, findutils,
+- Done: Phases 0 to 6 (steps 1 to 22). Next is Phase 7, the ports.
+- Twelve groups build from the FreeBSD 15.2 sources on Fedora and
+  macOS and install below `$HOME/.local/mkfb`: coreutils, findutils,
   textutils, archivers, miscutils, devtools, editors, nettools,
-  sysutils and commutils: 237 directories on Fedora and 239 on
-  macOS, where PAM's headers are present (see below). They pass
-  FreeBSD's tests except for cases that need FreeBSD's kernel, file
-  systems or C library, and all of the project's cases recorded on
-  FreeBSD (`notes/<group>-review.md`, `tests/README`).
+  sysutils, commutils, ssh and procutils: 282 directories on Fedora
+  and 270 on macOS, besides the static libraries they link. macOS
+  has no OpenSSL headers, so OpenSSH, ldns (host, drill), dma and
+  telnet's encryption are left out there, as in FreeBSD's
+  WITHOUT_OPENSSL build; Fedora without pam-devel leaves out the
+  programs that need PAM (see below). They pass FreeBSD's tests
+  except for cases that need FreeBSD's kernel, file systems or C
+  library, and all of the project's cases recorded on FreeBSD
+  (`notes/<group>-review.md`, `tests/README`).
 - Releases, signed with the release signing key and published on
   the repository's GitHub Releases (the repository is still
   private, so only its collaborators can see them):
   - `coreutils-15.2` (2026-12-19), then `coreutils-15.2_1`
     (2026-12-20);
   - `findutils-15.2_1` (2026-12-20);
-  - revision 2 of all ten groups (2026-12-20): `<group>-15.2_2`;
-  - revision 3 of all ten groups (2026-12-20): `<group>-15.2_3`,
+  - revision 2 of ten groups (2026-12-20): `<group>-15.2_2`;
+  - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`;
+  - revision 4 of all twelve groups (2026-12-21): `<group>-15.2_4`,
     with the programs below.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
-- PAM is a build option, as in FreeBSD: lock, cron and atrun are
-  built where PAM's headers are (macOS; Fedora with pam-devel), and
-  the build does not require them (`CONSIDERATIONS.md`, "Phase 6
-  choices").
+- PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login
+  and passwd are built where PAM's headers are (macOS; Fedora with
+  pam-devel), and the build does not require them
+  (`CONSIDERATIONS.md`, "Phase 6 choices").
 - Added in revision 3 (2026-12-20): csh (tcsh), cron with
   crontab, at with atrun, daemon, newsyslog, inetd, fingerd and the
-  line printer system (lpd and the rest). bootpd is left out: it
-  needs FreeBSD's routing socket.
-- Next, in step 22: the UFS tools, which need more of FreeBSD's
-  kernel headers.
+  line printer system (lpd and the rest).
+- Added in revision 4 (2026-12-21), for a userland that stands
+  alone (`CONSIDERATIONS.md`, "Choices for a userland that stands
+  alone"): OpenSSH (the ssh group); libarchive's tar, cpio, unzip and
+  bsdcat; the zstd command; the ncurses programs; ldns's host and
+  drill; dma with mailwrapper; telnet and bsddialog; the UFS tools
+  with dump and restore; the process tools (ps, pgrep, pkill,
+  killall, top, w, uptime, limits; the procutils group); su, login
+  and passwd.
+- Left for Phase 10 (items 36 to 39): the locale tools, netstat and
+  sockstat, pwait and Kerberos. bootpd is left out: it needs
+  FreeBSD's routing socket.
 
 ## First milestone
 
@@ -274,7 +287,7 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     a userland that stands alone"): the locale tools, the
     network-state tools (netstat, sockstat) and pwait. dpv is not in
     FreeBSD's release build.
-    Done 2026-12-20.
+    Done 2026-12-21.
 
 ## Phase 7: ports
 
@@ -341,8 +354,6 @@ be decided later.
     runit (runsv, sv, chpst), httpd, udhcpd, dnsd,
     start-stop-daemon, dos2unix, watch, setsid, ipcalc. They stay
     missing under the rule of one upstream.
-
-
 36. **The locale tools** (locale, localedef, iconv, mkcsmapper,
     mkesdb), which need FreeBSD's own C library: they read and write
     its locale and converter files, and iconv uses its extensions.
