@@ -57,7 +57,7 @@ lib/libsbuf
 lib/libfetch
 lib/libwrap
 lib/libblocklist
-lib/libmp		# for telnet
+lib/libmp		OPENSSL	# for telnet's encryption
 lib/libtelnet
 lib/libldns		OPENSSL	# for host and drill
 

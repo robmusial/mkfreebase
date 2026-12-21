@@ -38,3 +38,18 @@
 /* FreeBSD's thread ID type, which <sys/user.h> uses. */
 typedef	int	lwpid_t;
 #endif
+
+#ifndef _MKFB_DARWIN_SYS_TYPES_DECLS_
+#define	_MKFB_DARWIN_SYS_TYPES_DECLS_
+/*
+ * FreeBSD's <sys/types.h> declares ftruncate(), lseek(), mmap() and
+ * truncate() for programs that do not include <unistd.h> or
+ * <sys/mman.h> (dump(8)); the declarations match macOS's.
+ */
+__BEGIN_DECLS
+int	 ftruncate(int, off_t);
+off_t	 lseek(int, off_t, int);
+void	*mmap(void *, size_t, int, int, int, off_t);
+int	 truncate(const char *, off_t);
+__END_DECLS
+#endif

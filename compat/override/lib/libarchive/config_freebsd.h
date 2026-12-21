@@ -39,8 +39,12 @@
  *   that needs XML, is left out.
  * - Linux: no file flags (st_flags, chflags); libarchive reads and
  *   restores the ext2 attributes with FS_IOC_GETFLAGS instead, as its
- *   configure chooses on Linux.  No birth time, no st_mtimespec, and
- *   statfs(2) from <sys/vfs.h>.
+ *   configure chooses on Linux.  FreeBSD's cross-build <sys/stat.h>
+ *   defines the BSD flag values (UF_NODUMP and the rest), which would
+ *   make the names of libarchive's flag table ("nodump") stand for
+ *   them and not for the ext2 attributes; they are taken out.  No
+ *   birth time, no st_mtimespec, and statfs(2) from <sys/vfs.h>.
+ * - macOS: no futimesat(2).
  */
 #include_next "config_freebsd.h"
 
@@ -123,9 +127,30 @@
 #undef	HAVE_STRUCT_STATFS_F_NAMEMAX
 #undef	HAVE_SYS_MOUNT_H
 #define	HAVE_SYS_VFS_H 1
+#include <sys/stat.h>
+#undef	UF_SETTABLE
+#undef	UF_NODUMP
+#undef	UF_IMMUTABLE
+#undef	UF_APPEND
+#undef	UF_OPAQUE
+#undef	UF_NOUNLINK
+#undef	UF_SYSTEM
+#undef	UF_SPARSE
+#undef	UF_OFFLINE
+#undef	UF_REPARSE
+#undef	UF_ARCHIVE
+#undef	UF_READONLY
+#undef	UF_HIDDEN
+#undef	SF_SETTABLE
+#undef	SF_ARCHIVED
+#undef	SF_IMMUTABLE
+#undef	SF_APPEND
+#undef	SF_NOUNLINK
+#undef	SF_SNAPSHOT
 #endif
 
 #ifdef __APPLE__
+#undef	HAVE_FUTIMESAT
 #define	ARCHIVE_XATTR_DARWIN 1
 #undef	HAVE_DECL_XATTR_NOFOLLOW
 #define	HAVE_DECL_XATTR_NOFOLLOW 1

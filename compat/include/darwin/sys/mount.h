@@ -28,7 +28,8 @@
 /*
  * mkfreebase: parts of FreeBSD's <sys/mount.h> that macOS lacks.
  * MNT_IGNORE marks file systems that df(1) leaves out; macOS has no
- * such flag.  FreeBSD's sysctl vfs.conflist, the file system types
+ * such flag, nor soft updates (MNT_SOFTDEP, which fsck_ffs(8) tests
+ * before a background check).  FreeBSD's sysctl vfs.conflist, the file system types
  * with their flags, comes from compat/darwin_sysctl.c.
  */
 #include_next <sys/mount.h>
@@ -40,6 +41,9 @@
 
 #ifndef MNT_IGNORE
 #define	MNT_IGNORE	0
+#endif
+#ifndef MNT_SOFTDEP
+#define	MNT_SOFTDEP	0
 #endif
 
 struct vfsops;

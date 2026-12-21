@@ -56,6 +56,11 @@ _MKFB_RELDIR=	${.CURDIR:S,^${MKFB_TOP}/,,}
 # files, per-file warning flags) while .TARGET is still empty.
 .if exists(${MKFB_TOP}/compat/override/${_MKFB_RELDIR})
 STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR}
+.elif defined(_LIBARCHIVEDIR)
+# The programs and tests that include lib/libarchive/Makefile.inc
+# (tar, cpio, unzip, bsdcat) read libarchive's configuration header
+# as the library does.
+STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/lib/libarchive
 .endif
 
 # A directory with patches (patches/${RELDIR}) builds the patched files
@@ -138,6 +143,9 @@ STATIC_CFLAGS+=	-U__WINT_TYPE__ -D__WINT_TYPE__=int \
 		-U__WINT_MIN__ '-D__WINT_MIN__=(-__INT_MAX__-1)'
 .else
 CFLAGS+=	-I${_MKFB_CB}/mac -D_DARWIN_C_SOURCE=1
+# FreeBSD has the IPv6 API of RFC 3542 (IPV6_RECVPKTINFO for inetd,
+# IPV6_RTHDR for telnet); macOS declares it only when asked.
+CFLAGS+=	-D__APPLE_USE_RFC_3542
 .endif
 CFLAGS+=	-I${_MKFB_CB}/common
 # FreeBSD's bootstrap defines HAVE_NBTOOL_CONFIG_H for everything; only
@@ -298,11 +306,6 @@ CFLAGS.printjob.c+=	-include ${MKFB_TOP}/compat/override/compat/lpd_sendfile.h
 .if ${_MKFB_RELDIR} == "usr.sbin/inetd"
 # As nc: no IPsec policy support off FreeBSD.
 CFLAGS+=	-UIPSEC
-# macOS declares the RFC 3542 IPv6 options (IPV6_RECVPKTINFO) only
-# when asked.
-.if ${_MKFB_OS} == "darwin"
-CFLAGS+=	-D__APPLE_USE_RFC_3542
-.endif
 .endif
 
 .if ${_MKFB_RELDIR} == "usr.bin/nc"
@@ -540,5 +543,23 @@ ${_d}_OWN=	${SHAREOWN}
 .endif
 .if ${${_d}_GRP:U} == "wheel"
 ${_d}_GRP=	${SHAREGRP}
+.endif
+.endfor
+
+# bsd.init.mk gives the user's ownership (INSTALL_AS_USER) to the
+# default owners (BIN, CONF, SHARE and the rest), not to an owner a
+# Makefile names for a group of files: dump installs dumpdates
+# (CONFS) with the group operator, which a user cannot set, and
+# dma's dmagent its configuration with the group mail.  Those get the
+# user's ownership too.  As root they are kept, except that Linux has
+# no group operator; its group 0 stands for it, as for wheel.  A
+# METALOG (build.sh -U) records FreeBSD's owners.
+.for _g in ${CONFGROUPS:U} ${FILESGROUPS:U}
+.if ${MK_INSTALL_AS_USER} != "no" && defined(_uid) && ${_uid} != 0
+${_g}OWN=	${_uid}
+${_g}GRP=	${_gid}
+.elif ${.MAKE.OS} == "Linux" && !defined(NO_ROOT) && \
+    ${${_g}GRP:U} == "operator"
+${_g}GRP=	0
 .endif
 .endfor

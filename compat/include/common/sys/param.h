@@ -56,7 +56,19 @@
 #define	P_OSREL_CK_INODE		1300005
 #endif
 
-/* Disk blocks of DEV_BSIZE bytes (512 on both hosts), for libufs. */
+/*
+ * Disk blocks of DEV_BSIZE bytes (512 on both hosts), for libufs.
+ * macOS's btodb() and dbtob() take the device's block size as a
+ * second argument, and its MAXBSIZE is 1 MB; FreeBSD's are used, as
+ * the UFS code expects them (libufs asserts its buffer holds
+ * MAXBSIZE).
+ */
+#ifdef __APPLE__
+#undef btodb
+#undef dbtob
+#undef MAXBSIZE
+#define	MAXBSIZE	65536
+#endif
 #ifndef DEV_BSHIFT
 #define	DEV_BSHIFT	9
 #endif
