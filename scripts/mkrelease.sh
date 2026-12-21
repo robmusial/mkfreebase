@@ -87,7 +87,7 @@ mkdir -p "$work"
 # those of the release's directories only: a patch for a file the
 # release does not hold cannot apply (build.sh check-patches).
 own=
-for d in $(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' \
+for d in $(sed -e 's/#.*//' -e 's/^\([^[:space:]]*\).*/\1/' -e '/^$/d' \
     "groups/$g" groups/testtools); do
 	[ -z "$(git ls-files "patches/$d")" ] || own="$own patches/$d"
 	[ -z "$(git ls-files "tests/$d")" ] || own="$own tests/$d"
@@ -95,7 +95,7 @@ done
 # shellcheck disable=SC2086
 git archive --format=tar HEAD -- \
     build.sh LICENSE README.md compat mk scripts tests/README \
-    tests/FREEBSD $own \
+    tests/FREEBSD tests/NOTBUILT $own \
     "groups/$g" groups/testtools "release/$g.files" release/REVISION \
     upstream/README | tar -x -C "$work" -f -
 mkdir -p "$work/patches"

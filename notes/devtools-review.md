@@ -21,7 +21,19 @@ programs, and are not here yet.
 - **make** finds its system makefiles in `.../share/mk` and then in
   `/usr/share/mk` below the install root, where `share/mk` installs
   them (`mk/mkfb.post.mk`).
+- **The make case** replaces the directory's physical path as well as
+  `HOME` in make's messages: on macOS the case's directory is below
+  `/var`, a symbolic link to `/private/var`, and make names the
+  physical path.
 
 ## Test results
 
-See the end of this file for the numbers of the latest run.
+FreeBSD's tests (2026-12-20): on Fedora 20 cases, 18 passed. yacc's
+`yacc_tests` fails on FreeBSD 15.2 itself: its expected header lacks
+the include guard that yacc writes. indent's `backup_suffix` is
+broken: it reads `sysctl kern.argmax`, which only FreeBSD's kernel
+has. On macOS 19 of the 20 pass;
+only `yacc_tests` fails.
+
+The project's own cases: 9, recorded on FreeBSD 15.2, for the
+programs without FreeBSD tests. They pass on both hosts.

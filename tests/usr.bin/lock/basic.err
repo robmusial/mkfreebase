@@ -1,0 +1,4 @@
+lock: illegal option -- x
+usage: lock [-npv] [-t timeout]
+lock: illegal timeout value
+lock: illegal timeout value

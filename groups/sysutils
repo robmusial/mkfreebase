@@ -29,10 +29,21 @@
 # differences, and the small administration tools that work on files
 # rather than on FreeBSD's kernel, with mtree.
 #
+# uefisign signs with OpenSSL; on a host without OpenSSL's headers
+# (stock macOS), which FreeBSD builds as WITHOUT_OPENSSL, it is left
+# out.
+#
 # Left out (decided 2026-12-20): pwd_mkdb, which rebuilds FreeBSD's
 # account databases and, as root, rewrites /etc/passwd from a
 # master.passwd the hosts do not use; certctl, which manages the trust
 # store in /etc/ssl that the host's OpenSSL also reads.
+#
+# Not here yet: cron with crontab, and at with atrun, whose jobs run
+# only from cron.  cron and atrun call PAM (Fedora has its headers
+# only in pam-devel), cron needs pidfile(3) and runs jobs as other
+# users only as root, atrun's code for systems other than FreeBSD
+# reads /proc and lacks MAIL_CMD, and all four keep their spools in
+# /var/cron and /var/at, which would move below the install root.
 #
 # Not here yet: newsyslog, which needs FreeBSD's glob(3) (gl_matchc,
 # and the collation of the C library's locales for ranges); pw, which
@@ -64,6 +75,6 @@ usr.sbin/nmtree		# mtree
 usr.sbin/nologin
 usr.sbin/rmt
 usr.sbin/services_mkdb
-usr.sbin/uefisign
+usr.sbin/uefisign	OPENSSL
 usr.sbin/zdump
 usr.sbin/zic

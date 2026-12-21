@@ -28,6 +28,13 @@ does not have, so they wait for the owner's decision on it.
   into `TIOCMBIS` and `TIOCMBIC` with `TIOCM_DTR`
   (`compat/override/compat/tip_dtr.h`), and `SIGEMT`, with which
   tip's two processes signal each other, is `SIGUSR1`.
+- **macOS** (first built there 2026-12-20): mail, msgs and talk call
+  ioctl(2), which FreeBSD's `<sys/ioccom.h>` declares and macOS's
+  does not (`compat/include/darwin/sys/ioccom.h`); write's
+  `FIODGNAME` (now in the common headers); tip has functions named
+  send() and sendfile(), which macOS's `<sys/socket.h>`, reached
+  through `<sys/ioctl.h>`, declares as well
+  (`compat/override/compat/tip_socket.h`).
 - **talk and talkd** set the length of the socket addresses they
   fill in (`sin_len`, `sa_len`), which Linux's addresses lack; four
   recorded patches set them only where the field exists. The lengths
@@ -39,4 +46,10 @@ does not have, so they wait for the owner's decision on it.
 
 ## Test results
 
-See the end of this file for the numbers of the latest run.
+FreeBSD's tests (2026-12-20): mail's 4 cases; 3 pass, and
+`mailx_sigint_interactive` fails on Fedora: it needs mail to write
+`dead.letter` after an interrupt at a terminal the test sets up.
+On macOS all 4 pass.
+
+The project's own cases: 3, recorded on FreeBSD 15.2, for from, mail
+and talk. They pass on both hosts.

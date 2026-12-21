@@ -186,6 +186,12 @@ CFLAGS+=	-UIPSEC
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/nc_tcp.h
 .endif
 
+# OpenSSL's libraries for the programs that link the static libfetch
+# (mk/mkfb.libs.mk), unless the host has no OpenSSL (WITHOUT_OPENSSL).
+.if ${MK_OPENSSL:Uyes} != "no"
+_MKFB_LDADD_SSL=	-lssl -lcrypto
+.endif
+
 # libfetch on Linux: FreeBSD's fpos_t is an integer and glibc's a
 # structure (compat/override/compat/fpos_off.h); and Linux has no
 # SO_NOSIGPIPE.  The option is set with its result ignored, so a value
@@ -212,8 +218,15 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/fetch_once.h
 
 # tnftp's struct option and getopt_long(3)'s
 # (compat/override/compat/tnftp_option.h).
-.if ${_MKFB_RELDIR} == "usr.bin/ftp" && ${_MKFB_OS} == "linux"
+.if ${_MKFB_RELDIR} == "usr.bin/ftp"
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tnftp_option.h
+.endif
+
+# tip has functions send() and sendfile() of its own, which macOS's
+# <sys/socket.h> declares with other arguments
+# (compat/override/compat/tip_socket.h).
+.if ${_MKFB_RELDIR:Musr.bin/tip*} != "" && ${_MKFB_OS} == "darwin"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tip_socket.h
 .endif
 
 # tip(1)'s two processes signal each other with SIGEMT, which Linux
@@ -304,6 +317,13 @@ CFLAGS+=	-UMAGIC -DMAGIC=\"${MKFB_ROOT}/usr/share/misc/magic\"
 CFLAGS+=	-UHOSTS_ALLOW -DHOSTS_ALLOW=\"${MKFB_ROOT}/etc/hosts.allow\" \
 		-UHOSTS_DENY -DHOSTS_DENY=\"${MKFB_ROOT}/etc/hosts.deny\"
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/wrap_option.h
+.endif
+
+# tcpdchk and tcpdmatch on macOS: their syslog(3) has the symbol name
+# that libwrap calls (compat/override/compat/fakelog_syslog.h).
+.if (${_MKFB_RELDIR} == "usr.sbin/tcpdchk" || \
+    ${_MKFB_RELDIR} == "usr.sbin/tcpdmatch") && ${_MKFB_OS} == "darwin"
+CFLAGS.fakelog.c+=	-include ${MKFB_TOP}/compat/override/compat/fakelog_syslog.h
 .endif
 
 # tcpd names the same tables in its messages, and runs a daemon named

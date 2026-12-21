@@ -39,6 +39,17 @@ OpenSSL.
   yp_get_default_domain(3), and the NIS domain name is FreeBSD's
   empty string where Linux says "(none)" (`compat/ypdomain.c`).
   `hosts.allow` and `hosts.deny` are below the install root.
+- **macOS** (first built there 2026-12-20): FreeBSD's
+  `SOCK_NONBLOCK` and `SOCK_CLOEXEC` for socket(2), which macOS
+  lacks (whois; `compat/darwin_socket.c`); closefrom(2) (ftp;
+  `compat/closefrom.c`); ioctl(2) declared by `<sys/ioccom.h>`, as
+  FreeBSD's does (fetch); nc's DSCP names and its `IP_BINDANY` and
+  `TCP_MD5SIG`, whose setsockopt(2) calls fail there; tnftp's
+  struct option renamed as on Linux; OpenSSL linked with libfetch
+  only where the host has it. tcpdchk and tcpdmatch print libwrap's
+  messages with a syslog(3) of their own, which on macOS needs the
+  symbol name `syslog$DARWIN_EXTSN` that libwrap calls
+  (`compat/override/compat/fakelog_syslog.h`).
 - **tcpd** names the same tables, and runs a daemon given without a
   directory from FreeBSD's `/usr/libexec` below the install root.
 - **tftpd** shares tftp's address-length patches (recorded copies
@@ -49,4 +60,12 @@ OpenSSL.
 
 ## Test results
 
-See the end of this file for the numbers of the latest run.
+FreeBSD's tests (2026-12-20): tftp's 20 cases run a server and are
+skipped without root, on both hosts. tftpd's own tests are not
+built (`tests/NOTBUILT`): their test program fills in `sa_len`,
+which Linux lacks, and uses pidfile(3), and their cases start tftpd
+as root only.
+
+The project's own cases: 7, recorded on FreeBSD 15.2, for the
+programs without FreeBSD tests; they check options, usage messages
+and errors, not the network. They pass on both hosts.

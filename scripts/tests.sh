@@ -111,10 +111,28 @@ else
 	work=${TMPDIR:-/tmp}
 fi
 work=$(mktemp -d "$work/mkfb-tests.XXXXXX") || exit 1
-# scrub dir: remove a directory that test cases left unreadable or
-# with file flags set (chflags(1) where the host has it).
+# On macOS timeout(1) cannot end what a case leaves running once its
+# parent has exited: those processes move to launchd, out of reach of
+# libmkfb's procctl(PROC_REAP_KILL), where Linux's subreaper and
+# FreeBSD's reaper keep them (uniq's "interactive" cases leave
+# "yes | uniq" running).  They still have the case's directory as
+# their working directory, so lsof(8) finds them before it goes.
+if [ "$(uname -s)" = Darwin ] && [ -x /usr/sbin/lsof ]; then
+	lsof=/usr/sbin/lsof
+else
+	lsof=
+fi
+# scrub dir: end what still runs in a case's directory (macOS), and
+# remove a directory that test cases left unreadable or with file
+# flags set (chflags(1) where the host has it).
 scrub()
 {
+	local p
+	if [ -n "$lsof" ] && [ -d "$1" ]; then
+		for p in $("$lsof" -t +D "$1" 2>/dev/null); do
+			[ "$p" != $$ ] && kill -KILL "$p" 2>/dev/null
+		done
+	fi
 	chflags -R 0 "$1" 2>/dev/null
 	chmod -R u+rwx "$1" 2>/dev/null
 	rm -rf "$1"

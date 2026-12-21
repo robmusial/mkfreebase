@@ -7,37 +7,30 @@ facts the steps confirm.
 
 ## Current state (2026-12-20)
 
-- Done: Phases 0 to 5 (steps 1 to 21). Phase 6 has started.
-- The coreutils group (76 programs and the shared library
-  libstdbuf, 77 directories built and installed, with two static
-  libraries) builds from the FreeBSD 15.2 sources on Fedora and
-  macOS and installs below `$HOME/.local/mkfb`. It passes FreeBSD's
-  tests except for 12 cases on Fedora and 8 on macOS, which come
-  from the kernels, file systems and locale data, and all 156 of
-  the project's cases recorded on FreeBSD
-  (`notes/coreutils-review.md`).
+- Done: Phases 0 to 5 (steps 1 to 21). Phase 6 is under way.
+- Ten groups build from the FreeBSD 15.2 sources on Fedora and macOS
+  and install below `$HOME/.local/mkfb`: coreutils, findutils,
+  textutils, archivers, miscutils, devtools, editors, nettools,
+  sysutils and commutils, 230 directories in all. They pass
+  FreeBSD's tests except for cases that need FreeBSD's kernel, file
+  systems or C library, and all of the project's cases recorded on
+  FreeBSD (`notes/<group>-review.md`, `tests/README`).
 - Releases, signed with the release signing key and published on
   the repository's GitHub Releases (the repository is still
   private, so only its collaborators can see them):
-  - `coreutils-15.2` (2026-12-19);
-  - `coreutils-15.2_1` (2026-12-20), which replaces it for users:
-    it has the fixes of the check before Phase 6 and of the tests
-    recorded on FreeBSD (copies between file systems and from
-    `/proc`, crashes of `nl -b p` and `cut -b -n`, `who` with a
-    file, `uname -p` on macOS and others; `notes/coreutils-review.md`,
-    "Phase 6").
-- The findutils group (find, xargs, locate with updatedb, lsvfs)
-  builds and installs on both hosts and passes FreeBSD's tests
-  except one case on each, and the project's 3 cases
-  (`notes/findutils-review.md`). It is not released yet.
+  - `coreutils-15.2` (2026-12-19), then `coreutils-15.2_1`
+    (2026-12-20);
+  - `findutils-15.2_1` (2026-12-20);
+  - revision 2 of all ten groups (2026-12-20): `<group>-15.2_2`.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
-- No open questions (`CONSIDERATIONS.md`). On 2026-12-20 the owner
-  left the open considerations to Claude's judgement; what was
-  chosen is under "Phase 6 choices" there, for the owner to change.
-- Next: the text tools group (grep, sed, sort's neighbours, diff,
-  diff3, awk), step 22; and the owner's decision on a first
-  findutils release.
+- PAM is a build option, as in FreeBSD: lock is built where PAM's
+  headers are (macOS; Fedora with pam-devel), and the build does not
+  require them (`CONSIDERATIONS.md`, "Phase 6 choices").
+- Next, in step 22: the programs not here yet (cron and at; the UFS
+  tools; lpd, fingerd and bootpd, which use socket address lengths
+  in FreeBSD's libc; newsyslog; inetd and daemon, which need
+  kqueue).
 
 ## First milestone
 
@@ -255,7 +248,10 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     makes sense off FreeBSD.
     Progress: findutils done 2026-12-20 (`notes/findutils-review.md`).
     The second coreutils release, `coreutils-15.2_1`, was made the
-    same day with the fixes found on the way.
+    same day with the fixes found on the way. The same day: textutils,
+    archivers, miscutils, devtools, editors, nettools, sysutils and
+    commutils, and revision 2 of every group. What each group leaves
+    out, and why, is in its group file and in `CONSIDERATIONS.md`.
 
 ## Phase 7: more targets
 

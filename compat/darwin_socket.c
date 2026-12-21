@@ -26,22 +26,69 @@
  */
 
 /*
- * FreeBSD's FIODGNAME, the name of the device a descriptor is open on,
- * which Linux does not have: write(1) lists it among the ioctls its
- * Capsicum sandbox allows.  An ioctl(2) with it fails as Linux fails
- * an unknown request.
+ * socket(2) and socketpair(2) with FreeBSD's SOCK_CLOEXEC and
+ * SOCK_NONBLOCK in the type, on macOS, which lacks them: the call
+ * without the flags, then the flags with fcntl(2).  Unlike FreeBSD's,
+ * the descriptors exist for a moment without FD_CLOEXEC.
  */
-#include_next <sys/filio.h>
+#ifdef __APPLE__
 
-#ifndef _MKFB_LINUX_SYS_FILIO_H_
-#define	_MKFB_LINUX_SYS_FILIO_H_
+#define	MKFB_SOCKET_REAL
+#include <sys/socket.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <unistd.h>
 
-#include <sys/ioctl.h>
+static int
+mkfb_sockflags(int s, int type)
+{
+	int fl;
 
-struct fiodgname_arg {
-	int	len;
-	void	*buf;
-};
-#define	FIODGNAME	_IOW('f', 120, struct fiodgname_arg)
+	if ((type & SOCK_CLOEXEC) && fcntl(s, F_SETFD, FD_CLOEXEC) == -1)
+		return (-1);
+	if (type & SOCK_NONBLOCK) {
+		if ((fl = fcntl(s, F_GETFL)) == -1 ||
+		    fcntl(s, F_SETFL, fl | O_NONBLOCK) == -1)
+			return (-1);
+	}
+	return (0);
+}
 
-#endif /* !_MKFB_LINUX_SYS_FILIO_H_ */
+int
+mkfb_socket(int domain, int type, int protocol)
+{
+	int s, serrno;
+
+	s = socket(domain, type & ~(SOCK_CLOEXEC | SOCK_NONBLOCK),
+	    protocol);
+	if (s == -1)
+		return (-1);
+	if (mkfb_sockflags(s, type) == -1) {
+		serrno = errno;
+		(void)close(s);
+		errno = serrno;
+		return (-1);
+	}
+	return (s);
+}
+
+int
+mkfb_socketpair(int domain, int type, int protocol, int *sv)
+{
+	int serrno;
+
+	if (socketpair(domain, type & ~(SOCK_CLOEXEC | SOCK_NONBLOCK),
+	    protocol, sv) == -1)
+		return (-1);
+	if (mkfb_sockflags(sv[0], type) == -1 ||
+	    mkfb_sockflags(sv[1], type) == -1) {
+		serrno = errno;
+		(void)close(sv[0]);
+		(void)close(sv[1]);
+		errno = serrno;
+		return (-1);
+	}
+	return (0);
+}
+
+#endif /* __APPLE__ */

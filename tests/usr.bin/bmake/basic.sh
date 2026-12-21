@@ -24,13 +24,16 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# make: FreeBSD's make (bmake) on a Makefile of the case's own
+# make: FreeBSD's make (bmake) on a Makefile of the case's own.  make
+# prints the directory's physical path, which differs from HOME where
+# HOME is below a symbolic link (/var on macOS).
+d=$(pwd -P)
 make; echo $?
 make cond; echo $?
 make -V WORDS -V EVEN; echo $?
-make -V CC -V .CURDIR | sed "s|$HOME|HOME|"; echo $?
+make -V CC -V .CURDIR | sed -e "s|$d|HOME|" -e "s|$HOME|HOME|"; echo $?
 make -n first; echo $?
-make fail 2>&1 | sed "s|$HOME|HOME|"
-make -k fail cond 2>&1 | sed "s|$HOME|HOME|"
-make nosuch 2>&1 | sed "s|$HOME|HOME|"
+make fail 2>&1 | sed -e "s|$d|HOME|" -e "s|$HOME|HOME|"
+make -k fail cond 2>&1 | sed -e "s|$d|HOME|" -e "s|$HOME|HOME|"
+make nosuch 2>&1 | sed -e "s|$d|HOME|" -e "s|$HOME|HOME|"
 bmake -V UPPER; echo $?

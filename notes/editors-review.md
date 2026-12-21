@@ -28,4 +28,6 @@ left out with ncurses.
 
 ## Test results
 
-See the end of this file for the numbers of the latest run.
+FreeBSD has no tests for these programs. The project's own cases: 6,
+recorded on FreeBSD 15.2 (2026-12-20). They pass on both hosts.
+

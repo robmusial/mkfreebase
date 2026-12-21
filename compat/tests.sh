@@ -87,6 +87,11 @@ check MKFB_HAVE_POSIX_FADVISE link '#include <fcntl.h>
 int main(void) { return posix_fadvise(0, 0, 0, POSIX_FADV_NORMAL); }'
 check MKFB_HAVE_OPENSSL compile '#include <openssl/bn.h>
 int x;'
+# PAM's headers (OpenPAM on macOS; Fedora's pam-devel).  Without them
+# build.sh turns FreeBSD's PAM option off, and the programs that
+# call PAM (cron, atrun, lock) are not built.
+check MKFB_HAVE_PAM compile '#include <security/pam_appl.h>
+int x;'
 # The host's libedit, with the parts FreeBSD's sh uses: histedit.h,
 # filecomplete.h and fn_complete2() (macOS's libedit and the portable
 # libedit have neither).  Without them build.sh builds FreeBSD's

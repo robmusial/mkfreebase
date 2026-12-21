@@ -37,7 +37,7 @@
 #   provides: nothing.
 
 # Host libraries.
-_MKFB_HOSTLIBS=	bz2 crypt crypto lzma m magic ncursesw pthread \
+_MKFB_HOSTLIBS=	bz2 crypt crypto lzma m magic ncursesw pam pthread \
 		termcapw tinfow z zstd
 # libedit: the host's, unless build.sh built FreeBSD's into the stage
 # because the host has none.
@@ -81,9 +81,11 @@ LDADD_zstd=	-lprivatezstd -lpthread
 
 # Provided by the compatibility library (libmkfb and FreeBSD's
 # libegacy), or by the host's libc.
-# libfetch is static: the program links its libraries too.
+# libfetch is static: the program links its libraries too, OpenSSL's
+# when it is built with them (_MKFB_LDADD_SSL, set in mkfb.post.mk
+# once MK_OPENSSL is known).
 .if exists(${MKFB_STAGE}/usr/lib/libfetch.a)
-LDADD_fetch=	-lfetch -lssl -lcrypto -lmd
+LDADD_fetch=	-lfetch ${_MKFB_LDADD_SSL} -lmd
 .endif
 # FreeBSD's libmagic, with FreeBSD's magic database below the install root,
 # is static: zlib, for compressed files.

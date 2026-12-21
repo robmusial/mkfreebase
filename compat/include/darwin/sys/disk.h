@@ -26,27 +26,32 @@
  */
 
 /*
- * mkfreebase: the DSCP class selector code points of FreeBSD's
- * <netinet/ip.h> (RFC 2474), which the GNU C library's lacks; nc(1)
- * accepts them by name.
+ * mkfreebase: FreeBSD's disk ioctl(2) requests on macOS, for
+ * newfs_msdos(8), mkuzip(8) and fifolog(8).  The sector size is
+ * macOS's DKIOCGETBLOCKSIZE, of the same type.  The others have
+ * FreeBSD's numbers, which macOS does not know: the requests fail,
+ * as they do on a regular file, and the programs take the file's size
+ * or their defaults, as for an image file.
  */
-#include_next <netinet/ip.h>
+#include_next <sys/disk.h>
 
-#ifndef _MKFB_LINUX_NETINET_IP_H_
-#define	_MKFB_LINUX_NETINET_IP_H_
+#ifndef _MKFB_DARWIN_SYS_DISK_H_
+#define	_MKFB_DARWIN_SYS_DISK_H_
 
-#ifndef IPTOS_DSCP_CS0
-#define	IPTOS_DSCP_CS0		0x00
-#define	IPTOS_DSCP_CS1		0x20
-#define	IPTOS_DSCP_CS2		0x40
-#define	IPTOS_DSCP_CS3		0x60
-#define	IPTOS_DSCP_CS4		0x80
-#define	IPTOS_DSCP_CS5		0xa0
-#define	IPTOS_DSCP_CS6		0xc0
-#define	IPTOS_DSCP_CS7		0xe0
+#include <sys/types.h>
+#include <sys/ioccom.h>
+
+#ifndef DIOCGSECTORSIZE
+#define	DIOCGSECTORSIZE	DKIOCGETBLOCKSIZE
 #endif
-#ifndef IPTOS_DSCP_VA
-#define	IPTOS_DSCP_VA		0xb0
+#ifndef DIOCGMEDIASIZE
+#define	DIOCGMEDIASIZE	_IOR('d', 129, off_t)
+#endif
+#ifndef DIOCGFWSECTORS
+#define	DIOCGFWSECTORS	_IOR('d', 130, u_int)
+#endif
+#ifndef DIOCGFWHEADS
+#define	DIOCGFWHEADS	_IOR('d', 131, u_int)
 #endif
 
-#endif /* !_MKFB_LINUX_NETINET_IP_H_ */
+#endif /* !_MKFB_DARWIN_SYS_DISK_H_ */

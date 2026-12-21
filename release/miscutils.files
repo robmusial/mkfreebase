@@ -132,6 +132,7 @@ sbin/rcorder/
 share/mk/
 sys/*
 sys/amd64/include/*
+sys/arm64/include/*
 sys/bsm/*
 sys/conf/newvers.sh
 sys/contrib/zstd/lib/*
@@ -147,6 +148,7 @@ sys/crypto/skein/amd64/*
 sys/dev/filemon/*
 sys/fs/msdosfs/*
 sys/kern/*
+sys/libkern/*
 sys/rpc/*
 sys/sys/*
 sys/sys/disk/*
@@ -183,6 +185,7 @@ usr.bin/gh-bc/
 usr.bin/grep/
 usr.bin/jot/
 usr.bin/leave/
+usr.bin/lock/
 usr.bin/lockf/
 usr.bin/logger/
 usr.bin/m4/

@@ -28,10 +28,10 @@
 /*
  * mkfreebase: tnftp declares a struct option of its own (ftp's
  * settable options, src/ftp_var.h).  FreeBSD's cross-build <unistd.h>
- * for Linux includes <getopt.h>, whose struct option is
+ * for Linux and macOS includes <getopt.h>, whose struct option is
  * getopt_long(3)'s.  <getopt.h> is read first here, and tnftp's
- * struct gets another name.  Included before ftp's sources on Linux
- * by mk/mkfb.post.mk.
+ * struct gets another name.  Included before ftp's sources by
+ * mk/mkfb.post.mk.
  */
 #include <getopt.h>
 

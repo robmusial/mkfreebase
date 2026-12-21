@@ -477,6 +477,9 @@ op_stage_base()
 		grep -q '^#define MKFB_HAVE_OPENSSL ' \
 		    "$stage/usr/include/mkfb_config.h" ||
 		    echo "WITHOUT_OPENSSL="
+		grep -q '^#define MKFB_HAVE_PAM ' \
+		    "$stage/usr/include/mkfb_config.h" ||
+		    echo "WITHOUT_PAM="
 	} > "$stage/src.conf.host"
 	# FreeBSD's libedit, libbz2, liblzma and libzstd where the host
 	# has none (Fedora without libedit-devel, bzip2-devel or
@@ -604,11 +607,24 @@ op_check_patches()
 }
 
 # group name: print the group's directories, one per line.
+# group_dirs group: the group's directories.  A second word on a line
+# names a FreeBSD build option (OPENSSL, PAM) that the directory needs;
+# on a host whose feature tests turn the option off (WITHOUT_OPENSSL in
+# the stage's src.conf.host), the directory is left out, as FreeBSD's
+# own build leaves it out without the option.
 group_dirs()
 {
-	local f=$top/groups/$1
+	local f=$top/groups/$1 d opt
 	[ -f "$f" ] || die "unknown group: $1 (see list-groups)"
-	sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f"
+	sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f" |
+	while read -r d opt; do
+		if [ -n "$opt" ] &&
+		    grep -q "^WITHOUT_$opt=" "$stage/src.conf.host" 2>/dev/null
+		then
+			continue
+		fi
+		echo "$d"
+	done
 }
 
 # static_libs group: the group's libraries that are staged, not
@@ -870,6 +886,8 @@ op_tests()
 	: > "$logdir/tests-results"
 	for d in $(sed -n 's/^ok //p' "$results"); do
 		[ -d "$src/$d/tests" ] || continue
+		# tests/NOTBUILT gives the reason for each.
+		grep -qx "$d" "$top/tests/NOTBUILT" && continue
 		log=$logdir/tests_$(echo "$d" | tr / _).log
 		if (cd "$src/$d/tests" &&
 		    "$wrapper" -j "$jobs" MKFB_TESTS=yes MK_MAN=no \

@@ -45,6 +45,10 @@
 #ifndef UF_ARCHIVE
 #define	UF_ARCHIVE	0x00000800
 #endif
+/* FreeBSD's snapshot flag (mkuzip(8)); unused on macOS as well. */
+#ifndef SF_SNAPSHOT
+#define	SF_SNAPSHOT	0x00200000
+#endif
 
 int	chflagsat(int, const char *, unsigned long, int);
 

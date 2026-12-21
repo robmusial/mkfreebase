@@ -39,9 +39,32 @@ which ask FreeBSD's kernel about mounted file systems.
   other systems and it takes its defaults, as for an image file.
 - **chroot -n:** `PROC_NO_NEW_PRIVS_CTL`, which is Linux's
   `PR_SET_NO_NEW_PRIVS`.
+- **macOS** (first built there 2026-12-20): FreeBSD's disk requests
+  for newfs_msdos, mkuzip and fifolog (`DIOCGSECTORSIZE` is macOS's
+  `DKIOCGETBLOCKSIZE`; the others fail, as on a regular file) and
+  `SF_SNAPSHOT`. uefisign needs OpenSSL and is left out on a host
+  without its headers (a stock Mac), as FreeBSD's build without
+  OpenSSL leaves it out.
 - **freebsd-version -r** prints the running kernel's release with
   uname -r, not with sysctl(8) (a recorded patch).
 
 ## Test results
 
-See the end of this file for the numbers of the latest run.
+FreeBSD's tests (2026-12-20): on Fedora 267 cases, 187 passed, 5
+skipped (makefs cases FreeBSD marks so) and 75 failed:
+
+- makefs, 53: the cases mount the images they make, with
+  mdconfig(8) and FreeBSD's file systems;
+- mkimg, 20: the VMDK cases compare compressed images, and the
+  host's zlib (zlib-ng on Fedora) compresses to other bytes than
+  FreeBSD's zlib;
+- mtree, 2: on btrfs a directory's link count is always 1, which
+  mtree's listing of a tree shows (the cases pass on tmpfs).
+
+On macOS, 236 cases: 206 pass, 25 fail and 5 are skipped. makefs's
+23 failures need mdconfig(8), as on Fedora, and mtree's 2 the link
+count of a directory, which APFS reports differently from FreeBSD's
+file systems.
+
+The project's own cases: 9, recorded on FreeBSD 15.2, for the
+programs without FreeBSD tests. They pass on both hosts.

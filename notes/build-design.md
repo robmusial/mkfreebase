@@ -55,6 +55,13 @@ Operations run in the order given: `tools`, `stage`, `build[=group]`,
 `bmake-tests`, `makewrapper`, `show-params`, `list-targets`,
 `list-groups`. The default group is `coreutils`.
 
+A group is a file in `groups/`: one FreeBSD directory per line, in
+the order they are built, with comments after `#`. A second word on
+a line names a FreeBSD build option the directory needs, as
+`usr.sbin/uefisign OPENSSL`: where the feature tests turn the option
+off (`WITHOUT_OPENSSL` without OpenSSL's headers, on a stock Mac),
+the directory is left out of the build, the install and the tests.
+
 Every operation runs, also after one that failed: a group is
 installed and tested without the directories that did not build. The
 exit status is 1 when a directory did not build, a test program did

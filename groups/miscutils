@@ -28,6 +28,8 @@
 # group holds: calculators and calendars, the games of the base
 # system, and tools for scripts.
 #
+# lock calls PAM; on a host without PAM's headers it is left out.
+#
 # Not here yet: pwait, which waits for any process with kqueue(2)'s
 # EVFILT_PROC and reports its exit status; Linux cannot give the
 # status of a process that is not a child.
@@ -50,6 +52,7 @@ usr.bin/cap_mkdb
 usr.bin/enigma
 usr.bin/file
 usr.bin/file2c
+usr.bin/lock	PAM
 usr.bin/fortune/fortune
 usr.bin/fortune/strfile
 usr.bin/fortune/unstr

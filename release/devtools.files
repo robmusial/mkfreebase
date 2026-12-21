@@ -116,6 +116,7 @@ share/*
 share/mk/
 sys/*
 sys/amd64/include/*
+sys/arm64/include/*
 sys/bsm/*
 sys/conf/newvers.sh
 sys/contrib/zstd/lib/*
@@ -131,6 +132,7 @@ sys/crypto/skein/amd64/*
 sys/dev/filemon/*
 sys/fs/msdosfs/*
 sys/kern/*
+sys/libkern/*
 sys/rpc/*
 sys/sys/*
 sys/sys/disk/*

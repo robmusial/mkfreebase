@@ -10,10 +10,15 @@ domainname, uuidgen, rcorder, the sh builtins as programs (alias,
 cd, command and the others), banner, biff, caesar with rot13,
 calendar, cap_mkdb, enigma, file2c, fortune with strfile, unstr and
 its data files, fsync, getconf, getent, bc and dc (Gavin Howard's,
-`usr.bin/gh-bc`), jot, leave, lockf, logger, mesg, ministat, morse,
-ncal (cal), number, pagesize, perror, pom, primes, random, renice,
-script, time, ts, units, whereis and which. FreeBSD's default build
+`usr.bin/gh-bc`), jot, leave, lock, lockf, logger, mesg, ministat,
+morse, ncal (cal), number, pagesize, perror, pom, primes, random,
+renice, script, time, ts, units, whereis and which. FreeBSD's default build
 installs the games among them, so the group does too.
+
+lock calls PAM and is built where the host has PAM's headers: on
+macOS (OpenPAM, as on FreeBSD), and on Fedora once pam-devel is
+installed. Without them the build leaves it out, as FreeBSD's
+`WITHOUT_PAM` build does.
 
 pwait is left out: it waits for any process with kqueue's
 `EVFILT_PROC` and prints its exit status, which Linux gives only for
@@ -58,12 +63,19 @@ a child.
 
 ## Test results
 
-FreeBSD's tests (2026-12-20): 217 cases on Fedora, 213 passed, 2
-skipped (renice as root) and 2 failed; on macOS 186 cases before
-calendar and getent built there, 182 passed. The failures are
-lockf's `fdlockspin`, which needs ktrace(1), and `termchild`, which
-needs FreeBSD's pgrep; neither is built.
+FreeBSD's tests (2026-12-20): 226 cases on Fedora, 213 passed, 2
+skipped (renice as root) and 11 failed:
 
-The project's own cases: 26, one for each program without FreeBSD
-tests, recorded on FreeBSD 15.2. They pass on Fedora; their first run
-found the rcorder, rot13, perror and qsort differences above.
+- lockf, 2: `fdlockspin` needs ktrace(1), and `termchild` FreeBSD's
+  pgrep; neither is built;
+- xo, 8, and file, 1: the cases run `/usr/bin/xo` and read
+  `/usr/share/misc/magic` by their absolute paths, which are the
+  host's or missing. Run against the install root, they pass.
+
+On macOS the same 11 cases fail (lockf 2, xo 8, file 1), for
+the same reasons; 213 of the 226 pass and 2 are skipped.
+
+The project's own cases: 29, for the programs without FreeBSD
+tests, recorded on FreeBSD 15.2. They pass on both hosts (lock's
+only where it is built); their first run found the rcorder, rot13,
+perror and qsort differences above.

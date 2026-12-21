@@ -418,14 +418,26 @@ As the owner stated them on 2026-12-19:
     c99 and lorder. Left out with FreeBSD's rc system: sysrc, which
     reads bsdconfig's libraries and `/etc/defaults/rc.conf`, service
     and periodic. Not here yet:
-    - cron, at with atrun, and lock call PAM unconditionally, and
-      Fedora has PAM's headers only in pam-devel (the owner's
-      decision whether the build may require it);
+    - cron with crontab, and at with atrun: cron and atrun call
+      PAM, cron needs pidfile(3) and root to run other users' jobs,
+      atrun's code for other systems reads /proc, and the spools
+      would move below the install root (`groups/sysutils`);
     - lpd, fingerd and bootpd use the socket address length
       throughout, also through FreeBSD's libc and libutil
       (`__ivaliduser_sa`, `realhostname_sa`);
     - inetd and daemon need kqueue(2);
     - the UFS tools (`notes/sysutils-review.md`).
+- **PAM is a build option, as in FreeBSD** (2026-12-20). The feature
+  tests look for PAM's headers (`security/pam_appl.h`: OpenPAM on
+  macOS, pam-devel on Fedora); without them build.sh sets FreeBSD's
+  `WITHOUT_PAM`, and a group's directories marked `PAM` are left
+  out, as the OpenSSL ones are without OpenSSL. lock is the first
+  (miscutils): it builds on macOS, and on Fedora once pam-devel is
+  installed. The build does not require pam-devel.
+- **FreeBSD tests that are not built** are listed with their reasons
+  in `tests/NOTBUILT` (2026-12-20): libexec/tftpd's, whose test
+  program needs `sa_len` and pidfile(3), and whose cases run as root
+  only.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".

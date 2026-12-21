@@ -30,10 +30,11 @@
  * have.  TCP_NOOPT (-O, no TCP options), TCP_STATS (statistics, not
  * built here) and SO_SETFIB (-V, FreeBSD's routing tables) get values
  * no system uses, so setsockopt(2) with them fails with ENOPROTOOPT,
- * as it would on a FreeBSD kernel without them.  IP_BINDANY (bind to
- * an address that is not local, -b) is Linux's IP_FREEBIND, and
- * SO_REUSEPORT_LB (balanced reuse of a port, --lb) Linux's
- * SO_REUSEPORT, which balances.  Included before nc's sources by
+ * as it would on a FreeBSD kernel without them.  On macOS the same
+ * holds for TCP_MD5SIG (-S) and IP_BINDANY, whose setsockopt(2) calls
+ * fail.  IP_BINDANY (bind to an address that is not local, -b) is
+ * Linux's IP_FREEBIND, and SO_REUSEPORT_LB (balanced reuse of a port,
+ * --lb) Linux's SO_REUSEPORT, which balances.  Included before nc's sources by
  * mk/mkfb.post.mk.
  */
 #include <sys/socket.h>
@@ -46,6 +47,9 @@
 #if !defined(IP_BINDANY) && defined(IP_FREEBIND)
 #define	IP_BINDANY	IP_FREEBIND
 #endif
+#ifndef IP_BINDANY
+#define	IP_BINDANY	(-4)
+#endif
 #if !defined(SO_REUSEPORT_LB)
 #define	SO_REUSEPORT_LB	SO_REUSEPORT
 #endif
@@ -55,4 +59,7 @@
 #endif
 #ifndef TCP_STATS
 #define	TCP_STATS	(-2)
+#endif
+#ifndef TCP_MD5SIG
+#define	TCP_MD5SIG	(-5)
 #endif
