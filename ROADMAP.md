@@ -7,7 +7,17 @@ facts the steps confirm.
 
 ## Current state (2026-12-21)
 
-- Done: Phases 0 to 6 (steps 1 to 22). Next is Phase 7, the ports.
+- Done: Phases 0 to 6 (steps 1 to 22), and of Phase 9 the cross
+  builds (step 28) and Linux with musl and other distributions
+  (part of step 29). Phase 7, the ports, and Phase 8 come next.
+- Phase 9 (2026-12-21): every group builds and installs, and every
+  case recorded on FreeBSD passes, on Fedora on x86_64 and on
+  aarch64, Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (for Red Hat
+  Enterprise Linux 10) and Alpine Linux 3.25 with musl
+  (`notes/platforms.md`, except man(1)'s case on Alpine, which has
+  no locale(1)). A cross build on x86_64 Fedora for aarch64 runs on
+  aarch64 Fedora. No macOS host has been available since revision
+  4, so the Phase 9 changes are untested on macOS.
 - Twelve groups build from the FreeBSD 15.2 sources on Fedora and
   macOS and install below `$HOME/.local/mkfb`: coreutils, findutils,
   textutils, archivers, miscutils, devtools, editors, nettools,
@@ -314,9 +324,16 @@ Not before the two first targets work.
     with a cross compiler that is already installed.
     Done when: `cat`, `ls` and `cp` built on x86_64 Linux run on
     aarch64 Linux.
+    Done (2026-12-21): every group built on x86_64 Fedora with clang
+    for aarch64 against a sysroot of Fedora's, and run on aarch64
+    Fedora (`notes/platforms.md`).
 29. **More systems and CPU architectures,** one at a time: Linux with
     musl, FreeBSD itself as the control, Android (bionic; Termux as
     the first packager), the other BSDs.
+    Linux is done (2026-12-21): Fedora on aarch64, Debian, Ubuntu's
+    LTS release, AlmaLinux for Red Hat Enterprise Linux, and Alpine
+    with musl (`notes/platforms.md`). FreeBSD itself, Android and
+    the other BSDs remain.
 30. **Windows** through mingw-w64, after the others are stable.
 
 ## Phase 10: maybe

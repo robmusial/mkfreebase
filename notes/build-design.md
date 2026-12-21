@@ -813,5 +813,7 @@ users, rs and dtc are C++):
 | Alpine | build-base linux-headers patch ncurses-dev openssl-dev zstd-dev zlib-dev xz perl |
 
 perl is used only by the tests: share/mk's TAP test wrappers run it
-(`/usr/bin/perl`). flex, bison and m4 are not needed, as the build
-makes FreeBSD's own lex, yacc and m4.
+(`/usr/bin/perl`); the perl tests of pax and growfs need Test::More
+(perl-Test-Simple on Fedora and RHEL), and some of coreutils' need
+`shasum` (perl-Digest-SHA). flex, bison and m4 are not needed, as
+the build makes FreeBSD's own lex, yacc and m4.

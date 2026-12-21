@@ -234,7 +234,11 @@ if [ "$target" != "$host" ]; then
 		[ -n "$STRIP" ] ||
 		    die "a cross build needs STRIP, a strip(1) for $target"
 	fi
+	crossstrip=$STRIP
 fi
+# share/mk's STRIP is install(1)'s flag (-s), not a program; a cross
+# build passes its strip(1) as STRIPBIN.
+unset STRIP
 
 case $root in
 /*)	;;
@@ -311,7 +315,7 @@ ENV
 	[ -z "${CXX:-}" ] || echo "CXX=$CXX"
 	# FreeBSD's install(1) strips with STRIPBIN; in a cross build the
 	# host's strip may not read the target's files.
-	[ -z "$cross" ] || echo "STRIPBIN=$STRIP"
+	[ -z "$cross" ] || echo "STRIPBIN=$crossstrip"
 	if [ -x "$tooldir/bin/install" ]; then
 		echo "INSTALL=$tooldir/bin/install"
 	else

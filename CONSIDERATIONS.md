@@ -624,6 +624,11 @@ Set on 2026-12-19:
     the C library's, and a minimal system may have only `C.UTF-8`.
     musl has no list of locales and treats every one as UTF-8, so
     the cases run there.
+  - **The build undoes `_FORTIFY_SOURCE`,** which Ubuntu's and
+    Alpine's compilers define by default, as FreeBSD's share/mk
+    builds without it (`FORTIFY_SOURCE?= 0`). With it, glibc turns
+    syslog(3) into its checked function and bypasses
+    tcp_wrappers' own (fakelog.c), so tcpdchk printed nothing.
   - **which(1) is a test tool:** the tests of tar, cpio, unzip and
     bsdcat find their program with it, and AlmaLinux's minimal
     image has none.
