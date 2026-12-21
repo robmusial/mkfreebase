@@ -40,13 +40,14 @@ without them, as FreeBSD's build options leave them out: OpenSSH, dma,
 host and drill need OpenSSL's (absent on a stock macOS); lock, cron,
 at, su, login and passwd need PAM's (pam-devel on Fedora).
 
-They build from FreeBSD 15.2 on Fedora Linux and macOS and pass
-FreeBSD's own tests except for cases that depend on FreeBSD's kernel
-or file systems, and the project's tests of FreeBSD's behaviour,
-whose expected results are recorded on FreeBSD (`tests/README`). Each
-group's `notes/<group>-review.md` has its results; each group file
-in `groups/` names what it leaves out and why. See `CONSIDERATIONS.md`
-for the decisions so far and `ROADMAP.md` for the steps.
+They build from FreeBSD 15.2 on the systems listed under "Scope"
+and pass FreeBSD's own tests except for cases that depend on
+FreeBSD's kernel or file systems, and the project's tests of
+FreeBSD's behaviour, whose expected results are recorded on FreeBSD
+(`tests/README`). Each group's `notes/<group>-review.md` has its
+results; each group file in `groups/` names what it leaves out and
+why. See `CONSIDERATIONS.md` for the decisions so far and
+`ROADMAP.md` for the steps.
 
 ## Scope
 
@@ -71,9 +72,12 @@ for the decisions so far and `ROADMAP.md` for the steps.
 - Later, as a nice-to-have: FreeBSD's ports, extended to work on
   other systems the way pkgsrc does.
 
-The first targets are Fedora Linux on x86_64 and macOS on Apple
-Silicon (aarch64). More systems and CPU architectures are added once
-those two work.
+The first targets were Fedora Linux on x86_64 and macOS on Apple
+Silicon (aarch64). The groups are now also built and tested on
+Fedora on aarch64, Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (for Red
+Hat Enterprise Linux 10) and Alpine Linux 3.25 with musl, and cross
+built from x86_64 Linux for aarch64 Linux. Changes made after
+revision 4 have not been tested on macOS.
 
 Everything is installed below one directory, by default
 `$HOME/.local/mkfb`, in FreeBSD's own layout (`bin`, `sbin`,
@@ -102,7 +106,9 @@ release tag. After cloning this repository:
 
 ## Building
 
-A C compiler and a POSIX shell are needed. Where OpenSSL's headers
+A C and a C++ compiler, patch(1) and a POSIX shell are needed;
+`notes/build-design.md` ("Building on Linux distributions") lists
+the packages for each distribution. Where OpenSSL's headers
 are installed, factor uses OpenSSL for large numbers, as on FreeBSD;
 without them it is built as FreeBSD builds it without OpenSSL. Where
 the host has no libedit with `filecomplete.h`, or no libbz2 headers,
@@ -125,6 +131,14 @@ whose development headers they need (ncurses-devel on Fedora). The
 compressors link the host's zlib, libbz2, liblzma and libzstd where
 it has them, and FreeBSD's own copies, which `build.sh` builds,
 where it does not.
+To build for another CPU on the same system, name the target with
+`-m` and a cross compiler with `CC` and `CXX`; the build's own tools
+are built with the host's `cc` and `c++`:
+
+    CC="clang --target=aarch64-linux-gnu --sysroot=$SYSROOT -fuse-ld=lld" \
+    CXX="clang++ --target=aarch64-linux-gnu --sysroot=$SYSROOT -fuse-ld=lld" \
+    ./build.sh -m linux-arm64 tools build install
+
 `./build.sh -h` lists the operations and options;
 `notes/build-design.md` describes the build. `build.sh` exits with
 status 1 when a program did not build or a test case failed.

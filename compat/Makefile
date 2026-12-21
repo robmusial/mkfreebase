@@ -45,7 +45,9 @@ SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_f
 		devfd.c crypt.c darwin_stat.c setproctitle.c gai_strerror.c \
 		c_locale.c ypdomain.c darwin_socket.c closefrom.c b64.c \
 		catgets.c innetgr.c setlocale.c sigsetmask.c strptime.c strptime_l.c rpcent.c rresvport.c rcmd.c \
-		mkfb_fstab.c mkfb_ttyent.c mkfb_rthdr.c
+		mkfb_fstab.c mkfb_ttyent.c mkfb_rthdr.c mkfb_vis.c
+CFLAGS.mkfb_vis.c+=	-I${SRCTOP}/contrib/libc-vis -I${.CURDIR}/override/compat \
+		-DHAVE_VIS=0 -DHAVE_SVIS=0
 CFLAGS.mkfb_fstab.c+=	-I${SRCTOP}/lib/libc/gen -I${.CURDIR}/override/compat
 CFLAGS.mkfb_ttyent.c+=	-I${SRCTOP}/lib/libc/gen
 CFLAGS.mkfb_rthdr.c+=	-I${SRCTOP}/lib/libc/net

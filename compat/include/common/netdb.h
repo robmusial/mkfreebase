@@ -57,10 +57,13 @@ int	rcmd(char **, int, const char *, const char *, const char *, int *);
 __END_DECLS
 #endif
 
-/* innetgr(3), which musl lacks (compat/innetgr.c). */
+/* innetgr(3) and getnetgrent(3), which musl lacks (compat/innetgr.c). */
 #ifndef MKFB_HAVE_INNETGR
 __BEGIN_DECLS
 int	innetgr(const char *, const char *, const char *, const char *);
+void	setnetgrent(const char *);
+int	getnetgrent(char **, char **, char **);
+void	endnetgrent(void);
 __END_DECLS
 #endif
 

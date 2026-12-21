@@ -64,11 +64,15 @@ int	mkfb_wprintf(const wchar_t * __restrict, ...);
 #define	WPRINTF_MAX	(1024 * 1024)
 
 /*
- * The stream's error indicator is set through the GNU C library's
- * FILE.  musl's FILE is opaque and has no interface that sets it, so
- * there only errno tells of an invalid sequence, which a byte-based
- * C locale never has.
+ * The stream's error indicator, which no interface sets: through the
+ * GNU C library's FILE, and through musl's, whose first member holds
+ * the flags, with F_ERR (32) for the error indicator
+ * (src/internal/stdio_impl.h of musl 1.2).
  */
+#ifndef __GLIBC__
+#define	MUSL_F_ERR	32
+#endif
+
 static void
 seterr(FILE *fp)
 {
@@ -76,7 +80,7 @@ seterr(FILE *fp)
 #ifdef __GLIBC__
 	fp->_flags |= _IO_ERR_SEEN;
 #else
-	(void)fp;
+	*(unsigned *)(void *)fp |= MUSL_F_ERR;
 #endif
 	errno = EILSEQ;
 }

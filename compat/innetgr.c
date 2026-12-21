@@ -26,9 +26,10 @@
  */
 
 /*
- * innetgr(3) where the C library lacks it (musl).  Such a C library
- * has no netgroups at all, so no host or user is in one, as on a
- * FreeBSD system without /etc/netgroup or NIS.
+ * innetgr(3) and the getnetgrent(3) family where the C library lacks
+ * them (musl).  Such a C library has no netgroups at all, so no host
+ * or user is in one and a netgroup has no members, as on a FreeBSD
+ * system without /etc/netgroup or NIS.
  */
 #include <netdb.h>
 #include <mkfb_config.h>
@@ -40,5 +41,23 @@ innetgr(const char *group __unused, const char *host __unused,
 {
 
 	return (0);
+}
+
+void
+setnetgrent(const char *group __unused)
+{
+}
+
+int
+getnetgrent(char **host __unused, char **user __unused,
+    char **domain __unused)
+{
+
+	return (0);
+}
+
+void
+endnetgrent(void)
+{
 }
 #endif

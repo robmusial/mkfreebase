@@ -279,10 +279,12 @@ shared_libs="lib/libstdbuf"
 # because the host's differ or are missing.  strfile, which fortune's
 # data files need, and services_mkdb, which makes services.db when the
 # configuration is installed, are among FreeBSD's bootstrap tools: in a
-# cross build the group's own run only on the target.  op_manifest puts
-# their sources in every release.
+# cross build the group's own run only on the target.  awk runs
+# getconf's generator scripts, which BusyBox's awk (Alpine) rejects.
+# op_manifest puts their sources in every release.
 build_tools="usr.bin/mktemp usr.bin/gencat usr.bin/sed usr.bin/jot
-    usr.bin/cap_mkdb usr.bin/fortune/strfile usr.sbin/services_mkdb"
+    usr.bin/cap_mkdb usr.bin/fortune/strfile usr.sbin/services_mkdb
+    usr.bin/awk"
 
 # The bmake environment, one variable per line; the wrapper is written
 # from it.

@@ -247,6 +247,11 @@ CFLAGS+=	-UHAVE_STRUCT_SOCKADDR_SA_LEN
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/newsyslog_glob.h
 .endif
 
+# xargs on musl: fork(2) for vfork(2) (the header says why).
+.if ${_MKFB_RELDIR} == "usr.bin/xargs" && ${_MKFB_OS} == "linux"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/xargs_vfork.h
+.endif
+
 # cron's spool, which libcron, cron and crontab read; pathnames.h
 # lets the build define it.
 .if ${_MKFB_RELDIR:Musr.sbin/cron/*}

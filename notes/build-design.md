@@ -77,8 +77,37 @@ them there. `build.sh` refuses such a path.
 Targets are compiler triples with short aliases (`x86_64-linux-gnu`,
 alias `linux-amd64`; `aarch64-apple-darwin`, alias `darwin-arm64`
 and `macos-arm64`; and the other two combinations). Each gives
-FreeBSD's `MACHINE` and `MACHINE_ARCH`. Cross builds are refused for
-now (roadmap step 28).
+FreeBSD's `MACHINE` and `MACHINE_ARCH`.
+
+A cross build (`-m` naming another CPU on the same system) needs a
+cross compiler that is already installed, named by `CC` and `CXX`,
+and a `strip` that reads the target's objects (`STRIP`; `llvm-strip`
+or `eu-strip` is found by default). The host's own compilers for the
+build tools are `HOST_CC` and `HOST_CXX` (default `cc` and `c++`).
+`build.sh` then:
+
+- builds the tools for the host, by running itself without `-m` in
+  `host/` below the object directory: bmake, install, mtree, yacc,
+  m4, lex, sh and the other build tools;
+- stages libmd and libnetbsd for the target;
+- builds the libraries and programs for the target with the host's
+  tools;
+- builds, for the host, the helpers a directory runs while it builds
+  (its `build-tools` target: sh's `mknodes` and `mksyntax`, tcsh's
+  generators, ncurses' table makers), through a second wrapper,
+  `bmake-helpers`, that sets the host's compilers and stage.
+
+A cross build installs like a native one (`install`, `-D`, `-U`);
+its tests are refused, as the programs cannot run on the build host.
+A cross build to another system (Linux to macOS or back) is still
+refused. The cross compiler used for the tests of this design is
+clang with lld and a sysroot of the target's distribution, for
+example:
+
+    SR=/path/to/aarch64-sysroot
+    CC="clang --target=aarch64-redhat-linux --sysroot=$SR -fuse-ld=lld" \
+    CXX="clang++ --target=aarch64-redhat-linux --sysroot=$SR -fuse-ld=lld" \
+    ./build.sh -m linux-arm64 -p /opt/mkfb tools build install
 
 The object directory holds:
 
@@ -179,6 +208,18 @@ systems; mtree creates FreeBSD's directories from `etc/mtree/BSD.*.dist`
 GNU mktemp reads differently; glibc's `gencat` rejects bc's UTF-8
 catalogs; share/mk's `tap.test.mk` runs sed without a script, which GNU
 sed refuses; mkimg's tests make their data with jot.
+
+FreeBSD's `m4(1)`, `lex(1)`, `sh(1)` and `awk(1)` are build tools
+too: Debian and Alpine install no m4 or lex by default, and m4, lex
+and dma run them while they build; ncurses' generator scripts rely
+on FreeBSD's sh, which Debian's dash and Alpine's BusyBox sh run
+differently; getconf's generator scripts need more than BusyBox's
+awk accepts.
+`cap_mkdb(1)`, `strfile(8)` and `services_mkdb(8)` are built as build
+tools because a directory runs them on its data while it builds
+(termcap and login.conf, the fortune files, the services database),
+which in a cross build needs the host's copy. A change to `compat/`,
+`mk/` or `patches/` rebuilds every build tool.
 
 FreeBSD libraries that a host may lack are built into the stage when
 the feature tests do not find them: libedit (with `filecomplete.h`
@@ -723,20 +764,33 @@ A released tarball is never replaced. Fixes after a release go to
 
 ## Test hosts
 
-The Fedora workstation holds the working checkout. The MacBook
-(`<mac>` below, reached over ssh) has a copy at the same path below
-the home directory, with the submodule from FreeBSD's public mirror
-and its own object directory.
+The Fedora workstation (x86_64) holds the working checkout. The
+other hosts and containers get copies of it:
 
-- To test a working tree that is not committed yet, the tree is
-  copied: `rsync -a --delete --exclude obj --exclude upstream
-  --exclude .git --exclude reference ./ <mac>:<path>/`.
-- After a commit, the Mac's git state follows, so that the copy is a
-  clean checkout of the same commit: `git push <mac>:<path>
-  main:refs/remotes/ws/main` on the workstation, then on the Mac
-  `git symbolic-ref HEAD refs/heads/main` and `git reset -q
-  ws/main`, which moves the branch and the index and leaves the
-  files, already the same, alone. `git status` must then be clean.
+- An aarch64 machine running Fedora Asahi Remix (`<arm>` below,
+  reached over ssh) has a copy at the same path below the home
+  directory, without `.git`, `upstream` and `reference`, which it
+  takes from its own checkout. A working tree is copied with
+  `rsync -a --delete --exclude /obj --exclude /upstream --exclude
+  /.git --exclude /reference/netbsd ./ <arm>:<path>/`. Its disk is
+  small: one object directory and one install root at a time.
+- Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (for Red Hat Enterprise
+  Linux 10) and Alpine 3.25 (musl) run as Podman containers on the
+  workstation, from images with only the compilers and the
+  development headers the build needs (the package lists are in
+  "Building on Linux distributions" below). The checkout is mounted
+  at its own path (`-v $PWD:$PWD --userns=keep-id`), and each
+  container has its own object directory and install root below
+  `obj/` (`obj/ctr-<name>-*`), so that the containers and the
+  workstation never share an object directory. The images add the
+  `en_US.UTF-8` locale, which some of the project's cases use.
+- Cross builds for aarch64 are made on the workstation with clang,
+  lld and a sysroot exported from an aarch64 Fedora container image
+  (`podman build --arch arm64`, then `podman export`); the result is
+  copied to `<arm>` and run there.
+
+A macOS host was used up to revision 4; there is none now, so later
+changes are untested on macOS until one is available again.
 
 A FreeBSD virtual machine on the workstation (`<vm>` below; amd64,
 ZFS, reached over ssh, with doas) runs 15.2-RELEASE. Its login shell
@@ -745,8 +799,19 @@ records the outputs of the project's cases and checks facts
 about FreeBSD's behaviour; nothing of mkfreebase is built on it yet
 (roadmap step 29).
 
-The builds on the Mac are run with a plain `PATH`
-(`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`), since
-Homebrew's GNU tools come first in the `PATH` of the development
-account and a stock Mac has none of them.
+### Building on Linux distributions
 
+What each distribution needs installed, besides a shell and the
+usual base tools (all of them have a C and a C++ compiler package;
+users, rs and dtc are C++):
+
+| Distribution | Packages |
+|---|---|
+| Fedora | gcc gcc-c++ patch ncurses-devel openssl-devel libzstd-devel libxcrypt-devel zlib-ng-compat-devel (pam-devel for the PAM programs) |
+| Debian, Ubuntu | gcc g++ libc6-dev patch libncurses-dev libssl-dev libzstd-dev libcrypt-dev zlib1g-dev xz-utils perl (netbase and locales for the tests) |
+| AlmaLinux, RHEL | gcc gcc-c++ patch ncurses-devel openssl-devel libzstd-devel libxcrypt-devel zlib-ng-compat-devel diffutils findutils xz perl-interpreter procps-ng |
+| Alpine | build-base linux-headers patch ncurses-dev openssl-dev zstd-dev zlib-dev xz perl |
+
+perl is used only by the tests: share/mk's TAP test wrappers run it
+(`/usr/bin/perl`). flex, bison and m4 are not needed, as the build
+makes FreeBSD's own lex, yacc and m4.

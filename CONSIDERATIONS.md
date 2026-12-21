@@ -573,6 +573,60 @@ Set on 2026-12-19:
   in `tests/NOTBUILT` (2026-12-20): libexec/tftpd's, whose test
   program needs `sa_len` and pidfile(3), and whose cases run as root
   only.
+- **Phase 9 choices** (2026-12-21):
+  - **Test hosts for more systems are containers,** not virtual
+    machines: Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (a rebuild
+    of Red Hat Enterprise Linux 10) and Alpine 3.25 run under Podman
+    on the x86_64 workstation, with their own object directories.
+    They start in seconds and build at the host's speed; what the
+    build needs of the kernel is the host's in either case. aarch64
+    is tested on a Fedora machine of that CPU.
+  - **Cross builds stay on one system:** another CPU with the same
+    kernel and C library (x86_64 Linux to aarch64 Linux). The build
+    tools are built for the host in their own object directory; a
+    directory's build-time helpers are built for the host through a
+    second wrapper. Building for another system from Linux or macOS
+    is not attempted. Tests of a cross build are refused.
+  - **FreeBSD's m4, lex and sh are build tools,** with cap_mkdb,
+    strfile and services_mkdb, instead of requiring the host's: two
+    of the distributions lack m4 and lex, and the hosts' sh differ.
+    No flex, bison or m4 package is needed on any host.
+  - **musl is supported through libmkfb,** as the GNU C library is:
+    a function or definition musl lacks is supplied where the
+    feature tests find it missing, from FreeBSD's own libc source
+    when one can be built unchanged (fstab.c, getttyent.c, rthdr.c,
+    base64.c), otherwise as a small function of the project's
+    (sigsetmask(), strptime_l(), the RPC database, rresvport_af(),
+    rcmd()). Where musl's behaviour cannot be made FreeBSD's, the
+    difference is recorded: glob(3) has no brace expansion, so
+    `GLOB_BRACE` is 0; restore is not built, as its interactive mode
+    needs `GLOB_ALTDIRFUNC`; rcmd() opens no second channel, which
+    neither rdump nor rrestore asks for; innetgr() and the other
+    netgroup functions find no netgroups. An invalid multibyte
+    sequence read by the wide stdio sets the stream's error
+    indicator through musl's FILE flags, as FreeBSD's does. xargs
+    uses fork(2) instead of vfork(2) on musl, where err(3) in the
+    vfork child corrupts the parent; vis(3) is FreeBSD's own, as
+    musl has none. FreeBSD's awk is a build tool, as getconf's
+    generator scripts need more than BusyBox's awk accepts.
+  - **FreeBSD's C locale on musl** is made as on the GNU C library
+    (compat/c_locale.c): setlocale(3) with an empty name gives a
+    category that no variable names the C locale, where musl gives
+    C.UTF-8; the bytes 0x80 to 0xff are the wide characters of the
+    same value, with no character class and no case change. hexdump
+    has a patch for musl's printf(3), which lacks the length
+    modifier q (od); it uses j, as wide on every target.
+  - **write(1) has a patch** (`patches/usr.bin/write`): it assigned
+    to stdout, which musl declares const. It now moves the terminal
+    onto descriptor 1 with dup2(2), on every host.
+  - **A recorded case whose locale the host lacks is skipped,** and
+    reported as skipped, instead of failing: what a locale means is
+    the C library's, and a minimal system may have only `C.UTF-8`.
+    musl has no list of locales and treats every one as UTF-8, so
+    the cases run there.
+  - **which(1) is a test tool:** the tests of tar, cpio, unzip and
+    bsdcat find their program with it, and AlmaLinux's minimal
+    image has none.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".
@@ -1053,6 +1107,42 @@ These were listed under "From memory" before.
 - **The FreeBSD virtual machine runs 15.2-RELEASE** and records the
   expected results of the project's test cases
   (`notes/build-design.md`, "Test hosts").
+
+## Confirmed on 2026-12-21
+
+From the builds on the Phase 9 hosts:
+
+- **The GNU C library 2.43 of Ubuntu 26.04** names a member of
+  `<bits/struct_mutex.h>` `__unused`, the name of a macro of
+  FreeBSD's `<sys/cdefs.h>`; C++ rejects the result. Its
+  `<sys/mount.h>` includes `<fcntl.h>`, which Fedora's does not.
+- **The libzstd of Debian 13, Ubuntu 26.04 and AlmaLinux 10 does not
+  export its thread pool** (`POOL_create` and the other `POOL_`
+  functions), which FreeBSD's zstd(1) calls; Fedora's does. The
+  feature test now calls the function, so that those hosts build
+  FreeBSD's libzstd.
+- **On aarch64, the GNU C library's `<signal.h>` reaches
+  `<sys/user.h>`** through `<sys/ucontext.h>` and `<sys/procfs.h>`;
+  FreeBSD's `<sys/user.h>` must not stand in for it there.
+- **musl 1.2.6 (Alpine 3.25) lacks**, of what the groups use:
+  sigblock(), sigsetmask() and sigmask(), rpmatch(), strptime_l(),
+  fgetwln(), innetgr(), getrpcbyname(), rresvport_af(), rcmd(), the
+  RFC 3542 routing header functions, `<fstab.h>`, `<ttyent.h>`,
+  daddr_t, `MAXNAMLEN`, `_PATH_CSHELL`, `_PATH_SERVICES`,
+  `__va_copy`, `GLOB_BRACE` and `GLOB_ALTDIRFUNC`; its `wint_t` is
+  unsigned, and its BUFSIZ is 1024 with a PATH_MAX of 4096. It also
+  differs where it has the function: printf(3) ignores the length
+  modifier q; strftime(3) lacks %k and %l; strptime(3) accepts %s
+  without setting the time; setlocale(3) with an empty name and no
+  locale variables gives C.UTF-8; its C locale reads the bytes 0x80
+  to 0xff as 0xdf80 to 0xdfff; vswprintf(3) fails on the wide
+  characters 0x80 to 0xff in the C locale; catgets(3) crashes on the
+  (nl_catd)-1 of a failed catopen(3).
+- **The minimal container images of Debian, Ubuntu and AlmaLinux
+  have only the `C.UTF-8` locale**; Alpine has no locale list and no
+  locale(1), so man(1) warns that it cannot run it. Debian's and
+  Ubuntu's have no `/etc/protocols` or `/etc/services` without the
+  netbase package.
 
 ## Confirmed from the NetBSD 11.1 sources (2026-12-19)
 
