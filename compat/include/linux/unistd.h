@@ -63,4 +63,23 @@ __END_DECLS
 #define	getdomainname	mkfb_getdomainname
 #endif
 
+/*
+ * musl's execvp(3), execlp(3) and execvpe(3) do not run a file
+ * without an interpreter line with sh, as FreeBSD's do
+ * (compat/mkfb_exec.c).
+ */
+#if !defined(__GLIBC__) && !defined(MKFB_EXEC_REAL)
+__BEGIN_DECLS
+int	mkfb_execlp(const char *, const char *, ...);
+int	mkfb_execvp(const char *, char * const *);
+int	mkfb_execvpe(const char *, char * const *, char * const *);
+__END_DECLS
+#undef	execlp
+#define	execlp		mkfb_execlp
+#undef	execvp
+#define	execvp		mkfb_execvp
+#undef	execvpe
+#define	execvpe		mkfb_execvpe
+#endif
+
 #endif /* !_MKFB_LINUX_UNISTD_H_ */

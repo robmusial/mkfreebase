@@ -35,7 +35,7 @@
 # processor and memory counters come from compat/vmstats.c.  The
 # fields the host does not have are set as FreeBSD sets them for a
 # process that does not use them; the approximations are listed in
-# CONSIDERATIONS.md ("the process tools").  There are no jails off
+# notes/decisions.md ("the process tools").  There are no jails off
 # FreeBSD: jail names and IDs other than 0 are not found, as on a
 # FreeBSD system with no jails.
 #

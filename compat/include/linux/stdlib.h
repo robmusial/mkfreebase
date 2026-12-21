@@ -122,3 +122,17 @@ __END_DECLS
 #define	wcstombs	mkfb_wcstombs
 #define	wctomb		mkfb_wctomb
 #endif
+
+/*
+ * realpath(3) on musl is FreeBSD's, which leaves the path that failed
+ * in the caller's buffer (compat/mkfb_realpath.c).
+ */
+#if !defined(_MKFB_LINUX_STDLIB_REALPATH_H_) && !defined(__GLIBC__) && \
+    !defined(__cplusplus)
+#define	_MKFB_LINUX_STDLIB_REALPATH_H_
+__BEGIN_DECLS
+char	*mkfb_realpath(const char * __restrict, char * __restrict);
+__END_DECLS
+#undef	realpath
+#define	realpath	mkfb_realpath
+#endif

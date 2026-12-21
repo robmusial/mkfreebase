@@ -200,7 +200,7 @@ Before or alongside more groups:
 ## Phase 5: the release (steps 18 to 21)
 
 Done 2026-12-19 on both hosts, after the decisions on the questions
-of step 17 (`CONSIDERATIONS.md`, "Phase 5 decisions").
+of step 17 (`notes/decisions.md`, "Phase 5 decisions").
 
 ### Tests with FreeBSD's own tools
 
@@ -418,7 +418,7 @@ still said that no release existed; the count of the group's
 directories; stty's state in "Build design"; the manifest's sources
 in `notes/build-design.md` and in `release-files.sh`; step 17's
 confirmation, which was still marked as open. Four entries under
-"From memory" in `CONSIDERATIONS.md` that the build and the tests
+"From memory" in `notes/facts.md` that the build and the tests
 have settled moved to a section of confirmed facts.
 `notes/build-design.md` gained the exit status, "Making a release"
 and "Test hosts". The MacBook's copy was a checkout of an old commit
@@ -527,7 +527,7 @@ see that a command could not be executed.
 
 - **The order of the environment, `uname -i` and `-b`, the texts of
   stdbuf's library:** known differences, with the reasons in
-  `CONSIDERATIONS.md`, "Phase 6 choices".
+  `notes/decisions.md`, "Phase 6 choices".
 - **`tail`, `wc -c` and the other readers on `/proc` files:**
   correct; they read to the end of the file.
 - **No case can be recorded for behaviour FreeBSD does not have,**

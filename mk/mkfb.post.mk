@@ -40,13 +40,15 @@ _MKFB_OS=	darwin
 _MKFB_CB=	${SRCTOP}/tools/build/cross-build/include
 
 # FreeBSD builds without _FORTIFY_SOURCE (bsd.sys.mk, FORTIFY_SOURCE?=
-# 0); some compilers define it by default (Ubuntu's gcc, Apple's
-# clang), which turns calls such as syslog(3) into the C library's
-# checked functions and bypasses a program's own (tcp_wrappers'
-# fakelog.c).
+# 0).  Some compilers define it by default (Ubuntu's and Alpine's gcc),
+# and macOS's headers take it for 2 when it is not defined.  It turns
+# calls such as syslog(3) into the C library's checked functions and
+# bypasses a program's own (tcp_wrappers' fakelog.c), and makes
+# strlcpy(3) and strlcat(3) macros on macOS, which the declarations
+# in libdiff's portability header and lpr's ctlinfo.c do not survive.
 .if ${FORTIFY_SOURCE:U0} == 0
-CFLAGS+=	-U_FORTIFY_SOURCE
-CXXFLAGS+=	-U_FORTIFY_SOURCE
+CFLAGS+=	-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
+CXXFLAGS+=	-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
 .endif
 
 # Per-directory overrides, for configuration headers that FreeBSD
@@ -71,6 +73,13 @@ STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR}
 # (tar, cpio, unzip, bsdcat) read libarchive's configuration header
 # as the library does.
 STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/lib/libarchive
+.endif
+
+# libstdbuf is loaded into other programs and is not linked with
+# libmkfb, so it leaves out <stdio.h>'s reference to
+# compat/stdout_fbf.c.
+.if ${_MKFB_RELDIR} == "lib/libstdbuf"
+CFLAGS+=	-D_MKFB_STDOUT_FBF_REF
 .endif
 
 # A directory with patches (patches/${RELDIR}) builds the patched files
@@ -302,11 +311,6 @@ PERM_PATH=	${MKFB_ROOT}/var/at
 .if ${_MKFB_RELDIR:Musr.sbin/lpr/*} && ${_MKFB_RELDIR} != "usr.sbin/lpr/common_source"
 CFLAGS:=	-I${.OBJDIR:H}/common_source ${CFLAGS}
 .endif
-# ctlinfo.c declares strlcpy(3) for systems other than FreeBSD, which
-# macOS's fortified <string.h> makes a macro.
-.if ${_MKFB_RELDIR} == "usr.sbin/lpr/common_source" && ${_MKFB_OS} == "darwin"
-CFLAGS.ctlinfo.c+=	-D_FORTIFY_SOURCE=0
-.endif
 # printjob.c has a static function named sendfile, which conflicts
 # with the sendfile(2) that macOS's <sys/socket.h> declares; the
 # header renames printjob.c's function after the host's declaration.
@@ -398,14 +402,6 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tip_socket.h
 .if ${_MKFB_RELDIR:Musr.bin/tip*} != "" && ${_MKFB_OS} == "linux"
 CFLAGS+=	-DSIGEMT=SIGUSR1
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/tip_dtr.h
-.endif
-
-# libdiff's own portability header (contrib/libdiff/compat/include,
-# which its Makefile puts first) declares strlcpy(3) and strlcat(3);
-# with _FORTIFY_SOURCE, which Apple's clang defines, macOS's
-# <string.h> makes them macros, and the declarations fail.
-.if ${_MKFB_RELDIR} == "lib/libdiff" && ${.MAKE.OS} == "Darwin"
-CFLAGS+=	-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
 .endif
 
 # Catch functions the compatibility library lacks at compile time, not

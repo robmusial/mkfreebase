@@ -1,7 +1,7 @@
 # The build infrastructure
 
 The design of roadmap step 6, as built in Phases 1 to 4 (2026-12-19).
-`CONSIDERATIONS.md` records the decisions in short, under "Build
+`notes/decisions.md` records the decisions in short, under "Build
 design"; this note describes the pieces and the reasons. The sources
 are `build.sh`, `mk/`, `compat/`, `patches/`, `groups/` and
 `scripts/tests.sh`.
@@ -622,7 +622,7 @@ What the programs do differently from FreeBSD's, and why:
 - **The order of the environment** is the host C library's: FreeBSD's
   `setenv(3)` puts a new variable first, glibc's and Apple's last (seen
   on both hosts), so `env -i A=1 B=2 env` lists the two in the other
-  order (decided 2026-12-20, `CONSIDERATIONS.md`).
+  order (decided 2026-12-20, `notes/decisions.md`).
 - **uname -i and uname -b** fail ("sysctlbyname: No such file or
   directory"): the kernel identification and build id are facts of
   FreeBSD's kernel (`kern.ident`, `kern.build_id`).
@@ -711,7 +711,7 @@ tar (names sorted, owner 0, every file with the time of the commit).
 `CHECKSUM.SHA512` files; `scripts/sign-release.sh` makes detached
 GnuPG signatures with the release signing key (roadmap step 20;
 `release/signing-key.asc`, and "Release signing key" in
-`CONSIDERATIONS.md`).
+`notes/decisions.md`).
 
 ### Making a release
 
@@ -734,17 +734,17 @@ Publishing is the owner's decision each time.
 3. `sh scripts/mkrelease.sh <group>` on the workstation (GNU tar),
    after a build of that commit, which the notices file comes from.
    It writes the tarball and the checksum file to `obj/release`.
-4. Test the tarball alone on each host: unpack it outside the
-   checkout and run `./build.sh -p <root> build install tests test`
-   in it, on macOS with a plain `PATH`
-   (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`). For a
-   group other than coreutils, install the current coreutils release
-   below the same root first, from its own tarball. The results must
-   be those of the build from git, but for the cases that call a
-   program of a group not installed yet (`notes/coreutils-review.md`
-   names those of coreutils). A file missing from the manifest shows
-   here and nowhere else; a file that a Makefile reads with `!=` is
-   one that `release-files.sh` has to be told about.
+4. Test the tarballs alone on each host: unpack each outside the
+   checkout and run `./build.sh -p <root> tools build install` in
+   it, all into one root, on macOS with a plain `PATH`
+   (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`); then run
+   `./build.sh -p <root> tests test` in each. The tests of a group
+   call programs of other groups (every group calls coreutils;
+   zgrep runs archivers' zcat, and zdiff the diff of textutils), so
+   they run with every group installed. The results must be those of
+   the build from git. A file missing from the manifest shows here
+   and nowhere else; a file that a Makefile reads with `!=` is one
+   that `release-files.sh` has to be told about.
 5. `sh scripts/sign-release.sh -u <fingerprint> <tarball>
    <checksum file>`, and check both signatures against a keyring
    that holds only `release/signing-key.asc`.
@@ -789,8 +789,12 @@ other hosts and containers get copies of it:
   (`podman build --arch arm64`, then `podman export`); the result is
   copied to `<arm>` and run there.
 
-A macOS host was used up to revision 4; there is none now, so later
-changes are untested on macOS until one is available again.
+A MacBook (aarch64, `<mac>` below, reached over ssh) is the macOS
+host. Its checkout takes the workstation's commits by a push over
+ssh to a branch that it then merges (`git push
+ssh://<mac>/<path> main:refs/heads/incoming`, then `git merge
+--ff-only incoming` there), and it builds and tests with a plain
+`PATH`.
 
 A FreeBSD virtual machine on the workstation (`<vm>` below; amd64,
 ZFS, reached over ssh, with doas) runs 15.2-RELEASE. Its login shell

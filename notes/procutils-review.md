@@ -21,7 +21,7 @@ kernel's own state (procstat, sockstat, fstat, vmstat, swapinfo).
   `compat/kvm.c` is the part of libkvm the programs use, and
   `compat/vmstats.c` answers top's processor, memory and swap
   counters. What the hosts do not give is approximated as
-  `CONSIDERATIONS.md` ("Choices for a userland that stands alone")
+  `notes/decisions.md` ("Choices for a userland that stands alone")
   describes.
 - **Jails:** there are none off FreeBSD. Jail 0 is the host; other
   names and IDs are not found, as on a FreeBSD system with no jails

@@ -27,7 +27,7 @@
 #
 # notices.sh: write the notices file of a group: the license texts and
 # acknowledgements that the sources compiled into its programs and
-# libraries require (CONSIDERATIONS.md, "Licenses with an advertising
+# libraries require (notes/decisions.md, "Licenses with an advertising
 # clause are accepted").  build.sh runs it (build.sh notices=group)
 # after the group is built; the file goes into the release and is
 # installed with the programs.

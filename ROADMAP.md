@@ -2,8 +2,8 @@
 
 The steps from planning to the first release and after it, in order.
 Each step ends with a condition that says when it is done.
-`CONSIDERATIONS.md` records the decisions, the open questions and the
-facts the steps confirm.
+`notes/decisions.md` records the decisions and the open questions,
+`notes/facts.md` the facts the steps confirm.
 
 ## Current state (2026-12-21)
 
@@ -44,12 +44,12 @@ facts the steps confirm.
 - PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login
   and passwd are built where PAM's headers are (macOS; Fedora with
   pam-devel), and the build does not require them
-  (`CONSIDERATIONS.md`, "Phase 6 choices").
+  (`notes/decisions.md`, "Phase 6 choices").
 - Added in revision 3 (2026-12-20): csh (tcsh), cron with
   crontab, at with atrun, daemon, newsyslog, inetd, fingerd and the
   line printer system (lpd and the rest).
 - Added for revision 4 (2026-12-21), for a userland that stands
-  alone (`CONSIDERATIONS.md`, "Choices for a userland that stands
+  alone (`notes/decisions.md`, "Choices for a userland that stands
   alone"): OpenSSH (the ssh group); libarchive's tar, cpio, unzip and
   bsdcat; the zstd command; the ncurses programs; ldns's host and
   drill; dma with mailwrapper; telnet and bsddialog; the UFS tools
@@ -121,7 +121,7 @@ on it.
    working group's final reports were expected in the fourth quarter
    of 2026. Read each status report and the committer's guide for
    it.
-   Done when: the adopted policy is recorded in `CONSIDERATIONS.md`
+   Done when: the adopted policy is recorded in `notes/decisions.md`
    and the rules in `CLAUDE.md` follow it.
    Done 2026-12-19 by decision: FreeBSD has no adopted
    policy yet, the developer survey is enough for now, and nothing is
@@ -137,8 +137,8 @@ on it.
    builds with an installed cross compiler; where the compatibility
    library starts (`libegacy` and the cross-build headers); how
    paths compiled into the programs follow the install root.
-   Done when: the design and its reasons are in `CONSIDERATIONS.md`.
-   Done 2026-12-19: "Build design" in `CONSIDERATIONS.md`, with the
+   Done when: the design and its reasons are in `notes/decisions.md`.
+   Done 2026-12-19: "Build design" in `notes/decisions.md`, with the
    details in `notes/build-design.md`. Cross builds are refused until
    step 28.
 7. **Package groups:** which programs form the coreutils equivalent,
@@ -151,7 +151,7 @@ on it.
    default `$HOME/.local/mkfb`, with FreeBSD's layout inside;
    versions follow FreeBSD's -RELEASE and its patch levels, with a
    port-revision suffix (`15.2_1`) for the project's own revisions.
-   See "Install layout and versioning" in `CONSIDERATIONS.md`.
+   See "Install layout and versioning" in `notes/decisions.md`.
    Done when: the layout is part of the build design (step 6).
    Done 2026-12-19 (`notes/build-design.md`, "Installing").
 9. **Test strategy:** how FreeBSD's tests (the `tests` directory of
@@ -206,7 +206,7 @@ on it.
     failures by cause (test assumes FreeBSD, real behaviour
     difference, compatibility bug). Some programs of the group have
     no tests (df, stty, id, nl, paste, who, uname, cksum and others;
-    see `CONSIDERATIONS.md`); decide how those are checked against
+    see `notes/decisions.md`); decide how those are checked against
     FreeBSD's behaviour, for example by comparing their output with a
     FreeBSD system's.
     Done 2026-12-19: `notes/coreutils-review.md`. No known
@@ -220,7 +220,7 @@ on it.
     Done when: the review is written down and the decision to
     continue is recorded.
     Done 2026-12-19: `notes/coreutils-review.md`; continue
-    ("Phase 5 decisions" in `CONSIDERATIONS.md`).
+    ("Phase 5 decisions" in `notes/decisions.md`).
 
 ## Phase 5: first release
 
@@ -230,7 +230,7 @@ on it.
     the tarball alone. Include a notices file, installed with the
     programs, with the license texts and acknowledgements the
     imported code requires (see "Licenses with an advertising clause
-    are accepted" in `CONSIDERATIONS.md`), and the GPL's text while a
+    are accepted" in `notes/decisions.md`), and the GPL's text while a
     release contains GPL code.
     Done 2026-12-19: `scripts/mkrelease.sh` makes
     `mkfreebase-coreutils-15.2.tar.xz` from HEAD and the manifest
@@ -271,7 +271,7 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     same day with the fixes found on the way. The same day: textutils,
     archivers, miscutils, devtools, editors, nettools, sysutils and
     commutils, and revision 2 of every group. What each group leaves
-    out, and why, is in its group file and in `CONSIDERATIONS.md`.
+    out, and why, is in its group file and in `notes/decisions.md`.
     Revision 3 (2026-12-20) added cron, at, daemon, newsyslog, inetd,
     fingerd, lpd and csh.
     Added for revision 4 (2026-12-21), so that mkfreebase alone
@@ -284,7 +284,7 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     dump and restore; the process tools (ps, pgrep and pkill, killall,
     top, w and uptime, limits, in the new procutils group); the
     account tools (su, login, passwd). Moved to Phase 10, with the
-    reasons in `CONSIDERATIONS.md` ("Choices for
+    reasons in `notes/decisions.md` ("Choices for
     a userland that stands alone"): the locale tools, the
     network-state tools (netstat, sockstat) and pwait. dpv is not in
     FreeBSD's release build.

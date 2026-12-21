@@ -31,11 +31,12 @@
 #
 # The release holds the committed state of the repository (HEAD), not
 # the working tree: the project's build infrastructure, compatibility
-# library, and the patches and test cases of the group's directories,
-# and the FreeBSD sources that the manifest
-# release/<group>.files lists, from the submodule's HEAD.  It also holds
-# NOTICES, which build.sh notices=<group> writes from a build of the
-# group, so the group must be built from the same commit first.
+# library, the documents the README names, and the patches and test
+# cases of the group's directories, and the FreeBSD sources that the
+# manifest release/<group>.files lists, from the submodule's HEAD.  It
+# also holds NOTICES, which build.sh notices=<group> writes from a
+# build of the group, so the group must be built from the same commit
+# first.
 #
 # The archive is the same for the same commit wherever GNU tar makes
 # it: names sorted, owner 0, and every file with the time of the
@@ -95,7 +96,9 @@ for d in $(sed -e 's/#.*//' -e 's/^\([^[:space:]]*\).*/\1/' -e '/^$/d' \
 done
 # shellcheck disable=SC2086
 git archive --format=tar HEAD -- \
-    build.sh LICENSE README.md compat mk scripts tests/README \
+    build.sh LICENSE README.md ROADMAP.md compat mk scripts \
+    notes/build-design.md notes/decisions.md notes/facts.md \
+    notes/platforms.md "notes/$g-review.md" tests/README \
     tests/FREEBSD tests/NOTBUILT $own \
     "groups/$g" groups/testtools "release/$g.files" release/REVISION \
     upstream/README | tar -x -C "$work" -f -

@@ -16,8 +16,8 @@ releases (`<group>-15.2_4` now) are published on the repository's
 GitHub Releases.
 `ROADMAP.md` has the steps, with the current state and the next step at
 its top.
-`CONSIDERATIONS.md` has the decisions, their reasons, the open
-questions and the facts confirmed so far.
+`notes/decisions.md` has the decisions, their reasons and the open
+questions; `notes/facts.md` has the facts confirmed so far.
 
 ## Requirements
 
@@ -94,7 +94,7 @@ can use the project and contribute to it.
   2026-12-19; a working group was drafting one. The owner closed
   roadmap step 5 on that date: the developer survey is enough while
   nothing is sent to FreeBSD. See "FreeBSD and LLM-assisted work" in
-  `CONSIDERATIONS.md`, and read FreeBSD's adopted policy before
+  `notes/decisions.md`, and read FreeBSD's adopted policy before
   anything is offered to FreeBSD.
 - Every commit made with LLM assistance carries a `Co-Authored-By`
   trailer that names the model. Never remove or rewrite these
@@ -152,14 +152,16 @@ can use the project and contribute to it.
   are on `main` only; a new release of the same FreeBSD version takes
   the next revision in `release/REVISION` and is the owner's decision.
 - Project knowledge belongs in the repository: rules in this file,
-  decisions and confirmed facts in `CONSIDERATIONS.md`, steps and
-  their state in `ROADMAP.md`, longer study notes and data in
-  `notes/`. Claude's memory directory stays on one
-  machine; a fresh clone must be enough to continue the work.
+  decisions in `notes/decisions.md`, confirmed facts in
+  `notes/facts.md`, steps and their state in `ROADMAP.md`, longer
+  study notes and data in `notes/`. Claude's memory directory stays
+  on one machine; a fresh clone must be enough to continue the work.
+  `CONSIDERATIONS.md` is the owner's local working file; git ignores
+  it, and nothing tracked depends on it.
 
 ## Checking facts
 
-Statements in `CONSIDERATIONS.md` under "From memory; check before
+Statements in `notes/facts.md` under "From memory; check before
 relying on it" have not been verified. Before relying on one, read
 the source and move the fact into the confirmed sections or correct
 it:

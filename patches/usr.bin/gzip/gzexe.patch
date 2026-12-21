@@ -1,0 +1,35 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/gzip/gzexe
+Same license as the file it changes.
+
+The decompression script that gzexe writes in front of a compressed
+program runs FreeBSD's basename, mktemp, echo, rm, tail, gzip and
+chmod by their absolute paths, which below an install root other
+than / are below that root; the host's tail(1) may not take FreeBSD's
+"tail +lines".  build.sh replaces @MKFB_ROOT@ with the install root,
+which is empty for /, where the paths are FreeBSD's again.
+
+--- a/usr.bin/gzip/gzexe
++++ b/usr.bin/gzip/gzexe
+@@ -36,10 +36,10 @@
+ 	cat <<- 'EOF'
+-		prog=`/usr/bin/basename "$0"`
+-		tmp=`/usr/bin/mktemp -d /tmp/gzexeXXXXXXXXXX` || {
+-			/bin/echo "$prog: cannot create tmp dir"; exit 1
++		prog=`@MKFB_ROOT@/usr/bin/basename "$0"`
++		tmp=`@MKFB_ROOT@/usr/bin/mktemp -d /tmp/gzexeXXXXXXXXXX` || {
++			@MKFB_ROOT@/bin/echo "$prog: cannot create tmp dir"; exit 1
+ 		}
+-		trap '/bin/rm -rf "$tmp"' 0
+-		if /usr/bin/tail +$lines "$0" |
+-		    /usr/bin/gzip -dc > "$tmp/$prog" 2> /dev/null; then
+-			/bin/chmod u+x "$tmp/$prog"
++		trap '@MKFB_ROOT@/bin/rm -rf "$tmp"' 0
++		if @MKFB_ROOT@/usr/bin/tail +$lines "$0" |
++		    @MKFB_ROOT@/usr/bin/gzip -dc > "$tmp/$prog" 2> /dev/null; then
++			@MKFB_ROOT@/bin/chmod u+x "$tmp/$prog"
+ 			"$tmp/$prog" ${1+"$@"}
+@@ -47,3 +47,3 @@
+ 		else
+-			/bin/echo "$prog: cannot decompress $0"
++			@MKFB_ROOT@/bin/echo "$prog: cannot decompress $0"
+ 			ret=1

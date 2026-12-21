@@ -6,8 +6,7 @@ manual below /usr/share/man, /etc/man.conf, stty, the decompressors
 of the archivers group and man itself.  Below an install root other
 than / they are below that root.  build.sh replaces @MKFB_ROOT@ with
 the install root, which is empty for /, where the paths are FreeBSD's
-again.  /usr/local, the locale(1) of the host and zstdcat, which
-mkfreebase does not build, stay as they are.
+again.  /usr/local and the locale(1) of the host stay as they are.
 
 man reads the machine and its architecture with sysctl(8), which
 mkfreebase does not build; uname(1) -m and -p print the same two
@@ -15,9 +14,7 @@ values (hw.machine and hw.machine_arch).
 
 --- a/usr.bin/man/man.sh
 +++ b/usr.bin/man/man.sh
-@@ -674,10 +674,10 @@
- 		MACHINE=${mflag##*:}
- 	fi
+@@ -676,6 +676,6 @@
  	if [ -z "$MACHINE_ARCH" ]; then
 -		MACHINE_ARCH=$($SYSCTL -n hw.machine_arch)
 +		MACHINE_ARCH=$(@MKFB_ROOT@/usr/bin/uname -p)
@@ -26,55 +23,39 @@ values (hw.machine and hw.machine_arch).
 -		MACHINE=$($SYSCTL -n hw.machine)
 +		MACHINE=$(@MKFB_ROOT@/usr/bin/uname -m)
  	fi
- 	decho "Using architecture: $MACHINE_ARCH:$MACHINE"
- 
-@@ -950,13 +950,13 @@
- # Finds an appropriate decompressor based on extension
- setup_cattool() {
+@@ -952,9 +952,9 @@
  	case "$1" in
 -	*.bz)	cattool='/usr/bin/bzcat' ;;
 -	*.bz2)	cattool='/usr/bin/bzcat' ;;
 -	*.gz)	cattool='/usr/bin/gzcat' ;;
 -	*.lzma)	cattool='/usr/bin/lzcat' ;;
 -	*.xz)	cattool='/usr/bin/xzcat' ;;
+-	*.zst)	cattool='/usr/bin/zstdcat' ;;
+-	*)	cattool='/usr/bin/zcat -f' ;;
 +	*.bz)	cattool='@MKFB_ROOT@/usr/bin/bzcat' ;;
 +	*.bz2)	cattool='@MKFB_ROOT@/usr/bin/bzcat' ;;
 +	*.gz)	cattool='@MKFB_ROOT@/usr/bin/gzcat' ;;
 +	*.lzma)	cattool='@MKFB_ROOT@/usr/bin/lzcat' ;;
 +	*.xz)	cattool='@MKFB_ROOT@/usr/bin/xzcat' ;;
- 	*.zst)	cattool='/usr/bin/zstdcat' ;;
--	*)	cattool='/usr/bin/zcat -f' ;;
++	*.zst)	cattool='@MKFB_ROOT@/usr/bin/zstdcat' ;;
 +	*)	cattool='@MKFB_ROOT@/usr/bin/zcat -f' ;;
  	esac
- }
- 
-@@ -1019,7 +1019,7 @@
- 
- # Supported commands
+@@ -1021,3 +1021,3 @@
  do_apropos() {
 -	[ $(stat -f %i /usr/bin/man) -ne $(stat -f %i /usr/bin/apropos) ] && \
 +	[ $(stat -f %i @MKFB_ROOT@/usr/bin/man) -ne $(stat -f %i @MKFB_ROOT@/usr/bin/apropos) ] && \
  		exec apropos "$@"
- 	search_whatis apropos "$@"
- }
-@@ -1117,7 +1117,7 @@
- }
- 
+@@ -1119,3 +1119,3 @@
  do_whatis() {
 -	[ $(stat -f %i /usr/bin/man) -ne $(stat -f %i /usr/bin/whatis) ] && \
 +	[ $(stat -f %i @MKFB_ROOT@/usr/bin/man) -ne $(stat -f %i @MKFB_ROOT@/usr/bin/whatis) ] && \
  		exec whatis "$@"
- 	search_whatis whatis "$@"
- }
-@@ -1132,15 +1132,15 @@
- VGRIND=vgrind
- 
+@@ -1134,3 +1134,3 @@
  LOCALE=/usr/bin/locale
 -STTY=/bin/stty
 +STTY=@MKFB_ROOT@/bin/stty
  SYSCTL=/sbin/sysctl
- 
- debug=0
+@@ -1139,6 +1139,6 @@
  man_default_sections='1:8:2:3:3lua:n:4:5:6:7:9:l'
 -man_default_path='/usr/share/man:/usr/share/openssl/man:/usr/local/share/man:/usr/local/man'
 -cattool='/usr/bin/zcat -f'
@@ -84,5 +65,3 @@ values (hw.machine and hw.machine_arch).
 -config_global='/etc/man.conf'
 +config_global='@MKFB_ROOT@/etc/man.conf'
  
- # This can be overridden via a setting in /etc/man.conf.
- config_local='/usr/local/etc/man.d/*.conf'

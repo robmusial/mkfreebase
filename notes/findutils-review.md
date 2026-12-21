@@ -101,7 +101,7 @@ file systems.
 
 The group's first release, `findutils-15.2_1`, was made on
 2026-12-20; a group's first release takes the project's revision of
-the day (`CONSIDERATIONS.md`, "Phase 6 choices").
+the day (`notes/decisions.md`, "Phase 6 choices").
 
 ## Results on 2026-12-21
 

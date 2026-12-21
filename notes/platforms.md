@@ -11,7 +11,7 @@ The hosts are described in `notes/build-design.md` ("Test hosts").
 recorded on FreeBSD 15.2 (`tests/README`); "FreeBSD's" is the cases
 of FreeBSD's own tests that passed, of all that ran. Every directory
 of every group built on every host, except restore on Alpine, which
-needs `GLOB_ALTDIRFUNC` (`CONSIDERATIONS.md`, "Phase 9 choices").
+needs `GLOB_ALTDIRFUNC` (`notes/decisions.md`, "Phase 9 choices").
 
 | Group | Fedora x86_64 | Fedora aarch64 | Debian 13 | Ubuntu 26.04 | AlmaLinux 10 | Alpine 3.25 |
 |---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ yet.
 
 - **Fedora on aarch64** builds as on x86_64. glibc's `<signal.h>`
   there reaches `<sys/user.h>`, which FreeBSD's must not replace
-  (`CONSIDERATIONS.md`, "Confirmed on 2026-12-21").
+  (`notes/facts.md`, "Confirmed on 2026-12-21").
 - **Debian and Ubuntu** need the netbase package for
   `/etc/protocols` and `/etc/services`, and the locales package for
   the recorded cases that use `en_US.UTF-8`; a case whose locale is
@@ -55,7 +55,7 @@ yet.
   has no ENGINE support, which OpenSSH's build takes into account.
 - **Alpine** uses musl and BusyBox. The compatibility library
   supplies what musl lacks and makes FreeBSD's C locale
-  (`CONSIDERATIONS.md`, "Phase 9 choices"); FreeBSD's m4, lex, sh
+  (`notes/decisions.md`, "Phase 9 choices"); FreeBSD's m4, lex, sh
   and awk are build tools. man(1)'s recorded case fails there:
   Alpine has no locale(1), and man warns that it cannot run it.
 

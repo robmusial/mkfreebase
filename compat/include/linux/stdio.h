@@ -49,6 +49,19 @@
 #define	BUFSIZ	8192
 #endif
 
+/*
+ * musl buffers stdout by line until its first write, also when it is
+ * not a terminal; compat/stdout_fbf.c gives it FreeBSD's buffering
+ * before main().  The reference makes every program link that file.
+ */
+#if !defined(__GLIBC__) && !defined(__cplusplus) && \
+    !defined(_MKFB_STDOUT_FBF_REF)
+#define	_MKFB_STDOUT_FBF_REF
+extern const int mkfb_stdout_fbf;
+static const int *const mkfb_stdout_fbf_ref
+    __attribute__((__used__)) = &mkfb_stdout_fbf;
+#endif
+
 /* FILE is declared, as FreeBSD's <stdio.h> says (tcp_wrappers' tcpd.h). */
 #ifndef _STDFILE_DECLARED
 #define	_STDFILE_DECLARED

@@ -1,0 +1,25 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/column/column.c
+Same license as the file it changes.
+
+maketbl() skips a line's leading separators with wcschr(separator,
+*p), which also finds the terminating null: on a line that holds
+only separators it reads on past the end of the line's memory, and
+prints what it finds there as the line's fields.  With FreeBSD's
+allocator that is nothing, or bytes that wprintf(3) refuses, and
+FreeBSD's test expects no output for such a line; with musl's it is
+an older line.  Stop at the end of the line, and print nothing for a
+line without fields.
+
+--- a/usr.bin/column/column.c
++++ b/usr.bin/column/column.c
+@@ -241,3 +241,3 @@
+ 	for (cnt = 0, lp = list; cnt < entries; ++cnt, ++lp, ++t) {
+-		for (p = *lp; wcschr(separator, *p); ++p)
++		for (p = *lp; *p && wcschr(separator, *p); ++p)
+ 			/* nothing */ ;
+@@ -281,3 +281,4 @@
+ 			    lens[coloff] - t->len[coloff] + 2, L" ");
+-		(void)wprintf(L"%ls\n", t->list[coloff]);
++		if (t->cols > 0)
++			(void)wprintf(L"%ls\n", t->list[coloff]);
+ 		free(t->list);

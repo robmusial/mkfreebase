@@ -1,0 +1,33 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/grep/zgrep.sh
+Same license as the file it changes.
+
+zgrep and its links run FreeBSD's zcat, bzcat, xzcat, lzcat and
+zstdcat by their absolute paths in /usr/bin, which below an install
+root other than / are below that root.  build.sh replaces
+@MKFB_ROOT@ with the install root, which is empty for /, where the
+paths are FreeBSD's again.
+
+--- a/usr.bin/grep/zgrep.sh
++++ b/usr.bin/grep/zgrep.sh
+@@ -49,3 +49,3 @@
+ zstd*)
+-	cattool="/usr/bin/zstdcat"
++	cattool="@MKFB_ROOT@/usr/bin/zstdcat"
+ 	catargs="-fq"
+@@ -53,12 +53,12 @@
+ bz*)
+-	cattool="/usr/bin/bzcat"
++	cattool="@MKFB_ROOT@/usr/bin/bzcat"
+ 	;;
+ z*)
+-	cattool="/usr/bin/zcat"
++	cattool="@MKFB_ROOT@/usr/bin/zcat"
+ 	;;
+ xz*)
+-	cattool="/usr/bin/xzcat"
++	cattool="@MKFB_ROOT@/usr/bin/xzcat"
+ 	;;
+ lz*)
+-	cattool="/usr/bin/lzcat"
++	cattool="@MKFB_ROOT@/usr/bin/lzcat"
+ 	;;

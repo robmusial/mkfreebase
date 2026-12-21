@@ -1,0 +1,14 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/lpr/lp/lp.sh
+Same license as the file it changes.
+
+lp runs lpr(1) by its absolute path, /usr/bin/lpr, which below an
+install root other than / is below that root.  build.sh replaces
+@MKFB_ROOT@ with the install root, which is empty for /, where the
+path is FreeBSD's again.
+
+--- a/usr.sbin/lpr/lp/lp.sh
++++ b/usr.sbin/lpr/lp/lp.sh
+@@ -81,2 +81,2 @@
+ 
+-exec /usr/bin/lpr "-P${dest}" ${symlink} ${ncopies} ${mailafter} ${title:+-J"${title}"} "$@"
++exec @MKFB_ROOT@/usr/bin/lpr "-P${dest}" ${symlink} ${ncopies} ${mailafter} ${title:+-J"${title}"} "$@"

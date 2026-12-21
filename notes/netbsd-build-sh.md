@@ -600,7 +600,7 @@ output under a permissive exception) is question 3 below.
 ## 4. Questions for the build design
 
 Open when this study was written; all were decided on 2026-12-19
-(`CONSIDERATIONS.md`, "Decisions" and "Build design").
+(`notes/decisions.md`, "Decisions" and "Build design").
 
 1. **Shell features.** NetBSD's build.sh requires `local`, which is
    not POSIX, and rejects shells without it (NB 92-104). The

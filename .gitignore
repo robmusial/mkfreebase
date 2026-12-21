@@ -6,3 +6,7 @@
 # Build output: one object directory per host and target,
 # obj/<host>-<target>.
 /obj/
+
+# The owner's local working notes.  The project's record is tracked:
+# notes/decisions.md and notes/facts.md.
+/CONSIDERATIONS.md

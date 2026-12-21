@@ -46,8 +46,9 @@ FreeBSD's kernel or file systems, and the project's tests of
 FreeBSD's behaviour, whose expected results are recorded on FreeBSD
 (`tests/README`). Each group's `notes/<group>-review.md` has its
 results; each group file in `groups/` names what it leaves out and
-why. See `CONSIDERATIONS.md` for the decisions so far and
-`ROADMAP.md` for the steps.
+why. See `notes/decisions.md` for the decisions so far,
+`notes/platforms.md` for the results on each system and `ROADMAP.md`
+for the steps.
 
 ## Scope
 
@@ -76,8 +77,7 @@ The first targets were Fedora Linux on x86_64 and macOS on Apple
 Silicon (aarch64). The groups are now also built and tested on
 Fedora on aarch64, Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (for Red
 Hat Enterprise Linux 10) and Alpine Linux 3.25 with musl, and cross
-built from x86_64 Linux for aarch64 Linux. Changes made after
-revision 4 have not been tested on macOS.
+built from x86_64 Linux for aarch64 Linux.
 
 Everything is installed below one directory, by default
 `$HOME/.local/mkfb`, in FreeBSD's own layout (`bin`, `sbin`,
@@ -123,8 +123,10 @@ another directory). In a checkout, `build=<group>` and
 lists them. `./build.sh tests test` builds and runs FreeBSD's tests
 for the group, with FreeBSD's sh, find, grep and the other programs
 the tests call, built for the tests only, and then the project's own
-cases. The tests of every group call FreeBSD's coreutils, so install
-the coreutils group first.
+cases. The tests of every group call FreeBSD's coreutils, and a few
+call programs of another group (zgrep runs zcat of archivers, zdiff
+the diff of textutils), so install the groups before running their
+tests, coreutils first.
 
 The editors group (vi, less, ee) and talk link the host's ncurses,
 whose development headers they need (ncurses-devel on Fedora). The

@@ -1,0 +1,16 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/less/zless.sh
+Same license as the file it changes.
+
+zless and its links run FreeBSD's less(1) with lesspipe.sh by their
+absolute paths in /usr/bin, which below an install root other than /
+are below that root.  build.sh replaces @MKFB_ROOT@ with the install
+root, which is empty for /, where the paths are FreeBSD's again.
+
+--- a/usr.bin/less/zless.sh
++++ b/usr.bin/less/zless.sh
+@@ -4,3 +4,3 @@
+ 
+-export LESSOPEN="||/usr/bin/lesspipe.sh %s"
+-exec /usr/bin/less "$@"
++export LESSOPEN="||@MKFB_ROOT@/usr/bin/lesspipe.sh %s"
++exec @MKFB_ROOT@/usr/bin/less "$@"

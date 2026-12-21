@@ -1201,7 +1201,7 @@ op_notices()
 # release_version: the version of a release from these sources:
 # FreeBSD's version with its patch level and without a hyphen (15.2,
 # 15.2p1), and mkfreebase's revision suffix from release/REVISION when
-# it is above 0 (15.2_1).  CONSIDERATIONS.md, "Install layout and
+# it is above 0 (15.2_1).  notes/decisions.md, "Install layout and
 # versioning", point 7.
 release_version()
 {
