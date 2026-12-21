@@ -22,14 +22,16 @@ facts the steps confirm.
   - `coreutils-15.2` (2026-12-19), then `coreutils-15.2_1`
     (2026-12-20);
   - `findutils-15.2_1` (2026-12-20);
-  - revision 2 of all ten groups (2026-12-20): `<group>-15.2_2`.
+  - revision 2 of all ten groups (2026-12-20): `<group>-15.2_2`;
+  - revision 3 of all ten groups (2026-12-20): `<group>-15.2_3`,
+    with the programs below.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
 - PAM is a build option, as in FreeBSD: lock, cron and atrun are
   built where PAM's headers are (macOS; Fedora with pam-devel), and
   the build does not require them (`CONSIDERATIONS.md`, "Phase 6
   choices").
-- Added after revision 2 (2026-12-20): csh (tcsh), cron with
+- Added in revision 3 (2026-12-20): csh (tcsh), cron with
   crontab, at with atrun, daemon, newsyslog, inetd, fingerd and the
   line printer system (lpd and the rest). bootpd is left out: it
   needs FreeBSD's routing socket.
