@@ -29,8 +29,22 @@
  * mkfreebase: FreeBSD's ALIGN() and ALIGNBYTES, which FreeBSD's
  * <sys/param.h> gets from <machine/param.h> and glibc's lacks.  Both
  * of FreeBSD's 64-bit platforms (amd64 and arm64) align to 8 bytes.
+ *
+ * The GNU C library's <sys/param.h> reaches <bits/struct_mutex.h>,
+ * which on some versions (Ubuntu's 2.43) has a member named __unused,
+ * the name of a macro of FreeBSD's <sys/cdefs.h>; in C++ that is an
+ * error.  The macro is set aside while the header is read; unlike
+ * tools/build's __unused_workaround_start.h, this can enclose those.
  */
+#ifdef __unused
+#define	_MKFB_PARAM_UNUSED
+#undef	__unused
+#endif
 #include_next <sys/param.h>
+#ifdef _MKFB_PARAM_UNUSED
+#undef	_MKFB_PARAM_UNUSED
+#define	__unused	__attribute__((__unused__))
+#endif
 
 #ifndef _MKFB_LINUX_SYS_PARAM_H_
 #define	_MKFB_LINUX_SYS_PARAM_H_

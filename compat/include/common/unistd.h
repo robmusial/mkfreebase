@@ -37,7 +37,11 @@
 #define	check_utility_compat	mkfb_bootstrap_check_utility_compat
 #include_next <unistd.h>
 #undef	check_utility_compat
+#include <sys/cdefs.h>
+/* With C linkage: in C++ the header may be read inside extern "C" too. */
+__BEGIN_DECLS
 int	check_utility_compat(const char *);
+__END_DECLS
 
 #ifndef _MKFB_UNISTD_H_
 #define	_MKFB_UNISTD_H_
