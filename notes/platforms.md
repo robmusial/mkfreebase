@@ -71,6 +71,33 @@ from the programs:
   gzip, for one) passes only once that group is installed, which is
   why every group is installed before the tests run.
 
+## Tarball tests of revision 5
+
+The twelve tarballs `mkfreebase-<group>-15.2_5.tar.xz` were built
+and tested alone on four hosts (2026-12-21): each unpacked outside
+the checkout and built and installed into one install root, then
+the tests of each run, on macOS with a plain `PATH`. Every directory
+built, and the recorded cases passed as in the tables above. The
+cases of FreeBSD's tests that passed:
+
+| Group | Fedora x86_64 | Fedora aarch64 | macOS aarch64 | Alpine 3.25 |
+|---|---|---|---|---|
+| coreutils | 1433 of 1513 | 1370 of 1513 | 1442 of 1513 | 1365 of 1513 |
+| findutils | 24 of 27 | 24 of 27 | 25 of 27 | 24 of 27 |
+| textutils | 412 of 420 | 413 of 420 | 415 of 420 | 414 of 420 |
+| archivers | 199 of 199 | 193 of 194 | 199 of 199 | 197 of 199 |
+| miscutils | 213 of 226 | 213 of 226 | 213 of 226 | 214 of 226 |
+| devtools | 18 of 87 | 18 of 87 | 19 of 87 | 18 of 87 |
+| sysutils | 401 of 511 | 401 of 493 | 420 of 480 | 420 of 511 |
+| commutils | 3 of 4 | 3 of 4 | 4 of 4 | 3 of 4 |
+| procutils | 47 of 55 | 48 of 55 | 50 of 55 | 14 of 55 |
+
+These are the results of the build from the repository, but for two
+differences on macOS: pax's six cases, skipped in the checkout
+because its path is too long for them, ran and passed, and the
+second of limits' two CPU time cases failed
+(`notes/procutils-review.md`).
+
 ## Per host
 
 - **Fedora on aarch64** builds as on x86_64. glibc's `<signal.h>`

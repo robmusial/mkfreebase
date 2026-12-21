@@ -583,3 +583,9 @@ installed, because they call their programs: `ls_tests:F_flag` runs
 daemon (sysutils), nc (nettools) and pkill (procutils), and sh's
 `fork1` and `fork2` run ps (procutils). On Fedora the host's ps
 serves for the two sh cases.
+
+The release `coreutils-15.2_5` was tested from its tarball with the
+other eleven groups installed from theirs below the same root, on
+four hosts (`notes/platforms.md`): 1433 cases passed on Fedora on
+x86_64, 1370 on Fedora on aarch64 (which had no `shasum`, so 63
+more cases were skipped), 1442 on macOS and 1365 on Alpine.
