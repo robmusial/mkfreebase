@@ -25,12 +25,19 @@
 #
 # hostcc.sh cc [args]: compile and link a program that a directory's
 # Makefile builds with ${HOST_CC} and no libraries, and runs during
-# the build (csh's gethost).  It sees libmkfb's headers through
+# the build (csh's gethost; ncurses' make_keys and make_hash).  It sees libmkfb's headers through
 # ${CFLAGS}, so it needs libmkfb and FreeBSD's libegacy, which are
 # added after the sources and objects; MKFB_STAGE is set by build.sh's
 # bmake wrapper.
 
 set -eu
+
+# A compile without linking (-c) needs no libraries.  ncurses' tinfo
+# builds its library and its helpers (make_keys, make_hash) with the
+# same ${CC}, so the script is its compiler for both.
+for a; do
+	[ "$a" != -c ] || exec "$@"
+done
 
 case $(uname -s) in
 Darwin)	exec "$@" -L"$MKFB_STAGE/usr/lib" -lmkfb -legacy -lresolv -liconv ;;

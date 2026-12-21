@@ -419,10 +419,11 @@ op_tools()
 	# FreeBSD's mktemp(1) and gencat(1), which the Makefiles of sh
 	# (mktemp -t) and bc (its UTF-8 catalogs) run, and sed(1), which
 	# share/mk's tap.test.mk runs without a script to copy a test
-	# (GNU sed then prints its usage), and jot(1), which
-	# usr.bin/mkimg/tests runs to make its data; the host's differ
+	# (GNU sed then prints its usage), jot(1), which
+	# usr.bin/mkimg/tests runs to make its data, and cap_mkdb(1),
+	# which share/termcap runs to make termcap.db; the host's differ
 	# or are missing.
-	for t in mktemp gencat sed jot; do
+	for t in mktemp gencat sed jot cap_mkdb; do
 		[ -x "$tooldir/bin/$t" ] && continue
 		note "FreeBSD's $t(1) for the build"
 		# Patched first: the group's build reuses these objects,
@@ -457,6 +458,7 @@ mtree_dirs()
 # feature tests and the compatibility library.
 op_stage_base()
 {
+	local f d
 	if [ ! -f "$stage/usr/lib/libegacy.a" ]; then
 		note "stage: FreeBSD's tools/build (libegacy)"
 		run mkdir -p "$stage/usr/include" "$stage/usr/lib"
@@ -476,6 +478,34 @@ op_stage_base()
 		    "$stage/usr/include/casper/$h.h" ||
 		    die "cannot stage casper/$h.h"
 	done
+	# FreeBSD's BSM audit headers (include/Makefile installs sys/bsm
+	# as /usr/include/bsm), for FreeBSD's libbsm (OpenSSH's sshd).
+	# macOS has them; on Linux compat/include/linux/bsm/audit.h
+	# stands in for audit.h.
+	if [ "$tos" = Linux ]; then
+		for f in "$src"/sys/bsm/*.h; do
+			case ${f##*/} in
+			audit.h)	continue ;;
+			esac
+			[ -f "$stage/usr/include/bsm/${f##*/}" ] && continue
+			run mkdir -p "$stage/usr/include/bsm" &&
+			    run cp "$f" "$stage/usr/include/bsm/" ||
+			    die "cannot stage bsm/${f##*/}"
+		done
+	fi
+	# FreeBSD's UFS headers (include/Makefile installs sys/ufs/ffs
+	# and sys/ufs/ufs), for libufs and the UFS tools; tools/build
+	# stages three of them.
+	for f in "$src"/sys/ufs/ffs/*.h "$src"/sys/ufs/ufs/*.h \
+	    "$src"/sys/sys/gsb_crc32.h "$src"/sys/sys/_lock.h \
+	    "$src"/sys/sys/_sx.h; do
+		d=${f%/*}
+		d=${d#"$src"/sys/}
+		[ -f "$stage/usr/include/$d/${f##*/}" ] && continue
+		run mkdir -p "$stage/usr/include/$d" &&
+		    run cp "$f" "$stage/usr/include/$d/" ||
+		    die "cannot stage $d/${f##*/}"
+	done
 	note "stage: feature tests"
 	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
 	    die "feature tests failed"
@@ -489,6 +519,10 @@ op_stage_base()
 		grep -q '^#define MKFB_HAVE_PAM ' \
 		    "$stage/usr/include/mkfb_config.h" ||
 		    echo "WITHOUT_PAM="
+		# The host's own libbsm (macOS): FreeBSD's is not built.
+		! grep -q '^#define MKFB_HAVE_LIBBSM ' \
+		    "$stage/usr/include/mkfb_config.h" ||
+		    echo "WITHOUT_MKFB_LIBBSM="
 	} > "$stage/src.conf.host"
 	# FreeBSD's libedit, libbz2, liblzma and libzstd where the host
 	# has none (Fedora without libedit-devel, bzip2-devel or
@@ -553,7 +587,7 @@ patch_source()
 
 apply_patches()
 {
-	local d=$1 p f obj orig rp hdr= s
+	local d=$1 p f obj orig rp hdr= hdirs= s
 	[ -d "$top/patches/$d" ] || return 0
 	# A directory that builds its subdirectories (usr.sbin/cron,
 	# usr.sbin/lpr) has their patches in patches/dir/subdir.
@@ -567,10 +601,16 @@ apply_patches()
 	for p in "$top/patches/$d"/*.patch; do
 		[ -f "$p" ] || continue
 		f=$(basename "$p" .patch)
-		case $f in
-		*.h)	hdr=1 ;;
-		esac
 		orig=$(patch_source "$d" "$f")
+		case $f in
+		*.h)	hdr=1
+			# A header from a source directory on .PATH
+			# (crypto/openssh/config.h): that directory's
+			# files are copied too, so that its sources
+			# include the patched copy.
+			[ "${orig%/*}" = "$src/$d" ] ||
+			    hdirs="$hdirs ${orig%/*}" ;;
+		esac
 		if [ -f "$obj/$f" ] && [ ! "$p" -nt "$obj/$f" ] &&
 		    [ ! "$orig" -nt "$obj/$f" ]; then
 			continue
@@ -592,6 +632,16 @@ apply_patches()
 		    continue
 		run cp -p "$f" "$obj/${f##*/}" ||
 		    die "cannot copy $f into $obj"
+	done
+	for s in $hdirs; do
+		for f in "$s"/*.c "$s"/*.h; do
+			[ -f "$f" ] || continue
+			[ -f "$top/patches/$d/${f##*/}.patch" ] && continue
+			[ -f "$obj/${f##*/}" ] &&
+			    [ ! "$f" -nt "$obj/${f##*/}" ] && continue
+			run cp -p "$f" "$obj/${f##*/}" ||
+			    die "cannot copy $f into $obj"
+		done
 	done
 }
 
@@ -649,7 +699,7 @@ static_libs()
 	local d
 	for d in $(group_dirs "$1"); do
 		case $d in
-		lib/*)	case " $shared_libs " in
+		lib/*|secure/lib/*)	case " $shared_libs " in
 			*" $d "*) ;;
 			*)	echo "$d" ;;
 			esac ;;
@@ -667,12 +717,12 @@ op_build()
 	op_tools
 	logdir=$objdir/logs/$g
 	run mkdir -p "$logdir"
-	# Static libraries go to the stage first; the shared ones are
-	# built and installed with the programs.
+	# Static libraries (lib/ and secure/lib/) go to the stage first;
+	# the shared ones are built and installed with the programs.
 	libs= progs=
 	for d in $(group_dirs "$g"); do
 		case $d in
-		lib/*)	case " $shared_libs " in
+		lib/*|secure/lib/*)	case " $shared_libs " in
 			*" $d "*)	progs="$progs $d" ;;
 			*)		libs="$libs $d" ;;
 			esac ;;

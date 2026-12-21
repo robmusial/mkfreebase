@@ -41,13 +41,17 @@ These are decisions, not preferences:
   system or CPU. Native builds use the host's C compiler; cross
   builds use a cross compiler that is already installed.
 - FreeBSD's own userland code is ported (`bin/`, `sbin/`,
-  `usr.bin/`, `usr.sbin/`, and the parts of `lib/` they need). From
-  FreeBSD's imports in `contrib/`, include a permissive import only
-  if it provides a standard FreeBSD userland command and is small
-  enough to build with the project's build infrastructure (awk from
-  `contrib/one-true-awk`, bc from `contrib/bc`, and the like); list
-  and decide each candidate one at a time. Large projects with their
-  own portable releases stay out (OpenSSH, libarchive and others).
+  `usr.bin/`, `usr.sbin/`, `secure/`, and the parts of `lib/` they
+  need). The aim is a userland that can be dropped on a system that
+  has no other, as BusyBox can, and give a productive system: the
+  commands one works with every day, not the ones that operate the
+  host's kernel. From FreeBSD's imports in `contrib/` and `crypto/`,
+  include a permissive import that provides a standard FreeBSD
+  userland command, large or small (libarchive's tar, cpio and
+  unzip, OpenSSH, ldns, the zstd command, dma, the ncurses
+  programs, awk, bc and the like); list and decide each candidate
+  one at a time (decided 2026-12-20; before then large imports with
+  their own releases were left out).
 - The toolchain is out of scope: LLVM, clang and the binutils
   replacements. They are tied to the system, and their upstreams
   already provide packages. mkfreebase never builds or ships a

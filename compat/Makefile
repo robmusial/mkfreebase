@@ -33,7 +33,9 @@
 LIB=		mkfb
 SRCS=		mkfb.c
 SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_file_range.c cpuset.c \
-		devname.c getosreldate.c iswrune.c kqueue.c langinfo.c \
+		devname.c feature_present.c getosreldate.c getpeereid.c glob.c \
+		jail.c kinfo_proc.c kvm.c rlimit.c vmstats.c \
+		iswrune.c kqueue.c langinfo.c \
 		loginclass.c lpathconf.c mac.c nextwctype.c passwd.c procctl.c \
 		qsort_b.c setutxdb.c signal.c statfs.c sysctl.c undelete.c utmpx.c \
 		darwin_sysctl.c dirent.c pipe2.c strftime.c wstdio.c \
@@ -104,6 +106,9 @@ SRCS+=		rpcb.c
 SRCS+=		realhostname.c trimdomain.c
 # __ivaliduser_sa(), for lpd.
 SRCS+=		ivaliduser.c
+# mntopts(3), for fsck_ffs, tunefs and growfs, with nmount(2)
+# (compat/nmount.c).
+SRCS+=		mntopts.c nmount.c
 CFLAGS.trimdomain.c+=	'-D__sym_compat(sym,impl,verid)='
 
 # FreeBSD's uuid(3), from its C library, with uuidgen(2)

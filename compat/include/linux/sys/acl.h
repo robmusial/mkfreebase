@@ -58,11 +58,25 @@ int	acl_free(void *);
 acl_t	acl_get_fd_np(int, acl_type_t);
 acl_t	acl_get_file(const char *, acl_type_t);
 acl_t	acl_get_link_np(const char *, acl_type_t);
+int	acl_set_fd(int, acl_t);
 int	acl_set_fd_np(int, acl_t, acl_type_t);
 int	acl_set_file(const char *, acl_type_t, acl_t);
 int	acl_set_link_np(const char *, acl_type_t, acl_t);
 int	acl_is_trivial_np(const acl_t, int *);
 char	*acl_to_text(acl_t, ssize_t *);
 char	*acl_to_text_np(acl_t, ssize_t *, int);
+
+/*
+ * The names under which FreeBSD's file systems keep ACLs as extended
+ * attributes (restore(8) recognizes them in a dump).
+ */
+#ifndef POSIX1E_ACL_ACCESS_EXTATTR_NAME
+#define	POSIX1E_ACL_ACCESS_EXTATTR_NAMESPACE	EXTATTR_NAMESPACE_SYSTEM
+#define	POSIX1E_ACL_ACCESS_EXTATTR_NAME		"posix1e.acl_access"
+#define	POSIX1E_ACL_DEFAULT_EXTATTR_NAMESPACE	EXTATTR_NAMESPACE_SYSTEM
+#define	POSIX1E_ACL_DEFAULT_EXTATTR_NAME	"posix1e.acl_default"
+#define	NFS4_ACL_EXTATTR_NAMESPACE		EXTATTR_NAMESPACE_SYSTEM
+#define	NFS4_ACL_EXTATTR_NAME			"nfs4.acl"
+#endif
 
 #endif /* !_MKFB_SYS_ACL_H_ */

@@ -38,6 +38,11 @@ contrib/byacc/*
 contrib/byacc/test/*
 contrib/byacc/test/yacc/*
 contrib/bzip2/*
+contrib/ldns-host/*
+contrib/ldns/*
+contrib/ldns/compat/*
+contrib/ldns/drill/*
+contrib/ldns/ldns/*
 contrib/libc-pwcache/*
 contrib/libc-vis/*
 contrib/libedit/*
@@ -57,6 +62,9 @@ contrib/netcat/*
 contrib/one-true-awk/*
 contrib/one-true-awk/bugs-fixed/*
 contrib/tcp_wrappers/*
+contrib/telnet/arpa/*
+contrib/telnet/libtelnet/*
+contrib/telnet/telnet/*
 contrib/tnftp/*
 contrib/tnftp/src/*
 contrib/xz/src/common/*
@@ -110,12 +118,17 @@ lib/libcapsicum/*
 lib/libcasper/
 lib/libedit/
 lib/libfetch/
+lib/libjail/*
+lib/libkvm/*
+lib/libldns/
 lib/liblzma/
 lib/libmd/
+lib/libmp/
 lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
 lib/libsbuf/
+lib/libtelnet/
 lib/libutil/*
 lib/libwrap/
 lib/libzstd/
@@ -158,6 +171,7 @@ tools/install.sh
 usr.bin/*
 usr.bin/awk/
 usr.bin/cmp/
+usr.bin/drill/
 usr.bin/fetch/
 usr.bin/find/
 usr.bin/finger/
@@ -166,6 +180,7 @@ usr.bin/gencat/
 usr.bin/getaddrinfo/
 usr.bin/gh-bc/
 usr.bin/grep/
+usr.bin/host/
 usr.bin/jot/
 usr.bin/m4/
 usr.bin/mktemp/
@@ -173,6 +188,7 @@ usr.bin/nc/
 usr.bin/primes/
 usr.bin/printf/*
 usr.bin/sed/
+usr.bin/telnet/
 usr.bin/tests/
 usr.bin/tftp/
 usr.bin/whois/

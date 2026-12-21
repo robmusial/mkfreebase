@@ -33,10 +33,21 @@
 # tip and cu raise and drop a serial line's DTR with FreeBSD's
 # TIOCSDTR and TIOCCDTR; on Linux, which does it with TIOCMBIS and
 # TIOCMBIC, a header of their own maps the two (mk/mkfb.post.mk).
+#
+# dma, FreeBSD's mail transfer agent, is here (owner, 2026-12-20;
+# left out before then as a large import), with dma-mbox-create.  Its
+# configuration (etc/dma), aliases and spool (var/spool/dma) are below
+# the install root; local mailboxes are the host's (_PATH_MAILDIR).
+# Like FreeBSD's WITHOUT_OPENSSL build, a host without OpenSSL's
+# headers leaves it out.  mailwrapper (sendmail, mailq, newaliases,
+# rmail) is here too (2026-12-20), with FreeBSD's mailer.conf for
+# dma in etc/mail below the install root, naming dma there.
 
 lib/libxo/libxo
 
 libexec/comsat
+libexec/dma/dma-mbox-create	OPENSSL
+libexec/dma/dmagent		OPENSSL	# dma
 libexec/talkd		# ntalkd
 usr.bin/chat
 usr.bin/from
@@ -50,3 +61,4 @@ usr.bin/tip		# cu
 usr.bin/wall
 usr.bin/write
 usr.sbin/lastlogin
+usr.sbin/mailwrapper	# sendmail, mailq, newaliases, rmail

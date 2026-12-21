@@ -33,6 +33,8 @@ contrib/bc/tests/dc/*
 contrib/bc/tests/dc/errors/*
 contrib/bc/tests/dc/scripts/*
 contrib/bmake/
+contrib/bsddialog/lib/*
+contrib/bsddialog/utility/*
 contrib/byacc/*
 contrib/byacc/test/*
 contrib/byacc/test/yacc/*
@@ -92,6 +94,7 @@ lib/*
 lib/atf/*
 lib/atf/libatf-c++/
 lib/atf/libatf-c/
+lib/libbsddialog/
 lib/libbz2/
 lib/libc/*
 lib/libc/db/*
@@ -114,6 +117,8 @@ lib/libcalendar/
 lib/libcapsicum/*
 lib/libcasper/
 lib/libedit/
+lib/libjail/*
+lib/libkvm/*
 lib/liblzma/
 lib/libmagic/
 lib/libmd/
@@ -164,6 +169,7 @@ usr.bin/alias/
 usr.bin/awk/
 usr.bin/banner/
 usr.bin/biff/
+usr.bin/bsddialog/
 usr.bin/caesar/
 usr.bin/calendar/
 usr.bin/cap_mkdb/

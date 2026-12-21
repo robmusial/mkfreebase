@@ -1,0 +1,19 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: contrib/dma/dma.c
+Same license as the file it changes.
+
+dma's default aliases file and spool directory are in dma.c, not in
+a header.  Below an install root other than / they are below that
+root, as dma's configuration (CONF_PATH, set by mk/mkfb.post.mk) is;
+dma.conf can still name others.  build.sh replaces @MKFB_ROOT@ with
+the install root, which is empty for /, where the paths are FreeBSD's
+again.
+
+--- a/contrib/dma/dma.c
++++ b/contrib/dma/dma.c
+@@ -79,4 +79,4 @@
+ 	.port		= 25,
+-	.aliases	= "/etc/aliases",
+-	.spooldir	= "/var/spool/dma",
++	.aliases	= "@MKFB_ROOT@/etc/aliases",
++	.spooldir	= "@MKFB_ROOT@/var/spool/dma",
+ 	.authpath	= NULL,

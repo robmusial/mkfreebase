@@ -92,9 +92,13 @@ check MKFB_HAVE_OPENSSL compile '#include <openssl/bn.h>
 int x;'
 # PAM's headers (OpenPAM on macOS; Fedora's pam-devel).  Without them
 # build.sh turns FreeBSD's PAM option off, and the programs that
-# call PAM (cron, atrun, lock) are not built.
+# call PAM (cron, atrun, lock, su, login, passwd) are not built.
 check MKFB_HAVE_PAM compile '#include <security/pam_appl.h>
 int x;'
+# The host's OpenBSM (macOS): FreeBSD's libbsm (lib/libbsm) does not
+# build against its headers, and the programs link the host's.
+check MKFB_HAVE_LIBBSM link '#include <bsm/libbsm.h>
+int main(void) { return au_open(); }' -lbsm
 # The host's libedit, with the parts FreeBSD's sh uses: histedit.h,
 # filecomplete.h and fn_complete2() (macOS's libedit and the portable
 # libedit have neither).  Without them build.sh builds FreeBSD's

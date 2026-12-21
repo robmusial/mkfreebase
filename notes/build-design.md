@@ -333,8 +333,10 @@ lists. A directory that builds its subdirectories (`usr.sbin/cron`,
 `patches/usr.sbin/cron/cron/pathnames.h.patch` is applied in
 `usr.sbin/cron/cron`.
 
-The patches (2026-12-20), 42 in all. Paths of FreeBSD's own files
-below the install root (Phase 6):
+The patches (2026-12-21), 53 in all, applied in 67 directories: the
+thirteen directories that build OpenSSH share one patch of its
+`config.h`, and cpio's tests share cpio's, through symbolic links.
+Paths of FreeBSD's own files below the install root (Phase 6):
 
 | File | Path |
 |---|---|
@@ -357,6 +359,10 @@ below the install root (Phase 6):
 | `usr.sbin/inetd/pathnames.h` | `inetd.conf` and the pid file |
 | `usr.sbin/lpr/common_source/pathnames.h` | the spool, lock, socket, printcap, hosts.lpd, pr and chkprintcap |
 | `usr.sbin/newsyslog/pathnames.h` | `newsyslog.conf`, and FreeBSD's gzip, bzip2 and xz |
+| `libexec/dma/dmagent/dma.c` | dma's aliases file and spool directory |
+| `usr.sbin/mailwrapper/pathnames.h` | `mailer.conf` and the default mail transfer agent |
+| `usr.sbin/mailwrapper/mailer.conf` | dma, which `mailer.conf` names |
+| `lib/ncurses/tinfo/ncurses_cfg.h` | FreeBSD's termcap file; the host's terminfo directories are not read |
 
 Interfaces the hosts lack, or bugs that FreeBSD's C library hides:
 
@@ -371,6 +377,12 @@ Interfaces the hosts lack, or bugs that FreeBSD's C library hides:
 | `usr.bin/cut/cut.c` | `cut -b -n` gives `getline(3)` and `free(3)` a pointer it has moved; FreeBSD's allocator lets that pass, glibc's aborts |
 | `usr.bin/jot/jot.c` | builds a format with the precision -1, which FreeBSD's printf(3) reads as none |
 | `sbin/rcorder/rcorder.c` | reads an uninitialized member that FreeBSD's malloc(3) returns zeroed |
+| `usr.bin/w/w.c`, `usr.bin/telnet/commands.c` | the address length from `sa_len`, which Linux lacks |
+| `bin/pkill/pkill.c` | pid files with Linux's process IDs, which go above FreeBSD's `PID_MAX` |
+| `usr.bin/passwd/passwd.c` | FreeBSD's `pw_fields`, by which passwd tells local users from NIS users; the host's PAM modules change the password wherever it is kept |
+| `usr.bin/cpio/cmdline.c` | cpio's own `struct option`, which clashes with `<getopt.h>`'s; the cross-build `<unistd.h>` includes it |
+| `secure/lib/libssh/config.h` | OpenSSH's configuration, generated for FreeBSD, ends by including `mkfb_openssh.h`, which turns off what the host lacks |
+| `usr.sbin/nmtree/mtree.h` | FreeBSD's digest key names (`sha256digest`), which the header chooses by `__FreeBSD__` |
 | `usr.bin/xargs/xargs.c` | the child reports a failed exec through a variable it shares with the parent after `vfork(2)`; macOS's `vfork` shares no memory, so the variable goes into a shared mapping |
 
 Phase 4 also had a patch for `usr.bin/tr/str.c`, which fills a
@@ -411,7 +423,10 @@ for a packager's staging directory, they are all installed and
 recorded in the METALOG. The directories that share/mk creates for a
 group of files (`bsd.dirs.mk`) get FreeBSD's `root` and `wheel`
 whatever `INSTALL_AS_USER` says; `mk/mkfb.post.mk` maps them as the
-other owners are mapped.
+other owners are mapped. So are the owners a Makefile names for its
+own files (dump's `dumpdates`, group `operator`; dma's configuration,
+group `mail`), which share/mk leaves out of `INSTALL_AS_USER`; as
+root on Linux, which has no group `operator`, group 0 stands for it.
 
 The install also writes the group's notices file
 (`build.sh notices`, `scripts/notices.sh`) to

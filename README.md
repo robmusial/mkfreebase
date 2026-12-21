@@ -17,7 +17,7 @@ options, on every system it is installed on. That behaviour is
 FreeBSD's. A package's version is the FreeBSD release it comes from.
 
 Status: early development. The programs are built and released in
-groups; the current releases, all at revision `_2` of FreeBSD 15.2
+groups; the current releases, all at revision `_4` of FreeBSD 15.2
 (the suffix is mkfreebase's own revision), are:
 
 | Group | Programs |
@@ -25,13 +25,20 @@ groups; the current releases, all at revision `_2` of FreeBSD 15.2
 | `coreutils` | cat, ls, cp, date, sort, sh, csh (tcsh) and the rest (79 directories) |
 | `findutils` | find, xargs, locate with updatedb, lsvfs |
 | `textutils` | grep, sed, awk, diff, diff3, patch, m4, ed and the text filters |
-| `archivers` | pax, gzip, bzip2, xz, compress |
-| `miscutils` | the remaining general commands: bc, calendar, file, units, the games and others |
+| `archivers` | tar, cpio, unzip and bsdcat (libarchive), pax, gzip, bzip2, xz, zstd, compress |
+| `miscutils` | the remaining general commands: bc, calendar, file, units, time, bsddialog, the games and others |
 | `devtools` | lex, yacc, rpcgen, ctags, indent, dtc, make with `share/mk` |
-| `editors` | vi, ee, less, man and mandoc |
-| `nettools` | fetch, ftp, tftp and tftpd, nc, finger and fingerd, whois, tcp_wrappers, inetd, lpd and lpr |
-| `sysutils` | makefs, mkimg, mtree, zic and zdump, msdosfs tools, bsdiff, chroot, cron, at, daemon, newsyslog |
-| `commutils` | mail, write, wall, talk, last, tip and cu, chat |
+| `editors` | vi, ee, less, man and mandoc, the ncurses programs (tput, tic, clear, reset and others) |
+| `nettools` | fetch, ftp, telnet, tftp and tftpd, nc, host and drill, finger and fingerd, whois, tcp_wrappers, inetd, lpd and lpr |
+| `sysutils` | the UFS tools (newfs, fsck_ffs, dump, restore and others), makefs, mkimg, mtree, zic and zdump, msdosfs tools, bsdiff, chroot, cron, at, daemon, newsyslog, su, login, passwd |
+| `commutils` | mail, dma with mailwrapper (sendmail), write, wall, talk, last, tip and cu, chat |
+| `ssh` | OpenSSH: ssh, scp, sftp, ssh-agent, ssh-add, ssh-keygen, ssh-keyscan, sshd |
+| `procutils` | ps, pgrep and pkill, killall, top, w and uptime, limits |
+
+Some programs need a library's headers on the host and are left out
+without them, as FreeBSD's build options leave them out: OpenSSH, dma,
+host and drill need OpenSSL's (absent on a stock macOS); lock, cron,
+at, su, login and passwd need PAM's (pam-devel on Fedora).
 
 They build from FreeBSD 15.2 on Fedora Linux and macOS and pass
 FreeBSD's own tests except for cases that depend on FreeBSD's kernel
@@ -45,13 +52,17 @@ for the decisions so far and `ROADMAP.md` for the steps.
 
 - In scope: FreeBSD's own code in `bin/`, `sbin/`, `usr.bin/` and
   `usr.sbin/`, and the parts of `lib/` those programs need.
-- Also in scope, decided one program at a time: small permissive
-  imports in FreeBSD's `contrib/` directory that provide a standard
-  FreeBSD command, such as awk and bc, so that they behave as they do
-  on FreeBSD.
+- The aim is a userland that can be dropped on a system with no
+  other, as BusyBox can, and give a productive system: the commands
+  one works with every day, not the ones that operate the host's
+  kernel.
+- Also in scope, decided one program at a time: permissive imports in
+  FreeBSD's `contrib/` and `crypto/` directories that provide a
+  standard FreeBSD command, large or small (awk and bc, libarchive's
+  tar, OpenSSH, ldns, dma, the ncurses programs), so that they behave
+  as they do on FreeBSD.
 - Out of scope: the toolchain (LLVM, clang and the binutils
-  replacements) and large third-party projects that publish their own
-  portable releases, such as OpenSSH and libarchive.
+  replacements).
 - Licenses: mkfreebase builds what the FreeBSD release builds.
   FreeBSD 15.2 still has some GPL code in its base (GNU diff3, for
   one), and so has mkfreebase for now. The aim is a userland under
@@ -70,7 +81,7 @@ Everything is installed below one directory, by default
 
 ## Getting the sources
 
-A release tarball (`mkfreebase-<group>-15.2_2.tar.xz`) holds the
+A release tarball (`mkfreebase-<group>-15.2_4.tar.xz`) holds the
 FreeBSD sources its group needs, so nothing else has to be fetched.
 Releases are on the repository's GitHub Releases page, each with a
 `CHECKSUM.SHA512-*` file and detached GnuPG signatures (`.asc`) made
@@ -78,9 +89,9 @@ with the release signing key in `release/signing-key.asc`,
 fingerprint `7774 71B0 0DFA FC82 DEE7  BA65 4F37 E16C E9DA D4D1`:
 
     gpg --import release/signing-key.asc
-    gpg --verify mkfreebase-coreutils-15.2_2.tar.xz.asc \
-        mkfreebase-coreutils-15.2_2.tar.xz
-    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_2
+    gpg --verify mkfreebase-coreutils-15.2_4.tar.xz.asc \
+        mkfreebase-coreutils-15.2_4.tar.xz
+    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_4
 
 (On macOS: `shasum -a 512 -c`.)
 

@@ -1,0 +1,18 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: libexec/dma/dmagent/mailer.conf
+Same license as the file it changes.
+
+FreeBSD's mailer.conf for dma (libexec/dma/dmagent/mailer.conf),
+which mailwrapper(8) installs as etc/mail/mailer.conf: dma is below
+the install root.  mk/mkfb.post.mk puts libexec/dma/dmagent on
+mailwrapper's .PATH so that this file can be patched.
+
+--- a/libexec/dma/dmagent/mailer.conf
++++ b/libexec/dma/dmagent/mailer.conf
+@@ -6,4 +6,4 @@
+ 
+-sendmail	/usr/libexec/dma
+-mailq		/usr/libexec/dma
+-newaliases	/usr/libexec/dma
++sendmail	@MKFB_ROOT@/usr/libexec/dma
++mailq		@MKFB_ROOT@/usr/libexec/dma
++newaliases	@MKFB_ROOT@/usr/libexec/dma

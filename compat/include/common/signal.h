@@ -49,7 +49,18 @@ int	str2sig(const char * __restrict, int * __restrict);
 #undef sys_nsig
 #define	sys_signame	mkfb_sys_signame
 #define	sys_nsig	mkfb_sys_nsig
-extern const char *const mkfb_sys_signame[];
+extern const char *mkfb_sys_signame[];
 extern const int mkfb_sys_nsig;
+
+/*
+ * signal(3) as FreeBSD's kernel allows it: SIG_DFL for SIGKILL and
+ * SIGSTOP, which is their action already, succeeds; Linux and macOS
+ * fail with EINVAL.  time(1) sets SIG_DFL for the signal that killed
+ * its child before it raises the signal itself.
+ */
+__BEGIN_DECLS
+void	(*mkfb_signal(int, void (*)(int)))(int);
+__END_DECLS
+#define	signal(s, h)	mkfb_signal((s), (h))
 
 #endif /* !_MKFB_SIGNAL_H_ */

@@ -27,8 +27,9 @@
 
 /*
  * mkfreebase: FreeBSD's EDOOFUS ("Programming error"), which
- * pidfile(3) reports and macOS does not have, with the number Linux
- * gets for it (compat/include/linux/errno.h).
+ * pidfile(3) reports, and EINTEGRITY ("Integrity check failed"),
+ * which libufs reports; macOS has neither.  They have the numbers
+ * Linux gets for them (compat/include/linux/errno.h).
  */
 #include_next <errno.h>
 
@@ -37,6 +38,11 @@
 
 #ifndef EDOOFUS
 #define	EDOOFUS		1088	/* FreeBSD's 88 */
+#endif
+
+/* FreeBSD's "Integrity check failed" (libufs). */
+#ifndef EINTEGRITY
+#define	EINTEGRITY	1097	/* FreeBSD's 97 */
 #endif
 
 #endif /* !_MKFB_DARWIN_ERRNO_H_ */

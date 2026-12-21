@@ -84,6 +84,15 @@ acl_get_link_np(const char *path, acl_type_t type)
 }
 
 int
+acl_set_fd(int fd, acl_t acl)
+{
+	(void)fd;
+	(void)acl;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+int
 acl_set_fd_np(int fd, acl_t acl, acl_type_t type)
 {
 	(void)fd;

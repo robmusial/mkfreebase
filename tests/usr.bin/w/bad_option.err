@@ -1,0 +1,4 @@
+w: illegal option -- Q
+usage: w [-dhin] [-M core] [-N system] [user ...]
+uptime: illegal option -- Q
+usage: uptime

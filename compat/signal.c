@@ -43,7 +43,7 @@
 
 #define	NAME(sig, name)	[sig] = name
 
-const char *const mkfb_sys_signame[] = {
+static const char *const signames[] = {
 	NAME(0, "Signal 0"),
 	NAME(SIGHUP, "HUP"),
 	NAME(SIGINT, "INT"),
@@ -90,8 +90,34 @@ const char *const mkfb_sys_signame[] = {
 #endif
 };
 
-const int mkfb_sys_nsig = sizeof(mkfb_sys_signame) /
-    sizeof(mkfb_sys_signame[0]);
+const int mkfb_sys_nsig = sizeof(signames) / sizeof(signames[0]);
+
+/*
+ * FreeBSD's sys_signame has NSIG entries, and programs read that many
+ * (killall(1) lists them).  Linux's NSIG (65) covers its real-time
+ * signals, which FreeBSD's table has no names for; they get the names
+ * sig2str() gives them ("RTMIN+1"), when the program starts, since
+ * the GNU C library's SIGRTMIN is known only then.
+ */
+const char *mkfb_sys_signame[NSIG];
+static char rtnames[NSIG][SIG2STR_MAX];
+
+static void __attribute__((constructor))
+mkfb_signame_init(void)
+{
+	int sig;
+
+	for (sig = 0; sig < NSIG; sig++) {
+		if (sig < mkfb_sys_nsig && signames[sig] != NULL)
+			mkfb_sys_signame[sig] = signames[sig];
+		else {
+			if (sig == 0 || sig2str(sig, rtnames[sig]) != 0)
+				(void)snprintf(rtnames[sig], SIG2STR_MAX,
+				    "%d", sig);
+			mkfb_sys_signame[sig] = rtnames[sig];
+		}
+	}
+}
 
 /*
  * FreeBSD's descriptions of the signals (sys_siglist in the same
@@ -168,8 +194,8 @@ sig2str(int signum, char *str)
 	if (signum <= 0 || signum >= mkfb_sys_nsig)
 		return (-1);
 #endif
-	if (signum < mkfb_sys_nsig && mkfb_sys_signame[signum] != NULL)
-		(void)strlcpy(str, mkfb_sys_signame[signum], SIG2STR_MAX);
+	if (signum < mkfb_sys_nsig && signames[signum] != NULL)
+		(void)strlcpy(str, signames[signum], SIG2STR_MAX);
 #ifdef SIGRTMIN
 	else if (signum < SIGRTMIN)
 		(void)snprintf(str, SIG2STR_MAX, "%d", signum);
@@ -233,8 +259,8 @@ str2sig(const char * __restrict str, int * __restrict pnum)
 		}
 	}
 	for (sig = 1; sig < mkfb_sys_nsig; sig++) {
-		if (mkfb_sys_signame[sig] != NULL &&
-		    strcasecmp(mkfb_sys_signame[sig], str) == 0) {
+		if (signames[sig] != NULL &&
+		    strcasecmp(signames[sig], str) == 0) {
 			*pnum = sig;
 			return (0);
 		}
@@ -250,3 +276,14 @@ str2sig(const char * __restrict str, int * __restrict pnum)
 }
 
 #endif /* !MKFB_HAVE_SIG2STR */
+
+#undef signal
+
+void
+(*mkfb_signal(int sig, void (*handler)(int)))(int)
+{
+
+	if ((sig == SIGKILL || sig == SIGSTOP) && handler == SIG_DFL)
+		return (SIG_DFL);
+	return (signal(sig, handler));
+}

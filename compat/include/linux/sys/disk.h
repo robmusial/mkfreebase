@@ -28,7 +28,7 @@
 /*
  * mkfreebase: FreeBSD's disk ioctl(2) requests that FreeBSD's
  * cross-build <sys/disk.h> for Linux does not map: DIOCGSECTORSIZE is
- * Linux's BLKSSZGET (fifolog(8)).
+ * Linux's BLKSSZGET (fifolog(8)), DIOCGDELETE its BLKDISCARD.
  */
 #include_next <sys/disk.h>
 
@@ -39,6 +39,13 @@
 
 #ifndef DIOCGSECTORSIZE
 #define	DIOCGSECTORSIZE	BLKSSZGET
+#endif
+/*
+ * Deleting (trimming) a range of the device, given as two 64-bit
+ * numbers, start and length, as for Linux's BLKDISCARD (fsck_ffs(8)).
+ */
+#ifndef DIOCGDELETE
+#define	DIOCGDELETE	BLKDISCARD
 #endif
 /*
  * The firmware's geometry, which Linux does not give through these

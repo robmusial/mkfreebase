@@ -5,38 +5,51 @@ Each step ends with a condition that says when it is done.
 `CONSIDERATIONS.md` records the decisions, the open questions and the
 facts the steps confirm.
 
-## Current state (2026-12-20)
+## Current state (2026-12-21)
 
-- Done: Phases 0 to 5 (steps 1 to 21). Phase 6 is under way.
-- Ten groups build from the FreeBSD 15.2 sources on Fedora and macOS
-  and install below `$HOME/.local/mkfb`: coreutils, findutils,
+- Done: Phases 0 to 6 (steps 1 to 22). Next is Phase 7, the ports.
+- Twelve groups build from the FreeBSD 15.2 sources on Fedora and
+  macOS and install below `$HOME/.local/mkfb`: coreutils, findutils,
   textutils, archivers, miscutils, devtools, editors, nettools,
-  sysutils and commutils: 237 directories on Fedora and 239 on
-  macOS, where PAM's headers are present (see below). They pass
-  FreeBSD's tests except for cases that need FreeBSD's kernel, file
-  systems or C library, and all of the project's cases recorded on
-  FreeBSD (`notes/<group>-review.md`, `tests/README`).
+  sysutils, commutils, ssh and procutils: 282 directories on Fedora
+  and 270 on macOS, besides the static libraries they link. macOS
+  has no OpenSSL headers, so OpenSSH, ldns (host, drill), dma and
+  telnet's encryption are left out there, as in FreeBSD's
+  WITHOUT_OPENSSL build; Fedora without pam-devel leaves out the
+  programs that need PAM (see below). They pass FreeBSD's tests
+  except for cases that need FreeBSD's kernel, file systems or C
+  library, and all of the project's cases recorded on FreeBSD
+  (`notes/<group>-review.md`, `tests/README`).
 - Releases, signed with the release signing key and published on
   the repository's GitHub Releases (the repository is still
   private, so only its collaborators can see them):
   - `coreutils-15.2` (2026-12-19), then `coreutils-15.2_1`
     (2026-12-20);
   - `findutils-15.2_1` (2026-12-20);
-  - revision 2 of all ten groups (2026-12-20): `<group>-15.2_2`;
-  - revision 3 of all ten groups (2026-12-20): `<group>-15.2_3`,
+  - revision 2 of ten groups (2026-12-20): `<group>-15.2_2`;
+  - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`;
+  - revision 4 of all twelve groups (2026-12-21): `<group>-15.2_4`,
     with the programs below.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
-- PAM is a build option, as in FreeBSD: lock, cron and atrun are
-  built where PAM's headers are (macOS; Fedora with pam-devel), and
-  the build does not require them (`CONSIDERATIONS.md`, "Phase 6
-  choices").
+- PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login
+  and passwd are built where PAM's headers are (macOS; Fedora with
+  pam-devel), and the build does not require them
+  (`CONSIDERATIONS.md`, "Phase 6 choices").
 - Added in revision 3 (2026-12-20): csh (tcsh), cron with
   crontab, at with atrun, daemon, newsyslog, inetd, fingerd and the
-  line printer system (lpd and the rest). bootpd is left out: it
-  needs FreeBSD's routing socket.
-- Next, in step 22: the UFS tools, which need more of FreeBSD's
-  kernel headers.
+  line printer system (lpd and the rest).
+- Added in revision 4 (2026-12-21), for a userland that stands
+  alone (`CONSIDERATIONS.md`, "Choices for a userland that stands
+  alone"): OpenSSH (the ssh group); libarchive's tar, cpio, unzip and
+  bsdcat; the zstd command; the ncurses programs; ldns's host and
+  drill; dma with mailwrapper; telnet and bsddialog; the UFS tools
+  with dump and restore; the process tools (ps, pgrep, pkill,
+  killall, top, w, uptime, limits; the procutils group); su, login
+  and passwd.
+- Left for Phase 10 (items 36 to 39): the locale tools, netstat and
+  sockstat, pwait and Kerberos. bootpd is left out: it needs
+  FreeBSD's routing socket.
 
 ## First milestone
 
@@ -258,6 +271,23 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     archivers, miscutils, devtools, editors, nettools, sysutils and
     commutils, and revision 2 of every group. What each group leaves
     out, and why, is in its group file and in `CONSIDERATIONS.md`.
+    Revision 3 (2026-12-20) added cron, at, daemon, newsyslog, inetd,
+    fingerd, lpd and csh.
+    Added the same day (owner, 2026-12-20), so that mkfreebase alone
+    gives a productive system, and released as revision 4: telnet and
+    bsddialog; the imports with their own releases that provide
+    FreeBSD commands (libarchive's tar, cpio, unzip and bsdcat; the
+    ncurses programs clear, reset, tset, tput, tic, infocmp, toe and
+    tabs; ldns's host and drill; the zstd command; dma with
+    mailwrapper; OpenSSH, in the new ssh group); the UFS tools with
+    dump and restore; the process tools (ps, pgrep and pkill, killall,
+    top, w and uptime, limits, in the new procutils group); the
+    account tools (su, login, passwd). Moved to Phase 10 by Claude's
+    judgement, with the reasons in `CONSIDERATIONS.md` ("Choices for
+    a userland that stands alone"): the locale tools, the
+    network-state tools (netstat, sockstat) and pwait. dpv is not in
+    FreeBSD's release build.
+    Done 2026-12-21.
 
 ## Phase 7: ports
 
@@ -297,3 +327,42 @@ Not before the two first targets work.
     musl, FreeBSD itself as the control, Android (bionic; Termux as
     the first packager), the other BSDs.
 30. **Windows** through mingw-w64, after the others are stable.
+
+## Phase 10: maybe
+
+Recorded on 2026-12-20 when the owner set the goal of a userland that
+can be dropped on a system with no other, as BusyBox can. Each is to
+be decided later.
+
+31. **FreeBSD's own copies of the libraries** the programs link from
+    the host today (ncurses, zlib, OpenSSL, OpenPAM, libbz2,
+    liblzma), so that mkfreebase needs only a kernel and a C
+    library.
+32. **A static build option,** as BusyBox has, for a system without
+    shared libraries.
+33. **The tools that operate the kernel:** init and getty, mount,
+    umount and swapon, ifconfig, route and arp, ping and traceroute,
+    dmesg and sysctl, kldload, losetup (mdconfig), fdisk (gpart),
+    syslogd, the DHCP client, ipcs and ipcrm. FreeBSD's sources
+    drive FreeBSD's kernel; a few could work elsewhere with
+    compatibility work (ping and traceroute with raw sockets,
+    syslogd on `/dev/log`, getty with termios), the rest would be
+    rewrites, which the rule of one upstream does not allow.
+34. **strings and ar,** which FreeBSD builds from its ELF toolchain;
+    the toolchain is out of scope.
+35. **What BusyBox has and FreeBSD's base does not:** dpkg and rpm,
+    runit (runsv, sv, chpst), httpd, udhcpd, dnsd,
+    start-stop-daemon, dos2unix, watch, setsid, ipcalc. They stay
+    missing under the rule of one upstream.
+36. **The locale tools** (locale, localedef, iconv, mkcsmapper,
+    mkesdb), which need FreeBSD's own C library: they read and write
+    its locale and converter files, and iconv uses its extensions.
+    They come with item 31 only if FreeBSD's libc were part of it.
+37. **The network-state tools** netstat and sockstat, which read
+    FreeBSD's kernel network state; they need a compatibility layer
+    that turns `/proc/net` (Linux) and macOS's structures into
+    FreeBSD's.
+38. **pwait,** which needs the exit status of a process that is not a
+    child and kqueue's NOTE_REAP.
+39. **Kerberos 5** (FreeBSD's Heimdal), for OpenSSH's GSSAPI
+    authentication and the Kerberos programs.

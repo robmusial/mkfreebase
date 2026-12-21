@@ -1,0 +1,22 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/passwd/passwd.c
+Same license as the file it changes.
+
+passwd(1) tells local users from NIS users by FreeBSD's pw_fields
+member of struct passwd, which the host's struct passwd lacks.  There
+every user is taken as local: the host's PAM modules (pam_unix on
+Linux, pam_opendirectory on macOS) change the password wherever the
+account is kept.
+
+--- a/usr.bin/passwd/passwd.c
++++ b/usr.bin/passwd/passwd.c
+@@ -111,2 +111,3 @@
+ 	/* check where the user's from */
++#ifdef _PWF_SOURCE
+ 	switch (pwd->pw_fields & _PWF_SOURCE) {
+@@ -125,2 +126,6 @@
+ 	}
++#else
++	/* The host's struct passwd does not say where it came from. */
++	fprintf(stderr, "Changing local password for %s\n", pwd->pw_name);
++#endif
+ 

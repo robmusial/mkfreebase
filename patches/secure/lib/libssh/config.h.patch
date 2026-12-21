@@ -1,0 +1,16 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: crypto/openssh/config.h
+Same license as the file it changes.
+
+FreeBSD generated this config.h for its own system.  At its end it now
+includes mkfb_openssh.h (compat/override/crypto/openssh), which turns
+off what the host lacks, so that every inclusion of the file (it has no
+include guard) ends with the same adjustments.  The secure/ directories
+that build OpenSSH share this one patch through symbolic links.
+
+--- a/crypto/openssh/config.h
++++ b/crypto/openssh/config.h
+@@ -2125 +2125,4 @@
+ /* #undef socklen_t */
++
++/* mkfreebase: the host's differences from FreeBSD. */
++#include <mkfb_openssh.h>

@@ -33,14 +33,45 @@
  */
 #include_next <sys/resource.h>
 
+#include <sys/cdefs.h>
+#include <stdint.h>
+
 #ifndef _MKFB_SYS_RESOURCE_H_
 #define	_MKFB_SYS_RESOURCE_H_
+
+/*
+ * FreeBSD's load averages (the vm.loadavg sysctl), which macOS has in
+ * <sys/sysctl.h>.
+ */
+#ifndef __APPLE__
+struct loadavg {
+	uint32_t	ldavg[3];
+	long		fscale;
+};
+#endif
+
+/* FreeBSD's setrlimit(2): compat/rlimit.c. */
+__BEGIN_DECLS
+int	mkfb_setrlimit(int, const struct rlimit *);
+__END_DECLS
+#define	setrlimit(r, l)	mkfb_setrlimit((r), (l))
+
+/* FreeBSD's processor states (kern.cp_time, compat/vmstats.c). */
+#ifndef CPUSTATES
+#define	CP_USER		0
+#define	CP_NICE		1
+#define	CP_SYS		2
+#define	CP_INTR		3
+#define	CP_IDLE		4
+#define	CPUSTATES	5
+#endif
 
 #ifndef RLIMIT_SBSIZE
 #define	RLIMIT_SBSIZE	0x4d4b0009
 #endif
 #ifndef RLIMIT_VMEM
-#ifdef RLIMIT_AS
+/* macOS's RLIMIT_AS is its RLIMIT_RSS, which FreeBSD keeps apart. */
+#if defined(RLIMIT_AS) && (!defined(RLIMIT_RSS) || RLIMIT_AS != RLIMIT_RSS)
 #define	RLIMIT_VMEM	RLIMIT_AS
 #else
 #define	RLIMIT_VMEM	0x4d4b000a

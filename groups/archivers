@@ -24,17 +24,29 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The archivers group: FreeBSD's compressors and pax.  gzip links
-# zlib, liblzma, libzstd and libbz2: the host's, or FreeBSD's own
-# copies, which build.sh stages where the host has none.  tar, cpio
-# and unzip (libarchive) and the zstd command are left out (decided
-# 2026-12-19).
+# The archivers group: FreeBSD's compressors, pax, and libarchive's
+# tar, cpio, unzip and bsdcat.  gzip, zstd and libarchive link zlib,
+# liblzma, libzstd and libbz2: the host's, or FreeBSD's own copies,
+# which build.sh stages where the host has none.
+#
+# tar, cpio, unzip, bsdcat and the zstd command are here (owner,
+# 2026-12-20; left out before then as large imports).  libarchive is
+# built without ACLs and without the xar format, which needs expat
+# (compat/override/lib/libarchive); extended attributes use the
+# host's xattr interface.
+
+lib/libarchive
 
 bin/pax
+usr.bin/bsdcat
 usr.bin/bzip2
 usr.bin/bzip2recover
 usr.bin/compress	# uncompress
+usr.bin/cpio		# bsdcpio and cpio
 usr.bin/gzip		# gunzip, zcat, gzcat, zdiff, zmore and others
 usr.bin/lzmainfo
+usr.bin/tar		# bsdtar and tar
+usr.bin/unzip		# bsdunzip and unzip
 usr.bin/xz		# unxz, xzcat, lzma, unlzma, lzcat
 usr.bin/xzdec		# lzdec
+usr.bin/zstd		# unzstd, zstdcat, zstdmt

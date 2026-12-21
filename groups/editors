@@ -29,11 +29,19 @@
 # whatis, apropos and makewhatis), and the other programs that drive
 # a terminal.  They link the host's ncurses (decided 2026-12-19).
 #
-# usr.bin/tabs is not in FreeBSD 15.2's default build: its tabs is
-# ncurses' (usr.bin/ncurses, with tic, tput and clear), which is left
-# out with ncurses.
+# ncurses' programs (usr.bin/ncurses: tput, clear, reset and tset,
+# tabs, tic with captoinfo and infotocap, infocmp and toe) are here
+# (2026-12-20).  They use ncurses' internal functions, so they link
+# FreeBSD's own terminfo library (lib/ncurses/tinfo), built static and
+# not staged (mk/src.conf), which reads FreeBSD's termcap
+# (share/termcap) below the install root.  usr.bin/tabs, which is not
+# in FreeBSD 15.2's default build, is left out; ncurses' tabs is the
+# one FreeBSD installs.
 
 lib/libopenbsd		# for mandoc
+lib/ncurses/tinfo	# for usr.bin/ncurses; not staged
+
+share/termcap		# termcap, termcap.db
 
 usr.bin/ee		# ree, edit
 usr.bin/grdc
@@ -41,5 +49,6 @@ usr.bin/less		# more, zless, lesspipe.sh
 usr.bin/lessecho
 usr.bin/man		# manpath
 usr.bin/mandoc		# whatis, apropos, makewhatis
+usr.bin/ncurses		# tput, clear, reset, tset, tabs, tic, infocmp, toe
 usr.bin/resizewin
 usr.bin/vi		# nvi, ex, view, nex, nview

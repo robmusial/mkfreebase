@@ -47,25 +47,64 @@
 # spools (var/cron, var/at), pid files and system crontabs are below
 # the install root.
 #
+# The UFS tools are here (2026-12-20): newfs, fsck_ffs, dumpfs,
+# tunefs, growfs, fsdb, ffsinfo, clri, fsirand, fstyp, dump and
+# restore, with libufs.  They work on disk devices and on image files
+# (makefs, mkimg); the hosts' kernels do not mount UFS through
+# FreeBSD's code, so what FreeBSD does to a mounted file system
+# (fsck_ffs and tunefs reloading it, growfs suspending it, dump -L
+# with a snapshot) fails, as nmount(2) does (compat/nmount.c).
+# newfs turns on the metadata check hashes that the running FreeBSD
+# kernel supports, by getosreldate(3), which is 0 off FreeBSD
+# (compat/getosreldate.c); with OSVERSION=1502000 in the environment
+# it makes the file systems FreeBSD 15.2's newfs makes.  fstyp is
+# built without ZFS (FreeBSD's OpenZFS libraries are not built).
+# Left out: mksnap_ffs, quot, quotacheck and snapinfo, which work on a
+# mounted file system through FreeBSD's kernel.
+#
+# su, login and passwd are here (2026-12-20).  FreeBSD builds them
+# with PAM, and they authenticate through the host's PAM, with its
+# services su, login and passwd; on a host without PAM's headers they
+# are left out.  They are setuid root on FreeBSD; installed without
+# root they refuse, as FreeBSD's do ("su: not running setuid").  su and
+# login write BSM audit records through FreeBSD's libbsm on Linux
+# (where audit(2) fails with ENOSYS, as on a FreeBSD kernel without
+# audit) and through macOS's own libbsm on macOS.  passwd takes every
+# user as local (patches/usr.bin/passwd).
+#
 # Not here yet: pw, which rebuilds the account databases with
-# pwd_mkdb; the UFS tools (newfs, fsck_ffs, dumpfs, tunefs, growfs,
-# fsdb, dump, restore), whose libufs needs more of FreeBSD's kernel
-# headers.
+# pwd_mkdb.
 
 lib/libnetbsd
 lib/libopenbsd
 lib/libsbuf
+lib/libufs
+lib/libbsm		MKFB_LIBBSM	# for su and login; macOS has its own
 
 bin/freebsd-version
 libexec/atrun		PAM
+sbin/clri
+sbin/dump		# rdump
+sbin/dumpfs
+sbin/ffsinfo
+sbin/fsck_ffs		# fsck_ufs, fsck_4.2bsd
 sbin/fsck_msdosfs
+sbin/fsdb
+sbin/fsirand
+sbin/growfs
 sbin/mknod
+sbin/newfs
 sbin/newfs_msdos
+sbin/restore		# rrestore
+sbin/tunefs
 usr.bin/at		# atq, atrm, batch
 usr.bin/bsdiff		# bspatch
 usr.bin/etdump
+usr.bin/login		PAM
 usr.bin/mkimg
 usr.bin/mkuzip
+usr.bin/passwd		PAM
+usr.bin/su		PAM
 usr.bin/vtfontcvt
 usr.sbin/chkgrp
 usr.sbin/chroot
@@ -74,6 +113,7 @@ usr.sbin/cron		PAM	# libcron, cron, crontab
 usr.sbin/crunch		# crunchgen, crunchide
 usr.sbin/daemon
 usr.sbin/fifolog	# fifolog_create, fifolog_writer, fifolog_reader
+usr.sbin/fstyp
 usr.sbin/makefs
 usr.sbin/manctl
 usr.sbin/newsyslog

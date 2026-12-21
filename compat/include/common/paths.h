@@ -44,6 +44,15 @@
 #define	_PATH_CP	MKFB_ROOT "/bin/cp"
 #undef _PATH_RM
 #define	_PATH_RM	MKFB_ROOT "/bin/rm"
+#undef _PATH_WALL
+#define	_PATH_WALL	MKFB_ROOT "/usr/bin/wall"
+/* mksnap_ffs(8), which dump -L runs; not built (it needs nmount(2)). */
+#undef _PATH_MKSNAP_FFS
+#define	_PATH_MKSNAP_FFS	MKFB_ROOT "/sbin/mksnap_ffs"
+/* FreeBSD's UFS suspension device (growfs(8) on a mounted file system). */
+#ifndef _PATH_UFSSUSPEND
+#define	_PATH_UFSSUSPEND	"/dev/ufssuspend"
+#endif
 
 /*
  * FreeBSD's prefix of the ports, where calendar(1) and fortune(6) look

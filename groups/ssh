@@ -1,0 +1,74 @@
+#
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The ssh group: FreeBSD's OpenSSH (crypto/openssh, built from
+# secure/): ssh (slogin), scp, sftp, ssh-agent, ssh-add, ssh-keygen,
+# ssh-keyscan, sshd, and the programs they run: sftp-server,
+# ssh-keysign, ssh-pkcs11-helper, sshd-session and sshd-auth (owner,
+# 2026-12-20; left out before then as a large import).  OpenSSH needs
+# OpenSSL; a host without its headers leaves the group out, as
+# FreeBSD's WITHOUT_OPENSSL build leaves out OpenSSH.
+#
+# FreeBSD's config.h for OpenSSH is used, patched to include
+# compat/override/crypto/openssh/mkfb_openssh.h, which turns off what
+# the host lacks.  The configuration and host keys are in etc/ssh below
+# the install root, and so are the programs ssh and sshd run.  As on
+# FreeBSD, ssh replaces a host name without a dot by its canonical
+# name before it looks the host up in known_hosts.
+#
+# Built as FreeBSD builds them where the host allows: with PAM where
+# the host has PAM's headers, with tcp_wrappers, blocklist and BSM
+# audit (FreeBSD's libbsm; audit(2) fails with ENOSYS on Linux, as on
+# a FreeBSD kernel without "options AUDIT", and sshd then audits
+# nothing).  sshd's sandbox is FreeBSD's Capsicum: cap_enter(2) fails
+# with ENOSYS off FreeBSD (libegacy), as on a FreeBSD kernel without
+# Capsicum, and OpenSSH then runs its privilege separation processes
+# without a sandbox.
+#
+# Left out: GSSAPI authentication, which needs Kerberos 5 (mk/src.conf
+# turns it off); and ssh-sk-helper with the built-in security key
+# support, which use FreeBSD's libfido2 over its libusb, which needs
+# FreeBSD's kernel.
+
+lib/libblocklist
+lib/libbsm		MKFB_LIBBSM	# for sshd's audit records; macOS has its own
+lib/libldns		OPENSSL
+lib/libwrap
+secure/lib/libssh	OPENSSL
+
+secure/libexec/sftp-server	OPENSSL
+secure/libexec/ssh-keysign	OPENSSL
+secure/libexec/ssh-pkcs11-helper	OPENSSL
+secure/libexec/sshd-auth	OPENSSL
+secure/libexec/sshd-session	OPENSSL
+secure/usr.bin/scp	OPENSSL
+secure/usr.bin/sftp	OPENSSL
+secure/usr.bin/ssh	OPENSSL
+secure/usr.bin/ssh-add	OPENSSL
+secure/usr.bin/ssh-agent	OPENSSL
+secure/usr.bin/ssh-keygen	OPENSSL
+secure/usr.bin/ssh-keyscan	OPENSSL
+secure/usr.sbin/sshd	OPENSSL

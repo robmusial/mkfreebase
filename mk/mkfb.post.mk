@@ -56,12 +56,64 @@ _MKFB_RELDIR=	${.CURDIR:S,^${MKFB_TOP}/,,}
 # files, per-file warning flags) while .TARGET is still empty.
 .if exists(${MKFB_TOP}/compat/override/${_MKFB_RELDIR})
 STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR}
+.elif defined(_LIBARCHIVEDIR)
+# The programs and tests that include lib/libarchive/Makefile.inc
+# (tar, cpio, unzip, bsdcat) read libarchive's configuration header
+# as the library does.
+STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/lib/libarchive
 .endif
 
 # A directory with patches (patches/${RELDIR}) builds the patched files
-# from its object directory; their own headers stay in .CURDIR.
+# from its object directory; their own headers stay in .CURDIR, or in
+# the source directory on .PATH that the patched file comes from
+# (contrib/telnet/telnet), whose headers it includes with quotes.
+# .CURDIR comes before the other directories on .PATH, as it does for
+# an unpatched file: w(1) has an extern.h of its own and ps(1)'s
+# directory on its .PATH.
 .if exists(${MKFB_TOP}/patches/${RELDIR})
 CFLAGS+=	-I${.CURDIR}
+CFLAGS+=	-iquote ${.OBJDIR}
+CFLAGS+=	-iquote ${.CURDIR}
+.for _d in ${.PATH:M/*:N${.CURDIR}:N${.OBJDIR}}
+CFLAGS+=	-iquote ${_d}
+.endfor
+.endif
+
+# OpenSSH (secure/): FreeBSD's config.h, patched to include
+# mkfb_openssh.h, which turns off what the host lacks.
+# fstyp: its Makefile puts FreeBSD's kernel tree ahead of the host's
+# headers, for the structures of the file systems it recognizes; the
+# compatibility headers give those (compat/include/common/fs and
+# others) instead.
+.if ${_MKFB_RELDIR} == "usr.sbin/fstyp"
+.for _s in ${SRCS}
+CFLAGS.${_s}:=	${CFLAGS.${_s}:N-I${SRCTOP}/sys}
+.endfor
+.endif
+
+# FreeBSD's libbsm: OpenBSM's configure tests glibc's names for the
+# members of struct ipc_perm (contrib/openbsm/config/config.h has
+# FreeBSD's answers).
+.if ${_MKFB_RELDIR} == "lib/libbsm" && ${.MAKE.OS} == "Linux"
+CFLAGS+=	-DHAVE_IPC_PERM___KEY -DHAVE_IPC_PERM___SEQ
+.endif
+
+# OpenSSH's own files (pathnames.h) are below the install root: its
+# configuration and host keys (etc/ssh), the programs it runs, and
+# sshd's pid file (mkfb_openssh.h) and privilege separation directory.
+.if ${_MKFB_RELDIR:Msecure/*}
+CFLAGS+=	-I${MKFB_TOP}/compat/override/crypto/openssh
+.if ${MK_PAM} == "no"
+CFLAGS+=	-DMKFB_WITHOUT_PAM
+.endif
+CFLAGS+=	-DSSHDIR='"${MKFB_ROOT}/etc/ssh"'
+CFLAGS+=	-D_PATH_SSH_PROGRAM='"${MKFB_ROOT}/usr/bin/ssh"'
+.for _p _f in SSHD_SESSION sshd-session SSHD_AUTH sshd-auth \
+    SSH_KEY_SIGN ssh-keysign SSH_PKCS11_HELPER ssh-pkcs11-helper \
+    SSH_SK_HELPER ssh-sk-helper SFTP_SERVER sftp-server
+CFLAGS+=	-D_PATH_${_p}='"${MKFB_ROOT}/usr/libexec/${_f}"'
+.endfor
+CFLAGS+=	-D_PATH_PRIVSEP_CHROOT_DIR='"${MKFB_ROOT}/var/empty"'
 .endif
 
 # FreeBSD's tools/build (libegacy) is built as FreeBSD builds it, with
@@ -91,6 +143,9 @@ STATIC_CFLAGS+=	-U__WINT_TYPE__ -D__WINT_TYPE__=int \
 		-U__WINT_MIN__ '-D__WINT_MIN__=(-__INT_MAX__-1)'
 .else
 CFLAGS+=	-I${_MKFB_CB}/mac -D_DARWIN_C_SOURCE=1
+# FreeBSD has the IPv6 API of RFC 3542 (IPV6_RECVPKTINFO for inetd,
+# IPV6_RTHDR for telnet); macOS declares it only when asked.
+CFLAGS+=	-D__APPLE_USE_RFC_3542
 .endif
 CFLAGS+=	-I${_MKFB_CB}/common
 # FreeBSD's bootstrap defines HAVE_NBTOOL_CONFIG_H for everything; only
@@ -202,9 +257,19 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/newsyslog_glob.h
 CFLAGS+=	-DCRONDIR=\"${MKFB_ROOT}/var/cron\"
 .endif
 
+# mailwrapper installs dma's mailer.conf (CONFS, by its path in the
+# source tree), which names dma by its absolute path; the patched copy
+# (patches/usr.sbin/mailwrapper/mailer.conf.patch) is found on .PATH.
+.if ${_MKFB_RELDIR} == "usr.sbin/mailwrapper"
+.PATH: ${SRCTOP}/libexec/dma/dmagent
+CONFS=		mailer.conf
+.endif
+
 # OpenPAM's openpam_ttyconv(3) is Linux-PAM's misc_conv(3), in
 # libpam_misc (compat/include/linux/security/openpam.h).
-.if ${_MKFB_RELDIR} == "usr.bin/lock" && ${_MKFB_OS} == "linux"
+.if ${_MKFB_OS} == "linux" && (${_MKFB_RELDIR} == "usr.bin/lock" || \
+    ${_MKFB_RELDIR} == "usr.bin/login" || \
+    ${_MKFB_RELDIR} == "usr.bin/passwd" || ${_MKFB_RELDIR} == "usr.bin/su")
 LDADD+=		-lpam_misc
 .endif
 
@@ -241,16 +306,34 @@ CFLAGS.printjob.c+=	-include ${MKFB_TOP}/compat/override/compat/lpd_sendfile.h
 .if ${_MKFB_RELDIR} == "usr.sbin/inetd"
 # As nc: no IPsec policy support off FreeBSD.
 CFLAGS+=	-UIPSEC
-# macOS declares the RFC 3542 IPv6 options (IPV6_RECVPKTINFO) only
-# when asked.
-.if ${_MKFB_OS} == "darwin"
-CFLAGS+=	-D__APPLE_USE_RFC_3542
-.endif
 .endif
 
 .if ${_MKFB_RELDIR} == "usr.bin/nc"
 CFLAGS+=	-UIPSEC
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/nc_tcp.h
+.endif
+
+# dma: its configuration (/etc/dma) and its helper dma-mbox-create
+# (/usr/libexec) below the install root; Makefile.inc sets both on
+# the command line.  The aliases file and the spool are in dma.c
+# (patches/libexec/dma/dmagent).
+.if ${_MKFB_RELDIR:Mlibexec/dma/*}
+CFLAGS+=	-UCONF_PATH -DCONF_PATH='"${MKFB_ROOT}/etc/dma"'
+CFLAGS+=	-ULIBEXEC_PATH -DLIBEXEC_PATH='"${MKFB_ROOT}/usr/libexec"'
+.endif
+
+# telnet: as nc, no IPsec policy support off FreeBSD.  SRA
+# authentication (sra.c) checks passwords with PAM; on a host without
+# PAM's headers it is left out, as FreeBSD's options would leave out
+# the code that needs a missing library.
+.if ${_MKFB_RELDIR} == "usr.bin/telnet"
+CFLAGS+=	-UIPSEC
+.endif
+.if ${_MKFB_RELDIR} == "lib/libtelnet" || ${_MKFB_RELDIR} == "usr.bin/telnet"
+.if ${MK_PAM} == "no"
+SRCS:=		${SRCS:Nsra.c}
+CFLAGS+=	-USRA
+.endif
 .endif
 
 # OpenSSL's libraries for the programs that link the static libfetch
@@ -349,6 +432,11 @@ LDLIBS+=	-lmkfb -legacy
 # csh builds gethost with ${HOST_CC} and no libraries.
 .if ${_MKFB_RELDIR} == "bin/csh"
 HOST_CC=	sh ${MKFB_TOP}/mk/hostcc.sh ${CC}
+.endif
+# ncurses' tinfo builds make_keys and make_hash with ${CC} and
+# ${CFLAGS} and no libraries, and runs them to make its tables.
+.if ${_MKFB_RELDIR} == "lib/ncurses/tinfo"
+CC:=		sh ${MKFB_TOP}/mk/hostcc.sh ${CC}
 .endif
 
 # libmagic builds mkmagic, which compiles the magic database, from its
@@ -455,5 +543,23 @@ ${_d}_OWN=	${SHAREOWN}
 .endif
 .if ${${_d}_GRP:U} == "wheel"
 ${_d}_GRP=	${SHAREGRP}
+.endif
+.endfor
+
+# bsd.init.mk gives the user's ownership (INSTALL_AS_USER) to the
+# default owners (BIN, CONF, SHARE and the rest), not to an owner a
+# Makefile names for a group of files: dump installs dumpdates
+# (CONFS) with the group operator, which a user cannot set, and
+# dma's dmagent its configuration with the group mail.  Those get the
+# user's ownership too.  As root they are kept, except that Linux has
+# no group operator; its group 0 stands for it, as for wheel.  A
+# METALOG (build.sh -U) records FreeBSD's owners.
+.for _g in ${CONFGROUPS:U} ${FILESGROUPS:U}
+.if ${MK_INSTALL_AS_USER} != "no" && defined(_uid) && ${_uid} != 0
+${_g}OWN=	${_uid}
+${_g}GRP=	${_gid}
+.elif ${.MAKE.OS} == "Linux" && !defined(NO_ROOT) && \
+    ${${_g}GRP:U} == "operator"
+${_g}GRP=	0
 .endif
 .endfor

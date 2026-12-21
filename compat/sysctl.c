@@ -36,6 +36,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <sys/mount.h>
@@ -44,6 +45,11 @@
 #undef sysctl
 #undef sysctlbyname
 #undef sysctlnametomib
+
+/* compat/kinfo_proc.c */
+int	mkfb_sysctl_kern_proc(const int *, u_int, void *, size_t *);
+int	mkfb_sysctl_procname(const char *, void *, size_t *, int *);
+int	mkfb_sysctl_vmname(const char *, void *, size_t *, int *);
 
 enum kind { STR, INT, LONG };
 
@@ -58,6 +64,7 @@ static const struct name {
 	{ "kern.argmax",	{ CTL_KERN, KERN_ARGMAX } },
 	{ "kern.osreldate",	{ CTL_KERN, KERN_OSRELDATE } },
 	{ "kern.clockrate",	{ CTL_KERN, KERN_CLOCKRATE } },
+	{ "kern.boottime",	{ CTL_KERN, KERN_BOOTTIME } },
 	{ "user.cs_path",	{ CTL_USER, USER_CS_PATH } },
 	{ "hw.machine",		{ CTL_HW, HW_MACHINE } },
 	{ "hw.machine_arch",	{ CTL_HW, HW_MACHINE_ARCH } },
@@ -99,6 +106,9 @@ mkfb_sysctl(const int *name, u_int namelen, void *oldp, size_t *oldlenp,
 		errno = EPERM;
 		return (-1);
 	}
+	/* kern.proc: the processes (compat/kinfo_proc.c). */
+	if (namelen >= 3 && name[0] == CTL_KERN && name[1] == KERN_PROC)
+		return (mkfb_sysctl_kern_proc(name, namelen, oldp, oldlenp));
 	if (namelen != 2 || uname(&u) == -1) {
 		errno = ENOENT;
 		return (-1);
@@ -131,6 +141,24 @@ mkfb_sysctl(const int *name, u_int namelen, void *oldp, size_t *oldlenp,
 		struct clockinfo ci = { 1000, 1000, 0, 127, 8128 };
 
 		return (answer(oldp, oldlenp, &ci, sizeof(ci)));
+	}
+	case CTL_KERN << 8 | KERN_BOOTTIME: {
+		struct timespec rt, up;
+		struct timeval tv;
+
+		/* The real time less the time since boot. */
+		if (clock_gettime(CLOCK_REALTIME, &rt) == -1 ||
+		    clock_gettime(CLOCK_BOOTTIME, &up) == -1)
+			return (-1);
+		rt.tv_sec -= up.tv_sec;
+		rt.tv_nsec -= up.tv_nsec;
+		if (rt.tv_nsec < 0) {
+			rt.tv_sec--;
+			rt.tv_nsec += 1000000000;
+		}
+		tv.tv_sec = rt.tv_sec;
+		tv.tv_usec = rt.tv_nsec / 1000;
+		return (answer(oldp, oldlenp, &tv, sizeof(tv)));
 	}
 	case CTL_USER << 8 | USER_CS_PATH: {
 		char path[1024];
@@ -188,7 +216,11 @@ mkfb_sysctlbyname(const char *sname, void *oldp, size_t *oldlenp,
 {
 	int mib[CTL_MAXNAME];
 	size_t len = CTL_MAXNAME;
+	int rv;
 
+	if (mkfb_sysctl_procname(sname, oldp, oldlenp, &rv) ||
+	    mkfb_sysctl_vmname(sname, oldp, oldlenp, &rv))
+		return (newp != NULL || newlen != 0 ? (errno = EPERM, -1) : rv);
 	if (strcmp(sname, "vfs.conflist") == 0) {
 		if (newp != NULL || newlen != 0) {
 			errno = EPERM;

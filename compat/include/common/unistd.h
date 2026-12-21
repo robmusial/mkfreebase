@@ -57,6 +57,12 @@ int	getosreldate(void);
  */
 void	setproctitle(const char *, ...);
 int	crypt_set_format(const char *);
+/* FreeBSD's feature_present(3) (compat/feature_present.c). */
+int	feature_present(const char *);
+#ifdef __linux__
+/* FreeBSD's getpeereid(3) (compat/getpeereid.c). */
+int	getpeereid(int, uid_t *, gid_t *);
+#endif
 int	getloginclass(char *, size_t);
 int	setloginclass(const char *);
 #ifdef __linux__

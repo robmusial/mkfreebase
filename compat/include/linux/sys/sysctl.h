@@ -68,6 +68,23 @@
 #define	KERN_BOOTTIME	21
 #define	KERN_OSRELDATE	24
 
+/* kern.proc: the processes (compat/kinfo_proc.c). */
+#define	KERN_PROC_ALL		0	/* everything */
+#define	KERN_PROC_PID		1	/* by process id */
+#define	KERN_PROC_PGRP		2	/* by process group id */
+#define	KERN_PROC_SESSION	3	/* by session of pid */
+#define	KERN_PROC_TTY		4	/* by controlling tty */
+#define	KERN_PROC_UID		5	/* by effective uid */
+#define	KERN_PROC_RUID		6	/* by real uid */
+#define	KERN_PROC_ARGS		7	/* get/set arguments/proctitle */
+#define	KERN_PROC_PROC		8	/* only return procs */
+#define	KERN_PROC_RGID		10	/* by real group id */
+#define	KERN_PROC_GID		11	/* by effective group id */
+#define	KERN_PROC_PATHNAME	12	/* path to executable */
+#define	KERN_PROC_INC_THREAD	0x10	/* include threads */
+#define	KERN_PROC_ENV		35	/* get environment */
+#define	KERN_PROC_RLIMIT	37	/* process resource limits */
+
 #define	HW_MACHINE	1
 #define	HW_MODEL	2
 #define	HW_NCPU		3

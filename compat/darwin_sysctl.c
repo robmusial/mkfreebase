@@ -44,6 +44,11 @@
 #undef sysctl
 #undef sysctlbyname
 
+/* compat/kinfo_proc.c */
+int	mkfb_sysctl_kern_proc(const int *, u_int, void *, size_t *);
+int	mkfb_sysctl_procname(const char *, void *, size_t *, int *);
+int	mkfb_sysctl_vmname(const char *, void *, size_t *, int *);
+
 static int
 conflist(void *oldp, size_t *oldlenp)
 {
@@ -96,6 +101,10 @@ mkfb_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp,
 {
 	int mib[2] = { CTL_HW, HW_MACHINE };
 
+	/* kern.proc with FreeBSD's struct kinfo_proc (compat/kinfo_proc.c). */
+	if (namelen >= 3 && name[0] == CTL_KERN && name[1] == KERN_PROC &&
+	    newp == NULL)
+		return (mkfb_sysctl_kern_proc(name, namelen, oldp, oldlenp));
 	if (namelen == 2 && name[0] == CTL_HW && name[1] == HW_MACHINE_ARCH &&
 	    newp == NULL)
 		return (sysctl(mib, 2, oldp, oldlenp, NULL, 0));
@@ -106,6 +115,8 @@ int
 mkfb_sysctlbyname(const char *name, void *oldp, size_t *oldlenp,
     void *newp, size_t newlen)
 {
+	int rv;
+
 	if (strcmp(name, "vfs.conflist") == 0) {
 		if (newp != NULL || newlen != 0) {
 			errno = EPERM;
@@ -113,6 +124,9 @@ mkfb_sysctlbyname(const char *name, void *oldp, size_t *oldlenp,
 		}
 		return (conflist(oldp, oldlenp));
 	}
+	if (newp == NULL && (mkfb_sysctl_procname(name, oldp, oldlenp, &rv) ||
+	    mkfb_sysctl_vmname(name, oldp, oldlenp, &rv)))
+		return (rv);
 	return (sysctlbyname(name, oldp, oldlenp, newp, newlen));
 }
 

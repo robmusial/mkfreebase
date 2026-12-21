@@ -34,8 +34,49 @@
 #ifndef _MKFB_SYS_PARAM_H_
 #define	_MKFB_SYS_PARAM_H_
 
+/* The kernel's fixed-point scale (load averages, ps(1)'s %cpu). */
+#ifndef FSHIFT
+#define	FSHIFT		11
+#endif
+#ifndef FSCALE
+#define	FSCALE		(1 << FSHIFT)
+#endif
+
 #ifndef SPECNAMELEN
 #define	SPECNAMELEN	255
+#endif
+
+/*
+ * FreeBSD versions from which the kernel has a feature (newfs(8)
+ * compares getosreldate(3) with the metadata check hash ones).
+ */
+#ifndef P_OSREL_CK_CYLGRP
+#define	P_OSREL_CK_CYLGRP		1200046
+#define	P_OSREL_CK_SUPERBLOCK		1300000
+#define	P_OSREL_CK_INODE		1300005
+#endif
+
+/*
+ * Disk blocks of DEV_BSIZE bytes (512 on both hosts), for libufs.
+ * macOS's btodb() and dbtob() take the device's block size as a
+ * second argument, and its MAXBSIZE is 1 MB; FreeBSD's are used, as
+ * the UFS code expects them (libufs asserts its buffer holds
+ * MAXBSIZE).
+ */
+#ifdef __APPLE__
+#undef btodb
+#undef dbtob
+#undef MAXBSIZE
+#define	MAXBSIZE	65536
+#endif
+#ifndef DEV_BSHIFT
+#define	DEV_BSHIFT	9
+#endif
+#ifndef btodb
+#define	btodb(bytes)	((daddr_t)((unsigned long long)(bytes) >> DEV_BSHIFT))
+#endif
+#ifndef dbtob
+#define	dbtob(db)	((off_t)(db) << DEV_BSHIFT)
 #endif
 
 #endif /* !_MKFB_SYS_PARAM_H_ */

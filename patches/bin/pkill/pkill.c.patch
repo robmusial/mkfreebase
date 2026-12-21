@@ -1,0 +1,19 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: bin/pkill/pkill.c
+Same license as the file it changes.
+
+pkill(1) and pgrep(1) reject a pid file with a process ID above
+FreeBSD's PID_MAX (99999), the highest process ID FreeBSD's kernel
+gives.  Linux gives process IDs up to 4194304 (PID_MAX_LIMIT in
+<linux/threads.h>); on Linux the check uses that limit.  macOS's
+limit is FreeBSD's.
+
+--- a/bin/pkill/pkill.c
++++ b/bin/pkill/pkill.c
+@@ -69,3 +69,7 @@
+ #define	MIN_PID	5
++#ifdef __linux__
++#define	MAX_PID	4194304	/* Linux's PID_MAX_LIMIT */
++#else
+ #define	MAX_PID	99999
++#endif
+ 
