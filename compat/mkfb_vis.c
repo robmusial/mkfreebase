@@ -30,8 +30,11 @@
  * compatibility headers on musl.  libegacy's copy is built
  * without them and reads the C locale's bytes 0x80 to 0xff with
  * musl's own mbrtowc(3), which gives other characters than FreeBSD's
- * (compat/c_locale.c); libmkfb is linked first.
+ * (compat/c_locale.c); libmkfb is linked first.  <limits.h>
+ * defines __GLIBC__ on the GNU C library.
  */
+#include <limits.h>
+
 #if defined(__linux__) && !defined(__GLIBC__)
 /* FreeBSD's <sys/systm.h> has it, for the kernel only. */
 #define	CTASSERT(x)	_Static_assert(x, #x)
