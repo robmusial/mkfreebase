@@ -575,3 +575,11 @@ Built from the repository (`main`, the state prepared for revision
 |---|---|---|---|---|---|---|---|
 | Fedora | 1513 | 1433 | 21 | 55 | 4 | 0 | 162 of 162 |
 | macOS | 1513 | 1442 | 19 | 48 | 4 | 0 | 162 of 162 |
+
+The release `coreutils-15.2_4` was tested from its tarball alone, in
+an install root that held nothing else: 1432 cases passed on Fedora
+and 1439 on macOS. Three cases pass only once other groups are
+installed, because they call their programs: `ls_tests:F_flag` runs
+daemon (sysutils), nc (nettools) and pkill (procutils), and sh's
+`fork1` and `fork2` run ps (procutils). On Fedora the host's ps
+serves for the two sh cases.

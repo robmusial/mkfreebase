@@ -699,8 +699,11 @@ Publishing is the owner's decision each time.
    (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`). For a
    group other than coreutils, install the current coreutils release
    below the same root first, from its own tarball. The results must
-   be those of the build from git. A file missing from the manifest
-   shows here and nowhere else.
+   be those of the build from git, but for the cases that call a
+   program of a group not installed yet (`notes/coreutils-review.md`
+   names those of coreutils). A file missing from the manifest shows
+   here and nowhere else; a file that a Makefile reads with `!=` is
+   one that `release-files.sh` has to be told about.
 5. `sh scripts/sign-release.sh -u <fingerprint> <tarball>
    <checksum file>`, and check both signatures against a keyring
    that holds only `release/signing-key.asc`.

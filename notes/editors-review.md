@@ -40,3 +40,10 @@ Built from the repository (`main`, the state prepared for revision
 |---|---|---|---|---|---|---|---|
 | Fedora | 0 | 0 | 0 | 0 | 0 | 0 | 6 of 6 |
 | macOS | 0 | 0 | 0 | 0 | 0 | 0 | 6 of 6 |
+
+The first tarball of `editors-15.2_4` did not build on either host:
+`lib/ncurses/tinfo/Makefile` reads `contrib/ncurses/dist.mk` with a
+command while it is parsed (`!=`), and the manifest lacked the file,
+since none of the records `scripts/release-files.sh` reads shows
+such a file. The script now lists it for `lib/ncurses` directories.
+The published tarball builds on both hosts, 10 directories each.

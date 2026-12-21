@@ -27,7 +27,8 @@ facts the steps confirm.
   - `findutils-15.2_1` (2026-12-20);
   - revision 2 of ten groups (2026-12-20): `<group>-15.2_2`;
   - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`;
-  - revision 4 of all twelve groups (2026-12-21): `<group>-15.2_4`.
+  - revision 4 of all twelve groups (2026-12-21): `<group>-15.2_4`,
+    each built and tested from its tarball alone on both hosts.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
 - PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login
