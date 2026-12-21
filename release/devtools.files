@@ -93,6 +93,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
 lib/libc/stdlib/*
@@ -108,6 +109,7 @@ lib/libmd/
 lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
+lib/libsys/*
 lib/libutil/*
 lib/libzstd/
 libexec/*
@@ -153,6 +155,8 @@ usr.bin/cmp/
 usr.bin/ctags/
 usr.bin/dtc/
 usr.bin/find/
+usr.bin/fortune/*
+usr.bin/fortune/strfile/
 usr.bin/gencat/
 usr.bin/gh-bc/
 usr.bin/grep/
@@ -168,9 +172,11 @@ usr.bin/printf/*
 usr.bin/rpcgen/
 usr.bin/sed/
 usr.bin/tests/
+usr.bin/which/
 usr.bin/xargs/
 usr.bin/xinstall/
 usr.bin/xstr/
 usr.bin/yacc/
 usr.sbin/*
 usr.sbin/nmtree/
+usr.sbin/services_mkdb/

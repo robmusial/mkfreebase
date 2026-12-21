@@ -27,4 +27,4 @@
 # mkfreebase's revision of a release on the same FreeBSD version
 # and patch level: 0 for the first, then 1, 2 and so on (15.2_1).
 # Set back to 0 when FreeBSD's version or patch level changes.
-4
+5

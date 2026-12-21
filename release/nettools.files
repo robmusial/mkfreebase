@@ -38,6 +38,7 @@ contrib/byacc/*
 contrib/byacc/test/*
 contrib/byacc/test/yacc/*
 contrib/bzip2/*
+contrib/flex/src/*
 contrib/ldns-host/*
 contrib/ldns/*
 contrib/ldns/compat/*
@@ -109,6 +110,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
 lib/libc/stdlib/*
@@ -128,6 +130,7 @@ lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
 lib/libsbuf/
+lib/libsys/*
 lib/libtelnet/
 lib/libutil/*
 lib/libwrap/
@@ -176,6 +179,8 @@ usr.bin/drill/
 usr.bin/fetch/
 usr.bin/find/
 usr.bin/finger/
+usr.bin/fortune/*
+usr.bin/fortune/strfile/
 usr.bin/ftp/
 usr.bin/gencat/
 usr.bin/getaddrinfo/
@@ -183,6 +188,7 @@ usr.bin/gh-bc/
 usr.bin/grep/
 usr.bin/host/
 usr.bin/jot/
+usr.bin/lex/
 usr.bin/m4/
 usr.bin/mktemp/
 usr.bin/nc/
@@ -192,6 +198,7 @@ usr.bin/sed/
 usr.bin/telnet/
 usr.bin/tests/
 usr.bin/tftp/
+usr.bin/which/
 usr.bin/whois/
 usr.bin/xargs/
 usr.bin/xinstall/
@@ -200,5 +207,6 @@ usr.sbin/*
 usr.sbin/inetd/
 usr.sbin/lpr/
 usr.sbin/nmtree/
+usr.sbin/services_mkdb/
 usr.sbin/tcpdchk/
 usr.sbin/tcpdmatch/

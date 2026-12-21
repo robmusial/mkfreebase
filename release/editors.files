@@ -36,6 +36,7 @@ contrib/byacc/test/*
 contrib/byacc/test/yacc/*
 contrib/bzip2/*
 contrib/ee/*
+contrib/flex/src/*
 contrib/less/*
 contrib/libc-pwcache/*
 contrib/libc-vis/*
@@ -112,6 +113,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
 lib/libc/stdlib/*
@@ -127,6 +129,7 @@ lib/libmd/
 lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
+lib/libsys/*
 lib/libutil/*
 lib/libzstd/
 lib/ncurses/*
@@ -172,6 +175,8 @@ usr.bin/cap_mkdb/
 usr.bin/cmp/
 usr.bin/ee/
 usr.bin/find/
+usr.bin/fortune/*
+usr.bin/fortune/strfile/
 usr.bin/gencat/
 usr.bin/gh-bc/
 usr.bin/grdc/
@@ -179,6 +184,7 @@ usr.bin/grep/
 usr.bin/jot/
 usr.bin/less/
 usr.bin/lessecho/
+usr.bin/lex/
 usr.bin/m4/
 usr.bin/man/
 usr.bin/mandoc/
@@ -190,8 +196,10 @@ usr.bin/resizewin/
 usr.bin/sed/
 usr.bin/tests/
 usr.bin/vi/
+usr.bin/which/
 usr.bin/xargs/
 usr.bin/xinstall/
 usr.bin/yacc/
 usr.sbin/*
 usr.sbin/nmtree/
+usr.sbin/services_mkdb/

@@ -1,9 +1,10 @@
 # Systems and CPU architectures (Phase 9)
 
-Built and tested on 2026-12-21 from the `phase-9` branch: every
-group with `build.sh tools stage`, then `build`, `install`, `tests`
-and `test` for each group, as a user, in a fresh object directory.
-The hosts are described in `notes/build-design.md` ("Test hosts").
+Built and tested on 2026-12-21 from `main`: `build.sh tools stage`,
+then `build` and `install` for every group into one install root,
+then `tests` and `test` for every group, as a user, in a fresh
+object directory. The hosts are described in
+`notes/build-design.md` ("Test hosts").
 
 ## Results
 
@@ -12,34 +13,63 @@ recorded on FreeBSD 15.2 (`tests/README`); "FreeBSD's" is the cases
 of FreeBSD's own tests that passed, of all that ran. Every directory
 of every group built on every host, except restore on Alpine, which
 needs `GLOB_ALTDIRFUNC` (`notes/decisions.md`, "Phase 9 choices").
+The first table is the two CPU architectures of Fedora and macOS;
+the second is the other distributions, all on x86_64.
 
-| Group | Fedora x86_64 | Fedora aarch64 | Debian 13 | Ubuntu 26.04 | AlmaLinux 10 | Alpine 3.25 |
-|---|---|---|---|---|---|---|
-| Recorded cases | 260 of 260 | 260 of 260 | 260 of 260 | 260 of 260 | 260 of 260 | 259 of 260 |
-| coreutils | 1432 of 1513 | 1369 of 1513 | 1422 of 1513 | 1426 of 1513 | 1366 of 1513 | 1348 of 1513 |
-| findutils | 24 of 27 | 24 of 27 | 23 of 27 | 23 of 27 | 24 of 27 | 24 of 27 |
-| textutils | 412 of 420 | 413 of 420 | 411 of 420 | 411 of 420 | 413 of 420 | 402 of 420 |
-| archivers | 199 of 199 | 193 of 194 | 197 of 199 | 197 of 199 | 191 of 194 | 197 of 199 |
-| miscutils | 213 of 226 | 213 of 226 | 207 of 226 | 213 of 226 | 213 of 226 | 208 of 226 |
-| devtools | 18 of 87 | 18 of 87 | 18 of 87 | 18 of 87 | 18 of 87 | 18 of 87 |
-| sysutils | 399 of 511 | 399 of 493 | 419 of 511 | 419 of 511 | 399 of 493 | 419 of 511 |
-| commutils | 3 of 4 | 3 of 4 | 3 of 4 | 3 of 4 | 3 of 4 | 3 of 4 |
-| procutils | 47 of 55 | 48 of 55 | 47 of 55 | 46 of 55 | 42 of 55 | 14 of 55 |
+| Group | Fedora x86_64 | Fedora aarch64 | macOS aarch64 |
+|---|---|---|---|
+| Recorded cases | 260 of 260 | 260 of 260 | 262 of 262 |
+| coreutils | 1433 of 1513 | 1370 of 1513 | 1442 of 1513 |
+| findutils | 24 of 27 | 24 of 27 | 25 of 27 |
+| textutils | 412 of 420 | 413 of 420 | 415 of 420 |
+| archivers | 199 of 199 | 193 of 194 | 193 of 199 |
+| miscutils | 213 of 226 | 213 of 226 | 213 of 226 |
+| devtools | 18 of 87 | 18 of 87 | 19 of 87 |
+| sysutils | 401 of 511 | 401 of 493 | 420 of 480 |
+| commutils | 3 of 4 | 3 of 4 | 4 of 4 |
+| procutils | 47 of 55 | 48 of 55 | 51 of 55 |
+
+| Group | Debian 13 | Ubuntu 26.04 | AlmaLinux 10 | Alpine 3.25 |
+|---|---|---|---|---|
+| Recorded cases | 260 of 260 | 260 of 260 | 260 of 260 | 259 of 260 |
+| coreutils | 1429 of 1513 | 1429 of 1513 | 1367 of 1513 | 1365 of 1513 |
+| findutils | 23 of 27 | 23 of 27 | 24 of 27 | 24 of 27 |
+| textutils | 411 of 420 | 411 of 420 | 413 of 420 | 414 of 420 |
+| archivers | 197 of 199 | 197 of 199 | 191 of 194 | 197 of 199 |
+| miscutils | 213 of 226 | 213 of 226 | 213 of 226 | 214 of 226 |
+| devtools | 18 of 87 | 18 of 87 | 18 of 87 | 18 of 87 |
+| sysutils | 421 of 511 | 421 of 511 | 400 of 493 | 420 of 511 |
+| commutils | 3 of 4 | 3 of 4 | 3 of 4 | 3 of 4 |
+| procutils | 47 of 55 | 46 of 55 | 42 of 55 | 14 of 55 |
 
 nettools' 20 cases are skipped without root on every host, and
 editors and ssh have no FreeBSD tests. The counts include skipped
-cases: devtools skips 67 (bmake's own tests, as on FreeBSD). The
-aarch64 Fedora, AlmaLinux and Alpine hosts had no `shasum` (perl's
-Digest::SHA), so coreutils skips 63 more cases there; the first two
-also had no Test::More, so the perl tests of pax and growfs report
-one broken case instead of 6 and 19.
+cases: devtools skips 67 (bmake's own tests, as on FreeBSD), and
+macOS skips 6 of archivers' cases. The aarch64 Fedora, AlmaLinux and
+Alpine hosts had no `shasum` (perl's Digest::SHA), so coreutils
+skips 63 more cases there; the first two also had no Test::More, so
+the perl tests of pax and growfs report one broken case instead of 6
+and 19. macOS builds more of miscutils and sysutils (the programs
+that need PAM's headers), so it has two more recorded cases, and
+builds nothing of ssh, for want of OpenSSL's headers.
 
 The failures of FreeBSD's tests are the host differences recorded
 in `notes/<group>-review.md`: FreeBSD's kernel, file systems and C
 library (makefs mounts its images, directory link counts, process
-timing, the locales a host has). Alpine has more failures in
-procutils, coreutils and textutils; they have not been looked into
-yet.
+timing, the locales a host has). Some come from the test host, not
+from the programs:
+
+- In the containers, renice's, lockf's and env's `equal` cases fail
+  (the container's limits on priorities and its process table).
+- On Alpine, pkill's and pgrep's tests start a symbolic link to
+  `/bin/sleep`, which is BusyBox there and takes the link's name for
+  an applet; most of procutils' failures are these. sh's fork and
+  `yes` cases read the host's ps, which is BusyBox's, and trap1
+  needs `/usr/bin/true`. cd2 fails because musl's getcwd(3) does not
+  return a path longer than `PATH_MAX`.
+- A test that needs a program of another group (zgrep's cases need
+  gzip, for one) passes only once that group is installed, which is
+  why every group is installed before the tests run.
 
 ## Per host
 

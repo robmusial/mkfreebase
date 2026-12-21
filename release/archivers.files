@@ -36,6 +36,7 @@ contrib/byacc/*
 contrib/byacc/test/*
 contrib/byacc/test/yacc/*
 contrib/bzip2/*
+contrib/flex/src/*
 contrib/libarchive/cat/*
 contrib/libarchive/cat/test/*
 contrib/libarchive/cpio/*
@@ -110,6 +111,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
 lib/libc/stdlib/*
@@ -125,6 +127,7 @@ lib/libmd/
 lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
+lib/libsys/*
 lib/libutil/*
 lib/libzstd/
 libexec/*
@@ -171,11 +174,14 @@ usr.bin/cmp/
 usr.bin/compress/
 usr.bin/cpio/
 usr.bin/find/
+usr.bin/fortune/*
+usr.bin/fortune/strfile/
 usr.bin/gencat/
 usr.bin/gh-bc/
 usr.bin/grep/
 usr.bin/gzip/
 usr.bin/jot/
+usr.bin/lex/
 usr.bin/lzmainfo/
 usr.bin/m4/
 usr.bin/mktemp/
@@ -185,6 +191,7 @@ usr.bin/sed/
 usr.bin/tar/
 usr.bin/tests/
 usr.bin/unzip/
+usr.bin/which/
 usr.bin/xargs/
 usr.bin/xinstall/
 usr.bin/xz/
@@ -193,3 +200,4 @@ usr.bin/yacc/
 usr.bin/zstd/
 usr.sbin/*
 usr.sbin/nmtree/
+usr.sbin/services_mkdb/

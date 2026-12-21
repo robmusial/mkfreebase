@@ -45,6 +45,7 @@ contrib/file/magic/*
 contrib/file/magic/Magdir/*
 contrib/file/src/*
 contrib/file/tests/*
+contrib/flex/src/*
 contrib/libc-pwcache/*
 contrib/libc-vis/*
 contrib/libedit/*
@@ -108,6 +109,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
 lib/libc/stdlib/*
@@ -125,6 +127,7 @@ lib/libmd/
 lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
+lib/libsys/*
 lib/libutil/*
 lib/libxo/libxo/
 lib/libzstd/
@@ -191,6 +194,7 @@ usr.bin/gh-bc/
 usr.bin/grep/
 usr.bin/jot/
 usr.bin/leave/
+usr.bin/lex/
 usr.bin/lock/
 usr.bin/lockf/
 usr.bin/logger/
@@ -222,3 +226,4 @@ usr.bin/xo/
 usr.bin/yacc/
 usr.sbin/*
 usr.sbin/nmtree/
+usr.sbin/services_mkdb/

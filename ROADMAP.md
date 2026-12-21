@@ -16,8 +16,8 @@ Each step ends with a condition that says when it is done.
   Enterprise Linux 10) and Alpine Linux 3.25 with musl
   (`notes/platforms.md`, except man(1)'s case on Alpine, which has
   no locale(1)). A cross build on x86_64 Fedora for aarch64 runs on
-  aarch64 Fedora. No macOS host has been available since revision
-  4, so the Phase 9 changes are untested on macOS.
+  aarch64 Fedora. macOS on aarch64 builds and passes as at revision
+  4 with the Phase 9 changes.
 - Twelve groups build from the FreeBSD 15.2 sources on Fedora and
   macOS and install below `$HOME/.local/mkfb`: coreutils, findutils,
   textutils, archivers, miscutils, devtools, editors, nettools,

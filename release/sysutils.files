@@ -36,6 +36,7 @@ contrib/byacc/*
 contrib/byacc/test/*
 contrib/byacc/test/yacc/*
 contrib/bzip2/*
+contrib/flex/src/*
 contrib/libc-pwcache/*
 contrib/libc-vis/*
 contrib/libdivsufsort/include/*
@@ -103,6 +104,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
 lib/libc/stdlib/*
@@ -119,6 +121,7 @@ lib/libnetbsd/
 lib/libopenbsd/
 lib/libregex/
 lib/libsbuf/
+lib/libsys/*
 lib/libufs/
 lib/libutil/*
 lib/libzstd/
@@ -190,10 +193,13 @@ usr.bin/cksum/*
 usr.bin/cmp/
 usr.bin/etdump/
 usr.bin/find/
+usr.bin/fortune/*
+usr.bin/fortune/strfile/
 usr.bin/gencat/
 usr.bin/gh-bc/
 usr.bin/grep/
 usr.bin/jot/
+usr.bin/lex/
 usr.bin/login/
 usr.bin/m4/
 usr.bin/mkimg/
@@ -206,6 +212,7 @@ usr.bin/sed/
 usr.bin/su/
 usr.bin/tests/
 usr.bin/vtfontcvt/
+usr.bin/which/
 usr.bin/xargs/
 usr.bin/xinstall/
 usr.bin/yacc/
