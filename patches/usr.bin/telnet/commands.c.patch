@@ -1,0 +1,14 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: contrib/telnet/telnet/commands.c
+Same license as the file it changes.
+
+telnet passes getnameinfo(3) the address length from the address's
+own sa_len, which Linux's struct sockaddr does not have.
+getaddrinfo(3) gives the same length in ai_addrlen on every system.
+
+--- a/contrib/telnet/telnet/commands.c
++++ b/contrib/telnet/telnet/commands.c
+@@ -2327,3 +2327,3 @@
+ 	if (doaddrlookup)
+-	    gni_err = getnameinfo(res->ai_addr, res->ai_addr->sa_len,
++	    gni_err = getnameinfo(res->ai_addr, res->ai_addrlen,
+ 				  _hostname, sizeof(_hostname) - 1, NULL, 0,

@@ -92,6 +92,54 @@ LDADD_fetch=	-lfetch ${_MKFB_LDADD_SSL} -lmd
 .if exists(${MKFB_STAGE}/usr/lib/libmagic.a)
 LDADD_magic=	-lmagic -lz
 .endif
+# FreeBSD's libmp (telnet's public key authentication) is static and
+# uses OpenSSL's BIGNUM functions.
+.if exists(${MKFB_STAGE}/usr/lib/libmp.a)
+LDADD_mp=	-lmp -lcrypto
+.endif
+# FreeBSD's libbsddialog is static and draws with ncurses.
+.if exists(${MKFB_STAGE}/usr/lib/libprivatebsddialog.a)
+LDADD_bsddialog=	-lprivatebsddialog ${LDADD_ncursesw} ${LDADD_tinfow}
+.endif
+# The ncurses programs (usr.bin/ncurses) use ncurses' internal
+# functions, so they link FreeBSD's own terminfo library, built static
+# in its object directory and not staged (mk/src.conf); the other
+# programs link the host's.
+.if ${RELDIR:U} == "usr.bin/ncurses"
+LDADD_tinfow=	${OBJTOP}/lib/ncurses/tinfo/libtinfow.a
+.endif
+# FreeBSD's libarchive (tar, cpio, unzip, bsdcat) is static: the
+# programs link its compression libraries, libmd, and OpenSSL's
+# libcrypto where the host has OpenSSL.  It is built without expat
+# (compat/override/lib/libarchive), so without bsdxml.
+.if exists(${MKFB_STAGE}/usr/lib/libarchive.a)
+LDADD_archive=	-larchive ${LDADD_z} ${LDADD_bz2} ${LDADD_lzma} ${LDADD_zstd}
+.if !defined(WITHOUT_OPENSSL)
+LDADD_archive+=	-lcrypto
+.endif
+LDADD_archive+=	-lmd
+.endif
+DPADD_bsdxml=
+LDADD_bsdxml=
+# FreeBSD's libldns (host, drill) is static and uses OpenSSL.
+.if exists(${MKFB_STAGE}/usr/lib/libprivateldns.a)
+LDADD_ldns=	-lprivateldns -lssl -lcrypto
+.endif
+# FreeBSD's libssh (OpenSSH) is static: the programs link the libraries
+# it uses, and on Linux libresolv, which has __b64_ntop and __b64_pton.
+.if exists(${MKFB_STAGE}/usr/lib/libprivatessh.a)
+LDADD_ssh=	-lprivatessh ${LDADD_ldns} -lcrypto ${LDADD_crypt} ${LDADD_z}
+.if ${.MAKE.OS} == "Linux"
+LDADD_ssh+=	-lresolv
+.endif
+.endif
+# Without PAM's headers (WITHOUT_PAM, from the feature tests) the
+# programs that need PAM are not built; the ones that use it for one
+# part only (telnet's SRA authentication) are built without that part
+# and link no PAM library.
+.if defined(WITHOUT_PAM)
+LDADD_pam=
+.endif
 # FreeBSD's libipsec is not built (nc is built without IPsec).
 DPADD_ipsec=
 LDADD_ipsec=

@@ -60,4 +60,44 @@ getauid(au_id_t *auid)
 	return (-1);
 }
 
+int
+setaudit(const struct auditinfo *ai)
+{
+
+	errno = ENOSYS;
+	return (-1);
+}
+
+int
+setaudit_addr(const struct auditinfo_addr *aia, int len)
+{
+
+	errno = ENOSYS;
+	return (-1);
+}
+
+int
+setauid(const au_id_t *auid)
+{
+
+	errno = ENOSYS;
+	return (-1);
+}
+
+int
+audit(const void *record, int len)
+{
+
+	errno = ENOSYS;
+	return (-1);
+}
+
+int
+auditon(int cmd, void *data, int len)
+{
+
+	errno = ENOSYS;
+	return (-1);
+}
+
 #endif /* __linux__ */

@@ -1,0 +1,24 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: lib/ncurses/tinfo/ncurses_cfg.h
+Same license as the file it changes.
+
+FreeBSD's terminfo library looks for terminal descriptions in
+FreeBSD's termcap file and database (TERMPATH) and in terminfo
+directories (TERMINFO, TERMINFO_DIRS).  Below an install root other
+than / FreeBSD's termcap (share/termcap) is below that root, and the
+host's terminfo directories, which a system without another userland
+does not have, are not read.  build.sh replaces @MKFB_ROOT@ with the
+install root, which is empty for /, where the paths are FreeBSD's
+again.
+
+--- a/lib/ncurses/tinfo/ncurses_cfg.h
++++ b/lib/ncurses/tinfo/ncurses_cfg.h
+@@ -73,6 +73,6 @@
+ #define USE_SYSMOUSE 1
+-#define TERMINFO_DIRS "/usr/share/terminfo:/usr/local/share/terminfo:/usr/local/share/site-terminfo"
+-#define TERMINFO "/usr/share/terminfo"
++#define TERMINFO_DIRS "@MKFB_ROOT@/usr/share/terminfo:@MKFB_ROOT@/usr/local/share/terminfo:@MKFB_ROOT@/usr/local/share/site-terminfo"
++#define TERMINFO "@MKFB_ROOT@/usr/share/terminfo"
+ #define HAVE_BIG_CORE 1
+-#define TERMPATH "/etc/termcap:/usr/share/misc/termcap"
++#define TERMPATH "@MKFB_ROOT@/etc/termcap:@MKFB_ROOT@/usr/share/misc/termcap"
+ #define USE_GETCAP 1

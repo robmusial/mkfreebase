@@ -59,9 +59,40 @@ STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR}
 .endif
 
 # A directory with patches (patches/${RELDIR}) builds the patched files
-# from its object directory; their own headers stay in .CURDIR.
+# from its object directory; their own headers stay in .CURDIR, or in
+# the source directory on .PATH that the patched file comes from
+# (contrib/telnet/telnet), whose headers it includes with quotes.
 .if exists(${MKFB_TOP}/patches/${RELDIR})
 CFLAGS+=	-I${.CURDIR}
+CFLAGS+=	-iquote ${.OBJDIR}
+CFLAGS+=	${.PATH:M/*:N${.CURDIR}:N${.OBJDIR}:S/^/-iquote /}
+.endif
+
+# OpenSSH (secure/): FreeBSD's config.h, patched to include
+# mkfb_openssh.h, which turns off what the host lacks.
+# FreeBSD's libbsm: OpenBSM's configure tests glibc's names for the
+# members of struct ipc_perm (contrib/openbsm/config/config.h has
+# FreeBSD's answers).
+.if ${_MKFB_RELDIR} == "lib/libbsm" && ${.MAKE.OS} == "Linux"
+CFLAGS+=	-DHAVE_IPC_PERM___KEY -DHAVE_IPC_PERM___SEQ
+.endif
+
+# OpenSSH's own files (pathnames.h) are below the install root: its
+# configuration and host keys (etc/ssh), the programs it runs, and
+# sshd's pid file (mkfb_openssh.h) and privilege separation directory.
+.if ${_MKFB_RELDIR:Msecure/*}
+CFLAGS+=	-I${MKFB_TOP}/compat/override/crypto/openssh
+.if ${MK_PAM} == "no"
+CFLAGS+=	-DMKFB_WITHOUT_PAM
+.endif
+CFLAGS+=	-DSSHDIR='"${MKFB_ROOT}/etc/ssh"'
+CFLAGS+=	-D_PATH_SSH_PROGRAM='"${MKFB_ROOT}/usr/bin/ssh"'
+.for _p _f in SSHD_SESSION sshd-session SSHD_AUTH sshd-auth \
+    SSH_KEY_SIGN ssh-keysign SSH_PKCS11_HELPER ssh-pkcs11-helper \
+    SSH_SK_HELPER ssh-sk-helper SFTP_SERVER sftp-server
+CFLAGS+=	-D_PATH_${_p}='"${MKFB_ROOT}/usr/libexec/${_f}"'
+.endfor
+CFLAGS+=	-D_PATH_PRIVSEP_CHROOT_DIR='"${MKFB_ROOT}/var/empty"'
 .endif
 
 # FreeBSD's tools/build (libegacy) is built as FreeBSD builds it, with
@@ -253,6 +284,29 @@ CFLAGS+=	-UIPSEC
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/nc_tcp.h
 .endif
 
+# dma: its configuration (/etc/dma) and its helper dma-mbox-create
+# (/usr/libexec) below the install root; Makefile.inc sets both on
+# the command line.  The aliases file and the spool are in dma.c
+# (patches/libexec/dma/dmagent).
+.if ${_MKFB_RELDIR:Mlibexec/dma/*}
+CFLAGS+=	-UCONF_PATH -DCONF_PATH='"${MKFB_ROOT}/etc/dma"'
+CFLAGS+=	-ULIBEXEC_PATH -DLIBEXEC_PATH='"${MKFB_ROOT}/usr/libexec"'
+.endif
+
+# telnet: as nc, no IPsec policy support off FreeBSD.  SRA
+# authentication (sra.c) checks passwords with PAM; on a host without
+# PAM's headers it is left out, as FreeBSD's options would leave out
+# the code that needs a missing library.
+.if ${_MKFB_RELDIR} == "usr.bin/telnet"
+CFLAGS+=	-UIPSEC
+.endif
+.if ${_MKFB_RELDIR} == "lib/libtelnet" || ${_MKFB_RELDIR} == "usr.bin/telnet"
+.if ${MK_PAM} == "no"
+SRCS:=		${SRCS:Nsra.c}
+CFLAGS+=	-USRA
+.endif
+.endif
+
 # OpenSSL's libraries for the programs that link the static libfetch
 # (mk/mkfb.libs.mk), unless the host has no OpenSSL (WITHOUT_OPENSSL).
 .if ${MK_OPENSSL:Uyes} != "no"
@@ -349,6 +403,11 @@ LDLIBS+=	-lmkfb -legacy
 # csh builds gethost with ${HOST_CC} and no libraries.
 .if ${_MKFB_RELDIR} == "bin/csh"
 HOST_CC=	sh ${MKFB_TOP}/mk/hostcc.sh ${CC}
+.endif
+# ncurses' tinfo builds make_keys and make_hash with ${CC} and
+# ${CFLAGS} and no libraries, and runs them to make its tables.
+.if ${_MKFB_RELDIR} == "lib/ncurses/tinfo"
+CC:=		sh ${MKFB_TOP}/mk/hostcc.sh ${CC}
 .endif
 
 # libmagic builds mkmagic, which compiles the magic database, from its

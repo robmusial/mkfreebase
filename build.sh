@@ -419,10 +419,11 @@ op_tools()
 	# FreeBSD's mktemp(1) and gencat(1), which the Makefiles of sh
 	# (mktemp -t) and bc (its UTF-8 catalogs) run, and sed(1), which
 	# share/mk's tap.test.mk runs without a script to copy a test
-	# (GNU sed then prints its usage), and jot(1), which
-	# usr.bin/mkimg/tests runs to make its data; the host's differ
+	# (GNU sed then prints its usage), jot(1), which
+	# usr.bin/mkimg/tests runs to make its data, and cap_mkdb(1),
+	# which share/termcap runs to make termcap.db; the host's differ
 	# or are missing.
-	for t in mktemp gencat sed jot; do
+	for t in mktemp gencat sed jot cap_mkdb; do
 		[ -x "$tooldir/bin/$t" ] && continue
 		note "FreeBSD's $t(1) for the build"
 		# Patched first: the group's build reuses these objects,
@@ -476,6 +477,21 @@ op_stage_base()
 		    "$stage/usr/include/casper/$h.h" ||
 		    die "cannot stage casper/$h.h"
 	done
+	# FreeBSD's BSM audit headers (include/Makefile installs sys/bsm
+	# as /usr/include/bsm), for FreeBSD's libbsm (OpenSSH's sshd).
+	# macOS has them; on Linux compat/include/linux/bsm/audit.h
+	# stands in for audit.h.
+	if [ "$tos" = Linux ]; then
+		for f in "$src"/sys/bsm/*.h; do
+			case ${f##*/} in
+			audit.h)	continue ;;
+			esac
+			[ -f "$stage/usr/include/bsm/${f##*/}" ] && continue
+			run mkdir -p "$stage/usr/include/bsm" &&
+			    run cp "$f" "$stage/usr/include/bsm/" ||
+			    die "cannot stage bsm/${f##*/}"
+		done
+	fi
 	note "stage: feature tests"
 	run sh "$top/compat/configure.sh" "${CC:-cc}" "$stage/usr/include/mkfb_config.h" ||
 	    die "feature tests failed"
@@ -553,7 +569,7 @@ patch_source()
 
 apply_patches()
 {
-	local d=$1 p f obj orig rp hdr= s
+	local d=$1 p f obj orig rp hdr= hdirs= s
 	[ -d "$top/patches/$d" ] || return 0
 	# A directory that builds its subdirectories (usr.sbin/cron,
 	# usr.sbin/lpr) has their patches in patches/dir/subdir.
@@ -567,10 +583,16 @@ apply_patches()
 	for p in "$top/patches/$d"/*.patch; do
 		[ -f "$p" ] || continue
 		f=$(basename "$p" .patch)
-		case $f in
-		*.h)	hdr=1 ;;
-		esac
 		orig=$(patch_source "$d" "$f")
+		case $f in
+		*.h)	hdr=1
+			# A header from a source directory on .PATH
+			# (crypto/openssh/config.h): that directory's
+			# files are copied too, so that its sources
+			# include the patched copy.
+			[ "${orig%/*}" = "$src/$d" ] ||
+			    hdirs="$hdirs ${orig%/*}" ;;
+		esac
 		if [ -f "$obj/$f" ] && [ ! "$p" -nt "$obj/$f" ] &&
 		    [ ! "$orig" -nt "$obj/$f" ]; then
 			continue
@@ -592,6 +614,16 @@ apply_patches()
 		    continue
 		run cp -p "$f" "$obj/${f##*/}" ||
 		    die "cannot copy $f into $obj"
+	done
+	for s in $hdirs; do
+		for f in "$s"/*.c "$s"/*.h; do
+			[ -f "$f" ] || continue
+			[ -f "$top/patches/$d/${f##*/}.patch" ] && continue
+			[ -f "$obj/${f##*/}" ] &&
+			    [ ! "$f" -nt "$obj/${f##*/}" ] && continue
+			run cp -p "$f" "$obj/${f##*/}" ||
+			    die "cannot copy $f into $obj"
+		done
 	done
 }
 

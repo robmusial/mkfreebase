@@ -37,6 +37,7 @@
 lib/libnetbsd
 lib/libopenbsd
 lib/libcalendar
+lib/libbsddialog	# for bsddialog
 lib/libmagic		# with FreeBSD's magic database, for file
 lib/libxo/libxo
 
@@ -45,6 +46,7 @@ bin/uuidgen
 sbin/rcorder
 usr.bin/alias		# the sh builtins as programs: cd, command and others
 usr.bin/banner
+usr.bin/bsddialog
 usr.bin/biff
 usr.bin/caesar		# rot13
 usr.bin/calendar

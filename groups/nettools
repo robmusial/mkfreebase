@@ -35,11 +35,18 @@
 # which reports failed requests to a blocklistd that FreeBSD has and
 # the hosts have not; without one it does nothing.
 #
-# nc and inetd are built without IPsec (nc's -e and -E options,
-# inetd's ipsec policies): FreeBSD's libipsec sets policies through
-# the kernel's PF_KEY interface (netipsec/, net/pfkeyv2.h), which the
-# hosts do not have.  inetd registers its RPC services with the
-# host's rpcbind, through libmkfb (compat/rpcb.c).
+# telnet is here (2026-12-20), with SRA authentication where the host
+# has PAM's headers; so are ldns's host and drill (owner, 2026-12-20;
+# left out before then as a large import), which need OpenSSL and are
+# left out on a host without its headers, as FreeBSD's
+# WITHOUT_OPENSSL build leaves them out.
+#
+# nc, telnet and inetd are built without IPsec (nc's -e and -E options,
+# telnet's and inetd's ipsec policies): FreeBSD's libipsec sets
+# policies through the kernel's PF_KEY interface (netipsec/,
+# net/pfkeyv2.h), which the hosts do not have.  inetd registers its
+# RPC services with the host's rpcbind, through libmkfb
+# (compat/rpcb.c).
 #
 # Left out (decided 2026-12-20): bootpd and bootpgw, which add entries
 # to the kernel's ARP table through FreeBSD's routing socket
@@ -50,6 +57,9 @@ lib/libsbuf
 lib/libfetch
 lib/libwrap
 lib/libblocklist
+lib/libmp		# for telnet
+lib/libtelnet
+lib/libldns		OPENSSL	# for host and drill
 
 libexec/fingerd
 libexec/tcpd
@@ -57,7 +67,10 @@ libexec/tftpd
 usr.bin/fetch
 usr.bin/finger
 usr.bin/ftp
+usr.bin/drill		OPENSSL
 usr.bin/getaddrinfo
+usr.bin/host		OPENSSL
+usr.bin/telnet
 usr.bin/nc
 usr.bin/tftp
 usr.bin/whois
