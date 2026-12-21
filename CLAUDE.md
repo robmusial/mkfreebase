@@ -69,10 +69,12 @@ These are decisions, not preferences:
   follow the same rule.
 - Versions follow FreeBSD's -RELEASE numbers, patch level included,
   so that it is always clear which FreeBSD release a package is.
-- Ports come last, as a nice-to-have: extending FreeBSD's ports to
-  work on other systems, the way pkgsrc does. Do not start on it
-  before the build infrastructure and the base groups (coreutils and
-  the rest) are done.
+- Ports are a nice-to-have: extending FreeBSD's ports to work on
+  other systems, the way pkgsrc does. They are Phase 7 of the
+  roadmap, after the base groups and before maintenance (Phase 8)
+  and more targets (Phase 9). Do not start on them before the build
+  infrastructure and the base groups (coreutils and the rest) are
+  done.
 - Keep "FreeBSD" out of the project's name and of any logo
   (trademark).
 

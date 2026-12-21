@@ -980,7 +980,7 @@ build infrastructure is kept here.
 - That the ports framework assumes FreeBSD (`OPSYS` and `OSVERSION`
   checks, base libraries, FreeBSD tool behaviour), has no bootstrap
   for other systems, and that DragonFly BSD needs a translation layer
-  for it (DeltaPorts). Roadmap step 30.
+  for it (DeltaPorts). Roadmap step 23.
 - That macOS's userland is derived from FreeBSD's, so that FreeBSD's
   programs behave much like the ones macOS users know.
 - The descriptions of chimerautils and lobase under "Prior art".

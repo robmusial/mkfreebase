@@ -210,7 +210,7 @@ machine=$(echo "$tline" | cut -f 4)
 machine_arch=$(echo "$tline" | cut -f 5)
 halias=$(find_target "$host" | cut -f 2 | cut -d , -f 1)
 if [ "$target" != "$host" ]; then
-	die "cross builds ($host to $target) are not implemented yet (roadmap step 23)"
+	die "cross builds ($host to $target) are not implemented yet (roadmap step 28)"
 fi
 
 case $root in

@@ -78,7 +78,7 @@ Targets are compiler triples with short aliases (`x86_64-linux-gnu`,
 alias `linux-amd64`; `aarch64-apple-darwin`, alias `darwin-arm64`
 and `macos-arm64`; and the other two combinations). Each gives
 FreeBSD's `MACHINE` and `MACHINE_ARCH`. Cross builds are refused for
-now (roadmap step 23).
+now (roadmap step 28).
 
 The object directory holds:
 
@@ -715,7 +715,7 @@ environments `pre-14.5` and `pre-15.2` hold the earlier systems. Its
 login shell is tcsh, so commands are sent to `sh` (`ssh freebsdvm0 sh
 -s`). It records the outputs of the project's cases and checks facts
 about FreeBSD's behaviour; nothing of mkfreebase is built on it yet
-(roadmap step 24).
+(roadmap step 29).
 
 The builds on the Mac are run with a plain `PATH`
 (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`), since

@@ -98,7 +98,7 @@ on it.
    Done 2026-12-19 by the owner's decision: FreeBSD has no adopted
    policy yet, the developer survey is enough for now, and nothing is
    sent to FreeBSD yet. Read the adopted policy before anything is
-   offered to FreeBSD (step 29).
+   offered to FreeBSD (step 27).
 
 ## Phase 1: decisions before code
 
@@ -112,7 +112,7 @@ on it.
    Done when: the design and its reasons are in `CONSIDERATIONS.md`.
    Done 2026-12-19: "Build design" in `CONSIDERATIONS.md`, with the
    details in `notes/build-design.md`. Cross builds are refused until
-   step 23.
+   step 28.
 7. **Package groups:** which programs form the coreutils equivalent,
    then the other groups.
    Done when: the coreutils group's program list is fixed.
@@ -253,41 +253,41 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     commutils, and revision 2 of every group. What each group leaves
     out, and why, is in its group file and in `CONSIDERATIONS.md`.
 
-## Phase 7: more targets
-
-Not before the two first targets work.
-
-23. **Cross builds:** build the programs for another system or CPU
-    with a cross compiler that is already installed.
-    Done when: `cat`, `ls` and `cp` built on x86_64 Linux run on
-    aarch64 Linux.
-24. **More systems and CPU architectures,** one at a time: Linux with
-    musl, FreeBSD itself as the control, Android (bionic; Termux as
-    the first packager), the other BSDs.
-25. **Windows** through mingw-w64, after the others are stable.
-
-## Phase 8: maintenance
-
-26. **Following FreeBSD:** a written procedure for moving the
-    submodule to a patch level and to a new -RELEASE, with the
-    patch-set size before and after as the measure of each move. With
-    the first new release, in 2027, the GPL code left in the base of
-    15.2 is cleaned up.
-27. **Continuous integration** on the supported hosts, using free
-    software services or self-hosted runners.
-28. **Packaging:** help Homebrew, Termux, pkgsrc and distributions
-    package the releases.
-29. **Working with FreeBSD:** report the portability problems found
-    in FreeBSD's sources and offer fixes, under FreeBSD's rules for
-    contributions (step 5), when the owner decides to.
-
-## Phase 9: ports
+## Phase 7: ports
 
 A later nice-to-have. Not before the build infrastructure and the
 base groups are done.
 
-30. **Extend FreeBSD's ports to other systems,** the way pkgsrc
+23. **Extend FreeBSD's ports to other systems,** the way pkgsrc
     works: what the ports framework assumes about FreeBSD, and what
     it would take to build ports with mkfreebase's userland on
     another host.
     Done when: the owner has decided whether and how to go on.
+
+## Phase 8: maintenance
+
+24. **Following FreeBSD:** a written procedure for moving the
+    submodule to a patch level and to a new -RELEASE, with the
+    patch-set size before and after as the measure of each move. With
+    the first new release, in 2027, the GPL code left in the base of
+    15.2 is cleaned up.
+25. **Continuous integration** on the supported hosts, using free
+    software services or self-hosted runners.
+26. **Packaging:** help Homebrew, Termux, pkgsrc and distributions
+    package the releases.
+27. **Working with FreeBSD:** report the portability problems found
+    in FreeBSD's sources and offer fixes, under FreeBSD's rules for
+    contributions (step 5), when the owner decides to.
+
+## Phase 9: more targets
+
+Not before the two first targets work.
+
+28. **Cross builds:** build the programs for another system or CPU
+    with a cross compiler that is already installed.
+    Done when: `cat`, `ls` and `cp` built on x86_64 Linux run on
+    aarch64 Linux.
+29. **More systems and CPU architectures,** one at a time: Linux with
+    musl, FreeBSD itself as the control, Android (bionic; Termux as
+    the first packager), the other BSDs.
+30. **Windows** through mingw-w64, after the others are stable.
