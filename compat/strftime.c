@@ -30,7 +30,9 @@
  * compat/include/linux/time.h).  For %+ FreeBSD takes the locale's
  * date_fmt; the GNU C library has it as _DATE_FMT, and the C locale's
  * is FreeBSD's "%a %b %e %H:%M:%S %Z %Y", which is used where the host
- * has none (musl).
+ * has none (musl).  musl's strftime(3) also lacks %k and %l, the hour
+ * on the 24-hour and the 12-hour clock padded with a space, which are
+ * put in here as text.
  */
 #ifdef __linux__
 
@@ -52,8 +54,16 @@ mkfb_strftime(char * __restrict s, size_t maxsize,
 	const char *p, *ins, *datefmt;
 	char *fmt, *q;
 	size_t len, n, rv;
+#ifndef __GLIBC__
+	char hour[3];
+	int h;
+#endif
 
-	if (strstr(format, "%+") == NULL && strstr(format, "%v") == NULL)
+	if (strstr(format, "%+") == NULL && strstr(format, "%v") == NULL
+#ifndef __GLIBC__
+	    && strstr(format, "%k") == NULL && strstr(format, "%l") == NULL
+#endif
+	    )
 		return (strftime(s, maxsize, format, tm));
 #ifdef _DATE_FMT
 	datefmt = nl_langinfo(_DATE_FMT);
@@ -78,6 +88,17 @@ mkfb_strftime(char * __restrict s, size_t maxsize,
 			ins = datefmt;
 		else if (p[0] == '%' && p[1] == 'v')
 			ins = "%e-%b-%Y";
+#ifndef __GLIBC__
+		else if (p[0] == '%' && (p[1] == 'k' || p[1] == 'l')) {
+			h = tm->tm_hour;
+			if (p[1] == 'l' && (h %= 12) == 0)
+				h = 12;
+			hour[0] = h < 10 ? ' ' : (char)('0' + h / 10);
+			hour[1] = (char)('0' + h % 10);
+			hour[2] = '\0';
+			ins = hour;
+		}
+#endif
 		if (ins != NULL) {
 			len = strlen(ins);
 			memcpy(q, ins, len);

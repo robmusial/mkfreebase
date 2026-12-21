@@ -33,11 +33,13 @@
  * fold, paste, sort, tr and others do so.  compat/wstdio.c implements
  * the wide-character stdio functions on top of the byte functions, so
  * that a stream stays byte-oriented and both kinds work, as on FreeBSD.
+ * They are used with musl too, whose wide-character stdio reads the
+ * bytes 0x80 to 0xff of the C locale as other characters than
+ * FreeBSD's (compat/c_locale.c).
  */
 #include_next <wchar.h>
 
-#if !defined(_MKFB_LINUX_WCHAR_H_) && !defined(MKFB_WCHAR_REAL) && \
-    defined(__GLIBC__)
+#if !defined(_MKFB_LINUX_WCHAR_H_) && !defined(MKFB_WCHAR_REAL)
 #define	_MKFB_LINUX_WCHAR_H_
 
 #include <sys/cdefs.h>
@@ -99,25 +101,11 @@ __END_DECLS
 #endif
 
 /*
- * fgetwln(3) on a C library other than GNU's (musl): libegacy has
- * libbsd's copy; FreeBSD's cross-build <stdio.h> declares it only
- * when <wchar.h> was read first.
- */
-#if !defined(__GLIBC__) && !defined(__cplusplus) && \
-    !defined(_MKFB_LINUX_WCHAR_FGETWLN_)
-#define	_MKFB_LINUX_WCHAR_FGETWLN_
-#include <stdio.h>
-__BEGIN_DECLS
-wchar_t	*fgetwln(FILE * __restrict, size_t * __restrict);
-__END_DECLS
-#endif
-
-/*
  * The multibyte conversions of FreeBSD's C locale, in which every
  * byte is a character (compat/c_locale.c).
  */
 #if !defined(_MKFB_LINUX_WCHAR_MB_H_) && !defined(MKFB_MB_REAL) && \
-    !defined(__cplusplus) && defined(__GLIBC__)
+    !defined(__cplusplus)
 #define	_MKFB_LINUX_WCHAR_MB_H_
 __BEGIN_DECLS
 size_t	mkfb_mbrlen(const char * __restrict, size_t, mbstate_t * __restrict);
@@ -153,4 +141,13 @@ __END_DECLS
 #define	wcsrtombs	mkfb_wcsrtombs
 #define	btowc		mkfb_btowc
 #define	wctob		mkfb_wctob
+#endif
+
+/*
+ * musl's <wchar.h> declares the character class functions as well;
+ * FreeBSD's C locale classes of compat/include/linux/wctype.h apply
+ * to a source that includes only <wchar.h>.
+ */
+#if !defined(__GLIBC__) && !defined(__cplusplus) && !defined(MKFB_MB_REAL)
+#include <wctype.h>
 #endif

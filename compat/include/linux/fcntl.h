@@ -45,6 +45,8 @@
 #ifndef _MKFB_LINUX_FCNTL_H_
 #define	_MKFB_LINUX_FCNTL_H_
 
+#include <sys/cdefs.h>
+
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -82,12 +84,14 @@
 #define	AT_RESOLVE_BENEATH	0x40000000	/* not a flag of Linux's */
 #endif
 
+__BEGIN_DECLS
 int	mkfb_openat(int, const char *, int, ...);
 int	mkfb_open(const char *, int, ...);
 int	mkfb_unlinkat(int, const char *, int);
 int	mkfb_fchmodat(int, const char *, mode_t, int);
 int	mkfb_fchownat(int, const char *, uid_t, gid_t, int);
 int	mkfb_utimensat(int, const char *, const struct timespec *, int);
+__END_DECLS
 
 #define	openat		mkfb_openat
 /*

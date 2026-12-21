@@ -26,8 +26,10 @@
  */
 
 /*
- * Wide-character stdio on byte-oriented streams, for the GNU C library
- * (see compat/include/linux/wchar.h).  Characters are converted with
+ * Wide-character stdio on byte-oriented streams, for the C libraries of
+ * Linux (see compat/include/linux/wchar.h): the GNU C library, and
+ * musl, whose own reads the bytes 0x80 to 0xff of the C locale as
+ * other wide characters than FreeBSD's (compat/c_locale.c).  Characters are converted with
  * mbrtowc(3) and wcrtomb(3) in the current locale.  As in FreeBSD's
  * C library, an invalid or incomplete sequence makes fgetwc(3) return
  * WEOF with errno set to EILSEQ and the stream's error indicator set,
@@ -36,13 +38,14 @@
 #define	MKFB_WCHAR_REAL
 #include <errno.h>
 #include <limits.h>
+#include <locale.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
 
-#ifdef __GLIBC__
+#ifdef __linux__
 
 wint_t	mkfb_fgetwc(FILE *);
 wchar_t	*mkfb_fgetws(wchar_t * __restrict, int, FILE * __restrict);
@@ -60,11 +63,21 @@ int	mkfb_wprintf(const wchar_t * __restrict, ...);
 /* The largest result of one wide printf call, in wide characters. */
 #define	WPRINTF_MAX	(1024 * 1024)
 
+/*
+ * The stream's error indicator is set through the GNU C library's
+ * FILE.  musl's FILE is opaque and has no interface that sets it, so
+ * there only errno tells of an invalid sequence, which a byte-based
+ * C locale never has.
+ */
 static void
 seterr(FILE *fp)
 {
 
+#ifdef __GLIBC__
 	fp->_flags |= _IO_ERR_SEEN;
+#else
+	(void)fp;
+#endif
 	errno = EILSEQ;
 }
 
@@ -198,11 +211,32 @@ mkfb_vfwprintf(FILE * __restrict fp, const wchar_t * __restrict fmt,
 	size_t size;
 	int n;
 
+#ifndef __GLIBC__
+	/*
+	 * musl's vswprintf(3) passes the characters through multibyte
+	 * conversion, which in its C locale fails for the wide characters
+	 * 0x80 to 0xff that FreeBSD's C locale has.  In a single-byte
+	 * locale the call is made with LC_CTYPE set to C.UTF-8, which
+	 * converts every character; the other categories are kept.
+	 */
+	locale_t base, wloc, oloc;
+
+	wloc = oloc = (locale_t)0;
+	if (MB_CUR_MAX == 1 &&
+	    (base = duplocale(LC_GLOBAL_LOCALE)) != (locale_t)0) {
+		if ((wloc = newlocale(LC_CTYPE_MASK, "C.UTF-8", base)) ==
+		    (locale_t)0)
+			freelocale(base);
+		else
+			oloc = uselocale(wloc);
+	}
+#endif
 	buf = NULL;
 	for (size = 256;; size *= 2) {
 		if ((nbuf = realloc(buf, size * sizeof(*buf))) == NULL) {
 			free(buf);
-			return (-1);
+			n = -1;
+			goto out;
 		}
 		buf = nbuf;
 		va_copy(aq, ap);
@@ -213,13 +247,33 @@ mkfb_vfwprintf(FILE * __restrict fp, const wchar_t * __restrict fmt,
 		/* vswprintf(3) cannot tell a short buffer from an error. */
 		if (size >= WPRINTF_MAX) {
 			free(buf);
-			seterr(fp);
-			return (-1);
+			buf = NULL;
+			n = -1;
+			break;
 		}
+	}
+#ifndef __GLIBC__
+	if (wloc != (locale_t)0) {
+		(void)uselocale(oloc);
+		freelocale(wloc);
+	}
+#endif
+	if (buf == NULL) {
+		if (n == -1)
+			seterr(fp);
+		return (n);
 	}
 	if (mkfb_fputws(buf, fp) != 0)
 		n = -1;
 	free(buf);
+	return (n);
+out:
+#ifndef __GLIBC__
+	if (wloc != (locale_t)0) {
+		(void)uselocale(oloc);
+		freelocale(wloc);
+	}
+#endif
 	return (n);
 }
 
@@ -254,10 +308,10 @@ mkfb_wprintf(const wchar_t * __restrict fmt, ...)
 	return (n);
 }
 
-#endif /* __GLIBC__ */
+#endif /* __linux__ */
 
-#if defined(__GLIBC__) || defined(__APPLE__)
-#ifdef __GLIBC__
+#if defined(__linux__) || defined(__APPLE__)
+#ifdef __linux__
 #define	FGETWLN	fgetwln
 #define	GETWC	mkfb_fgetwc
 #else
@@ -304,4 +358,4 @@ FGETWLN(FILE * __restrict fp, size_t * __restrict lenp)
 		return (NULL);
 	return (buf);
 }
-#endif /* __GLIBC__ || __APPLE__ */
+#endif /* __linux__ || __APPLE__ */

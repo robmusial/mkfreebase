@@ -46,11 +46,15 @@ int	b64_pton(char const *, unsigned char *, size_t);
 __END_DECLS
 #endif
 
-/* FreeBSD's names for the same functions (OpenSSH). */
-#ifndef __b64_ntop
+/*
+ * FreeBSD's names for the same functions (OpenSSH), where the C
+ * library does not map one name to the other already (the GNU C
+ * library defines b64_ntop as __b64_ntop).
+ */
+#if !defined(b64_ntop) && !defined(__b64_ntop)
 #define	__b64_ntop	b64_ntop
 #endif
-#ifndef __b64_pton
+#if !defined(b64_pton) && !defined(__b64_pton)
 #define	__b64_pton	b64_pton
 #endif
 

@@ -37,6 +37,14 @@
  * ASCII these functions behave as FreeBSD's "NONE"; in any other
  * locale they are the GNU C library's (compat/include/linux/wchar.h
  * and stdlib.h).
+ *
+ * musl's C locale is byte-based as well, but reads the bytes 0x80 to
+ * 0xff as the wide characters 0xdf80 to 0xdfff, and classes and
+ * changes the case of the wide characters 0x80 to 0xff as Unicode
+ * does.  The same conversions are used with musl, whose C locale's
+ * character set is "ASCII", and so are the character classes of
+ * FreeBSD's C locale: none for 0x80 to 0xff, and no case change
+ * (compat/include/linux/wctype.h).
  */
 #define	MKFB_MB_REAL
 #include <errno.h>
@@ -47,8 +55,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include <wctype.h>
 
-#ifdef __GLIBC__
+#ifdef __linux__
 
 size_t	mkfb_mbrlen(const char * __restrict, size_t, mbstate_t * __restrict);
 size_t	mkfb_mbrtowc(wchar_t * __restrict, const char * __restrict, size_t,
@@ -70,14 +79,16 @@ int	mkfb_wctomb(char *, wchar_t);
 wint_t	mkfb_btowc(int);
 int	mkfb_wctob(wint_t);
 
-/* Whether the current locale is the GNU C library's ASCII one. */
+/* Whether the current locale is the C library's ASCII one. */
 static int
 bytes_locale(void)
 {
+	const char *cs;
 
 	if (MB_CUR_MAX != 1)
 		return (0);
-	return (strcmp(nl_langinfo(CODESET), "ANSI_X3.4-1968") == 0);
+	cs = nl_langinfo(CODESET);
+	return (strcmp(cs, "ANSI_X3.4-1968") == 0 || strcmp(cs, "ASCII") == 0);
 }
 
 size_t
@@ -287,4 +298,61 @@ mkfb_wctob(wint_t wc)
 	return ((int)wc);
 }
 
-#endif /* __GLIBC__ */
+#ifndef __GLIBC__
+/* FreeBSD's C locale classes the characters 0x80 to 0xff as nothing. */
+static int
+high_byte(wint_t wc)
+{
+
+	return (wc >= 0x80 && wc <= UCHAR_MAX && bytes_locale());
+}
+
+#define	MKFB_ISW(name)							\
+int	mkfb_##name(wint_t);						\
+int									\
+mkfb_##name(wint_t wc)							\
+{									\
+									\
+	return (high_byte(wc) ? 0 : name(wc));				\
+}
+
+MKFB_ISW(iswalnum)
+MKFB_ISW(iswalpha)
+MKFB_ISW(iswblank)
+MKFB_ISW(iswcntrl)
+MKFB_ISW(iswdigit)
+MKFB_ISW(iswgraph)
+MKFB_ISW(iswlower)
+MKFB_ISW(iswprint)
+MKFB_ISW(iswpunct)
+MKFB_ISW(iswspace)
+MKFB_ISW(iswupper)
+MKFB_ISW(iswxdigit)
+
+int	mkfb_iswctype(wint_t, wctype_t);
+wint_t	mkfb_towlower(wint_t);
+wint_t	mkfb_towupper(wint_t);
+
+int
+mkfb_iswctype(wint_t wc, wctype_t desc)
+{
+
+	return (high_byte(wc) ? 0 : iswctype(wc, desc));
+}
+
+wint_t
+mkfb_towlower(wint_t wc)
+{
+
+	return (high_byte(wc) ? wc : towlower(wc));
+}
+
+wint_t
+mkfb_towupper(wint_t wc)
+{
+
+	return (high_byte(wc) ? wc : towupper(wc));
+}
+#endif /* !__GLIBC__ */
+
+#endif /* __linux__ */

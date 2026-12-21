@@ -1,0 +1,30 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/hexdump/parse.c
+Same license as the file it changes.
+
+hexdump (and od, which is hexdump) builds printf(3) formats with the
+BSD length modifier q for the quad_t values display.c passes.  musl's
+printf(3) does not know q and prints nothing for such a conversion,
+so od lost its offsets and its integer columns there.  C99's j
+(intmax_t) is used instead; intmax_t and quad_t are both 64 bits on
+every target, so the output is the same where q is known.
+
+--- a/usr.bin/hexdump/parse.c
++++ b/usr.bin/hexdump/parse.c
+@@ -284,7 +284,7 @@
+ 				pr->flags = F_UINT;
+ isint:				cs[2] = '\0';
+ 				cs[1] = cs[0];
+-				cs[0] = 'q';
++				cs[0] = 'j';
+ 				switch(fu->bcnt) {
+ 				case 0: case 4:
+ 					pr->bcnt = 4;
+@@ -349,7 +349,7 @@
+ 					++p2;
+ 					switch(p1[2]) {
+ 					case 'd': case 'o': case'x':
+-						cs[0] = 'q';
++						cs[0] = 'j';
+ 						cs[1] = p1[2];
+ 						cs[2] = '\0';
+ 						break;

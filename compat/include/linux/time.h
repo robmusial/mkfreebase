@@ -49,4 +49,13 @@ __END_DECLS
 #define	strftime	mkfb_strftime
 #endif
 
+/* FreeBSD's %s on musl (compat/strptime.c). */
+#if !defined(__GLIBC__) && !defined(__cplusplus)
+__BEGIN_DECLS
+char	*mkfb_strptime(const char * __restrict, const char * __restrict,
+	    struct tm * __restrict);
+__END_DECLS
+#define	strptime	mkfb_strptime
+#endif
+
 #endif

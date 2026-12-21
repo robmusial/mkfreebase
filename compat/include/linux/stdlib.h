@@ -102,7 +102,7 @@ __END_DECLS
  * byte is a character (compat/c_locale.c).
  */
 #if !defined(_MKFB_LINUX_STDLIB_MB_H_) && !defined(MKFB_MB_REAL) && \
-    !defined(__cplusplus) && defined(__GLIBC__)
+    !defined(__cplusplus)
 #define	_MKFB_LINUX_STDLIB_MB_H_
 __BEGIN_DECLS
 int	mkfb_mblen(const char *, size_t);
