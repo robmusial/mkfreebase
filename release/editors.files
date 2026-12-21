@@ -45,6 +45,7 @@ contrib/libedit/readline/*
 contrib/mandoc/*
 contrib/mknod/*
 contrib/mtree/*
+contrib/ncurses/dist.mk
 contrib/ncurses/include/*
 contrib/ncurses/man/*
 contrib/ncurses/misc/*

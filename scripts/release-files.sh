@@ -93,6 +93,11 @@ tmp=$tmpdir/f
 	# The directories built, with their tests.
 	for d in "$@"; do
 		echo "$d/"
+		# A file that a Makefile reads with a command while it is
+		# parsed ("!="), which none of the records below shows.
+		case $d in
+		lib/ncurses/*)	echo contrib/ncurses/dist.mk ;;
+		esac
 	done
 } > "$tmp.fixed"
 
