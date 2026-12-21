@@ -15,7 +15,7 @@ changes. Longer study notes and data are in `notes/`:
 
 ## Goals
 
-As the owner stated them on 2026-12-19:
+Set on 2026-12-19:
 
 - The FreeBSD userland, on multiple operating systems, on multiple
   CPU architectures, packaged like the GNU tools.
@@ -23,13 +23,12 @@ As the owner stated them on 2026-12-19:
   has (`build.sh`), made for FreeBSD's sources.
 - As little as possible is modified.
 - The toolchain (LLVM, clang, binutils) is not touched: it is tied to
-  the system, while the project is aimed at installs without root
-  ("for now, there is wiggle room"), and its upstreams already
-  provide packages.
+  the system, while the project is aimed first at installs without
+  root, and its upstreams already provide packages.
 - Later, as a nice-to-have: extend FreeBSD's ports to be more like
   pkgsrc, that is, usable on other systems.
-- The owner hopes that the upstream will like the project and help
-  with it, or at least that its developers contribute informally.
+- The work stays in a state that FreeBSD's developers could use and
+  contribute to.
 
 ## Decisions (2026-12-19)
 
@@ -65,9 +64,9 @@ As the owner stated them on 2026-12-19:
 - **Change as little as possible: the build uses FreeBSD's own
   `share/mk`.** FreeBSD's per-program Makefiles (`PROG=`, `SRCS=`,
   `LIBADD=`) build unchanged under bmake, with FreeBSD's `share/mk`
-  as it is. The owner finds it the cleaner base and wants as little
-  modified as possible. What the project adds goes in files of its
-  own; how they hook into `share/mk` is part of roadmap step 6.
+  as it is: it is the cleaner base, and as little as possible is
+  modified. What the project adds goes in files of its own; how they
+  hook into `share/mk` is part of roadmap step 6.
 - **The build infrastructure is modelled on NetBSD's `build.sh`:**
   one entry point that bootstraps bmake, builds the compatibility
   library, and builds the programs for the host or for another
@@ -99,7 +98,7 @@ As the owner stated them on 2026-12-19:
 - **The toolchain is out of scope:** LLVM, clang, lld, lldb and the
   binutils replacements (LLVM's or elftoolchain's).
 - **First targets: Fedora Linux on x86_64 and macOS on aarch64**
-  (Apple Silicon), the owner's two machines. No other target is
+  (Apple Silicon), the two development machines. No other target is
   added until those two work. Candidates after that: Linux with
   musl, FreeBSD itself (where the native build is the control for
   the others), Android, other CPU architectures, the other BSDs.
@@ -122,7 +121,7 @@ As the owner stated them on 2026-12-19:
 - **Licenses: match FreeBSD's release.** The aim is a userland under
   permissive licenses, and the project's own code is BSD 2-clause.
   For 15.2, though, the project matches what FreeBSD 15.2-RELEASE
-  has (the owner's decision): where FreeBSD's default build has GPL
+  has: where FreeBSD's default build has GPL
   code, it is built as FreeBSD builds it (GNU diff3; `MK_GNU_DIFF`
   defaults to `yes`); where FreeBSD's base lacks a tool, it stays
   missing. Programs are not swapped for license reasons, so
@@ -147,8 +146,8 @@ As the owner stated them on 2026-12-19:
   - the names of the copyright holders are not used to endorse
     mkfreebase.
 
-  The owner accepted the Caldera license, and the same for the
-  BSD-4-Clause files, on 2026-12-19.
+  The Caldera license was accepted on 2026-12-19, and the
+  BSD-4-Clause files with it.
 - **What FreeBSD's base does not have is left to the host,** for
   example rcs, cvs, texinfo, groff and the gettext tools.
 - **Ports come last, as a nice-to-have:** extend FreeBSD's ports so
@@ -171,8 +170,8 @@ As the owner stated them on 2026-12-19:
   FreeBSD's does, so that the submodule is possible. NetBSD's
   sources, the model for the build entry point, are not in git; a
   script fetches and verifies them (`reference/README`).
-- **Bug for bug compatible with FreeBSD's release** (the owner,
-  2026-12-19, after the model of CentOS and RHEL): every program
+- **Bug for bug compatible with FreeBSD's release** (2026-12-19,
+  after the model of CentOS and RHEL): every program
   behaves as it does on FreeBSD, bugs included. A bug that shows on
   FreeBSD is shipped as it is. A bug that FreeBSD's libc or kernel
   hides but a host exposes (`jot`, `notes/freebsd-cross-build.md`,
@@ -184,11 +183,11 @@ As the owner stated them on 2026-12-19:
   ee, mandoc, libxo, file, tnftp, netcat, bzip2, xz, unifdef, vis and
   unvis, and ts are included; bsddialog and telnet are included in a
   later group; ldns (drill, host), ncurses and the zstd command are
-  left out. tcsh was left out too; the owner included it on
-  2026-12-20 for compatibility, as FreeBSD's csh and its former
+  left out. tcsh was left out too and included on 2026-12-20 for
+  compatibility, as FreeBSD's csh and its former
   default shell for root (coreutils group). The list with sizes and
   licenses is in `notes/userland.md`.
-- **A userland that stands alone (owner, 2026-12-20):** mkfreebase
+- **A userland that stands alone (2026-12-20):** mkfreebase
   should be able to be dropped on a system with no other userland,
   as BusyBox can, and give a productive system. The import rule in
   CLAUDE.md changed with it: imports that provide FreeBSD commands
@@ -201,21 +200,21 @@ As the owner stated them on 2026-12-19:
   the roadmap, to be decided later.
 - **Libraries the hosts also have** (ncurses, libedit, OpenSSL,
   liblzma, zlib, bzip2, libm, libcrypt and others) are linked from the
-  host for now (the owner, 2026-12-19). A library is revisited if a
+  host for now (2026-12-19). A library is revisited if a
   program does not work correctly with the host's copy.
 - **The entry point is a POSIX sh script that may use `local`**, as
-  NetBSD's `build.sh` does (the owner, 2026-12-19). It checks its
+  NetBSD's `build.sh` does (2026-12-19). It checks its
   shell at start and re-runs itself under another shell when needed.
 - **The compatibility library's feature tests are a sh script** that
-  compiles and links small tests with the target compiler (the
-  owner, 2026-12-19), in place of FreeBSD's `grep` of the host's
-  headers. No autoconf.
-- **Include as much of the userland as possible** (the owner,
-  2026-12-19), without the toolchain and without anything already
-  ruled out. The programs first judged unclear (`ps`, `pkill`, `top`,
-  `w`, `su`, `getfacl` and the others in `notes/userland.md`) are
-  classed portable.
-- **Installs without root** (the owner, 2026-12-19): by default,
+  compiles and links small tests with the target compiler
+  (2026-12-19), in place of FreeBSD's `grep` of the host's headers.
+  No autoconf.
+- **Include as much of the userland as possible** (2026-12-19),
+  without the toolchain and without anything already ruled out. The
+  programs first judged unclear (`ps`, `pkill`, `top`, `w`, `su`,
+  `getfacl` and the others in `notes/userland.md`) are classed
+  portable.
+- **Installs without root** (2026-12-19): by default,
   files are installed with the ownership of the user who runs the
   install (FreeBSD's `INSTALL_AS_USER`) and no METALOG. An option
   (`-U`, as in NetBSD's `build.sh`) also writes a METALOG with the
@@ -223,7 +222,7 @@ As the owner stated them on 2026-12-19:
   `NO_ROOT`). Run as root, files get FreeBSD's real ownership;
   FreeBSD's group `wheel` is mapped to group 0 on Linux, which has
   no `wheel` group.
-- **The entry point's interface** (the owner, 2026-12-19):
+- **The entry point's interface** (2026-12-19):
   - targets are named by the compiler's target triple
     (`x86_64-linux-gnu`, `aarch64-apple-darwin`), with short aliases
     in a table (`linux-amd64`, `darwin-arm64`), as NetBSD's
@@ -233,8 +232,8 @@ As the owner stated them on 2026-12-19:
     `-Z`), parsed with `getopts`, and `-p` for the install root;
   - the default object directory is `obj/<host>-<target>` in the
     checkout, ignored by git; `-M` puts it anywhere else.
-- **Phase 5 decisions** (the owner, 2026-12-19, on the open
-  questions after Phase 4):
+- **Phase 5 decisions** (2026-12-19, on the open questions after
+  Phase 4):
   - the approach is confirmed: Phase 5 goes on from the review of
     step 17 (`notes/coreutils-review.md`);
   - **tools for the tests:** FreeBSD's own programs that the tests
@@ -242,7 +241,7 @@ As the owner stated them on 2026-12-19:
     installed below the test root only, and the tests run with
     FreeBSD's sh (`ATF_SHELL`, and for TAP and plain scripts with
     `#!/bin/sh`);
-  - **stty on Linux** (left to Claude's judgement): the
+  - **stty on Linux:** the
     compatibility headers give FreeBSD's `CCTS_OFLOW` the value of
     Linux's `CRTSCTS` and `CRTS_IFLOW` a value of its own, which
     libmkfb's `tcsetattr` folds into `CRTSCTS` and `tcgetattr`
@@ -264,8 +263,8 @@ As the owner stated them on 2026-12-19:
     `lib/libc/gen/errlst.c`) and its own `strerror`, `strerror_r`,
     `perror` and err(3) family; an errno that FreeBSD does not have
     keeps the host's message.
-  - **stdbuf is in the first coreutils release** (the owner,
-    2026-12-19, reversing Claude's proposal to leave it out). Its
+  - **stdbuf is in the first coreutils release** (2026-12-19; an
+    earlier proposal left it out). Its
     library, `lib/libstdbuf`, is the one FreeBSD library built shared
     and installed below the install root (`usr/lib/libstdbuf.so.1`,
     FreeBSD's layout), since stdbuf preloads it into the command it
@@ -277,25 +276,16 @@ As the owner stated them on 2026-12-19:
     removes that variable for Apple's own programs (`/bin`,
     `/usr/bin`), so stdbuf changes the buffering of other programs
     only.
-  - **Release signing key** (the owner, 2026-12-19): releases are
-    signed with a key made for the purpose, not with a hardware
-    token (the owner revoked the token's keys). It is an ed25519
-    signing key without a passphrase, "Rob Musial (mkfreebase
-    release signing) <rob@musials.net>", fingerprint
+  - **Release signing key** (2026-12-19): releases are signed with
+    a key made for the purpose, an ed25519 signing key, "Rob Musial
+    (mkfreebase release signing)", fingerprint
     `777471B00DFAFC82DEE7BA654F37E16CE9DAD4D1`, expiring
-    2028-12-19, on the Fedora workstation only. Its public key is
-    `release/signing-key.asc`. Without a passphrase, anyone who can
-    read the owner's `~/.gnupg` on that machine can sign as it.
-  - **Releases are published on GitHub Releases** (the owner,
-    2026-12-19): one release per group and version, tagged
-    `<group>-<version>` (`coreutils-15.2`; the form proposed by Claude
-    and confirmed by the owner on 2026-12-19) at the commit the
-    tarball was made from, with the tarball, the checksum file and
-    the two signatures as assets.
-- **Phase 6 choices** (Claude, 2026-12-19 and 2026-12-20, under the
-  owner's instruction to start Phase 6; on 2026-12-20 the owner left
-  the open considerations to Claude's judgement, so these stand
-  until the owner changes them):
+    2028-12-19. Its public key is `release/signing-key.asc`.
+  - **Releases are published on GitHub Releases** (2026-12-19): one
+    release per group and version, tagged `<group>-<version>`
+    (`coreutils-15.2`) at the commit the tarball was made from, with
+    the tarball, the checksum file and the two signatures as assets.
+- **Phase 6 choices** (2026-12-19 and 2026-12-20):
   - **the findutils group** is find, xargs, locate with its helpers
     and scripts (updatedb), and lsvfs, which updatedb runs to choose
     the file systems it indexes (`groups/findutils`);
@@ -487,10 +477,8 @@ As the owner stated them on 2026-12-19:
   cron, atrun, su, login and passwd (sysutils) are marked: they build
   on macOS, and on Fedora once pam-devel is installed. The build does
   not require pam-devel.
-- **Choices for a userland that stands alone** (Claude, 2026-12-20,
-  under the owner's instruction to do groups 2 and 3, OpenSSH, the
-  UFS tools, the process tools, the locale tools, the account tools
-  and the network-state tools with Claude's judgement):
+- **Choices for a userland that stands alone** (2026-12-20 and
+  2026-12-21):
   - **OpenSSH** (the ssh group) is built with FreeBSD's `config.h`,
     patched to include `compat/override/crypto/openssh/mkfb_openssh.h`,
     which turns off what the host lacks. Its configuration, host keys
@@ -551,10 +539,10 @@ As the owner stated them on 2026-12-19:
       `iconvlist`) and on its replacement of characters it cannot
       convert. Shipping FreeBSD's locale data below the install root
       would not change what the host's C library does.
-    - the network-state tools netstat and sockstat (the owner had
-      chosen them for this round): they read FreeBSD's kernel
-      network state (the protocol control block lists in FreeBSD's
-      structures, about forty statistics, FreeBSD's netlink routes,
+    - the network-state tools netstat and sockstat: they read
+      FreeBSD's kernel network state (the protocol control block
+      lists in FreeBSD's structures, about forty statistics,
+      FreeBSD's netlink routes,
       memstat, kernel symbols through libkvm). Emulating that from
       `/proc/net` and macOS's own structures is a compatibility layer
       the size of netstat.
@@ -593,8 +581,7 @@ As the owner stated them on 2026-12-19:
 
 The design as built in Phases 1 to 4; the details and the reasons
 are in `notes/build-design.md`, the results in
-`notes/coreutils-review.md`. Choices made under the owner's
-instruction of 2026-12-19 to go on by recommendation:
+`notes/coreutils-review.md`.
 
 - **One entry point, `build.sh`,** with operations (`tools`,
   `stage`, `build`, `install`, `tests`, `test`, `check-patches` and
@@ -644,15 +631,12 @@ instruction of 2026-12-19 to go on by recommendation:
 - **stty was left out on Linux** in Phase 4, until its flow-control
   flags had a mapping. It builds since Phase 5 (see "Phase 5
   decisions").
-- **The Mac's checkout** is a git repository the workstation pushes
-  to over ssh, because the GitHub repository is private.
 
 ## Install layout and versioning
 
-The owner asked for a recommendation and answered it on 2026-12-19
-with two choices: the default install root is `$HOME/.local/mkfb`,
-and FreeBSD's patch levels are followed. Points 3, 4 and 6 are
-Claude's design notes for roadmap steps 6 and 8.
+Decided on 2026-12-19: the default install root is
+`$HOME/.local/mkfb`, and FreeBSD's patch levels are followed. Points
+3, 4 and 6 are design notes for roadmap steps 6 and 8.
 
 1. **One setting, the install root.** Everything is installed below
    it exactly where FreeBSD's Makefiles put it: `bin/`, `sbin/`,
@@ -694,7 +678,7 @@ Claude's design notes for roadmap steps 6 and 8.
    starts again when the FreeBSD version or patch level changes. A
    version has no hyphen because `pkg` and similar tools take the
    last hyphen in a package name as the start of the version.
-   Decided by the owner on 2026-12-19. Checked 2026-12-20 with
+   Decided on 2026-12-19. Checked 2026-12-20 with
    `pkg version -t` (pkg 2.9.2 on 15.2-RELEASE): `15.2` < `15.2_1`
    < `15.2_9` < `15.2p1` < `15.2p1_1` < `15.2p2` < `15.2p10` <
    `15.3`, the order upgrades need.
@@ -729,15 +713,13 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 - **The risk:** the adopted policy may reject LLM-generated code.
   mkfreebase would then remain a separate downstream project, and
   anything offered to FreeBSD would have to be written by a person.
-  The owner accepted this risk on 2026-12-19 ("switch now").
-- **The owner's decision for roadmap step 5 (2026-12-19):** the
-  developer survey is good enough for now. In it, 82% of the 140
-  respondents would accept AI-assisted code in some form (35% with
-  disclosure, 25% with stricter review, 22% like any other code).
-  The owner is not sending anything to FreeBSD yet, so step 5 is
-  done without an adopted policy. Before anything is offered to
-  FreeBSD, the policy FreeBSD has adopted by then must be read and
-  followed.
+  The risk was accepted on 2026-12-19.
+- **Roadmap step 5 was closed on 2026-12-19:** the developer
+  survey is enough while nothing is sent to FreeBSD. In it, 82% of
+  the 140 respondents would accept AI-assisted code in some form
+  (35% with disclosure, 25% with stricter review, 22% like any other
+  code). Before anything is offered to FreeBSD, the policy FreeBSD
+  has adopted by then must be read and followed.
 - **What the project does meanwhile:** it marks every LLM-assisted
   commit, records the provenance of every import, and sends nothing
   to FreeBSD unless the owner asks.
@@ -746,29 +728,28 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 
 - **NetBSD as the upstream.** This was the plan until 2026-12-19,
   with FreeBSD's versions filling in where NetBSD has only GPL code.
-  It was dropped for three reasons: under NetBSD's rule on
+  It was dropped for two reasons: under NetBSD's rule on
   LLM-generated code (above), nothing made here with LLM assistance
   could enter NetBSD's tree without written approval by its core
-  group; the GPL gaps needed a second upstream; and the owner hopes
-  for the upstream's goodwill. What NetBSD does better: its build
+  group; and the GPL gaps needed a second upstream. What NetBSD does
+  better: its build
   infrastructure is designed for other hosts (`build.sh` builds
   NetBSD's tools on Linux and macOS on top of libnbcompat), and its
   major releases are years apart. `build.sh` stays the model for the
-  entry point. The NetBSD-based plan, with its map of NetBSD's GPL
-  code, is in the former repository (see above).
+  entry point.
 - **A separate, portable set of make files** around FreeBSD's
   Makefiles, as pkgsrc's bootstrap-mk-files is, or wrapper Makefiles
-  as in NetBSD's `tools/Makefile.host`. The owner chose FreeBSD's
-  own `share/mk`.
+  as in NetBSD's `tools/Makefile.host`. FreeBSD's own `share/mk` is
+  used instead, so that nothing of FreeBSD's build is replaced.
 - **Rewriting the Makefiles for another build system** (meson,
   autoconf). It would mean maintaining a second build description
   for every program.
 - **Building a cross compiler,** as NetBSD's `build.sh` does. It
   would mean building LLVM or GCC inside the project, which the
   toolchain decision rules out.
-- **Committing the source trees as plain files.** The former
-  repository did that, because a SHA-256 repository cannot hold a
-  SHA-1 submodule. It made a checkout 5 GB.
+- **Committing the source trees as plain files,** which a SHA-256
+  repository would need, since it cannot hold a SHA-1 submodule. A
+  checkout would be 5 GB.
 - **OpenBSD as the upstream.** The cleanest code and a proven porting
   model (OpenSSH portable, OpenNTPD), but the fewest features, and
   its tools use `pledge` and `unveil` throughout.
@@ -776,18 +757,9 @@ Checked on 2026-12-19. Roadmap step 5 follows this up.
 ## Open questions
 
 None. The eight questions from Phases 1 to 4 were decided on
-2026-12-19 ("Phase 5 decisions" under "Decisions").
-
-- **A second coreutils release, `15.2_1`:** decided by the owner on
-  2026-12-20 and made the same day (`ROADMAP.md`). The published
-  `coreutils-15.2` had defects that users meet, found in Phase 6
-  with the tests recorded on FreeBSD (`notes/coreutils-review.md`):
-  on Linux, cp and cat failed between two file systems and copied
-  nothing from the files of `/proc`, `nl -b p` and `cut -b -n`
-  crashed, and `who` with a file argument failed; `id`'s usage
-  message lacked `id -A`; and `NOTICES` left out the patched files.
-- On 2026-12-20 the owner left the other open considerations to
-  Claude's judgement; they are recorded under "Phase 6 choices".
+2026-12-19 ("Phase 5 decisions" under "Decisions"); the later ones
+are recorded under "Phase 6 choices" and "Choices for a userland that
+stands alone".
 
 ## Prior art to study
 
@@ -1013,8 +985,8 @@ Run on the Fedora workstation; details in `notes/`.
   FreeBSD's libraries (libutil, libxo, libcasper and others) for the
   host.
 - **Of the 642 program directories**, 212 are classed portable, 40
-  imports, 371 kernel and 19 toolchain (after the owner's
-  reclassification of 2026-12-19). Of the 205 portable ones in
+  imports, 371 kernel and 19 toolchain (after the reclassification
+  of 2026-12-19). Of the 205 portable ones in
   FreeBSD's default build, 115 build alone on Linux today with no
   change. The failures come from a short list of missing items:
   `SIGINFO`, `st_birthtim`, `d_namlen`, `sun_len`, `D_MD_ORDER`,
@@ -1131,12 +1103,3 @@ build infrastructure is kept here.
 - That macOS's userland is derived from FreeBSD's, so that FreeBSD's
   programs behave much like the ones macOS users know.
 - The descriptions of chimerautils and lobase under "Prior art".
-
-## Name availability (checked 2026-12-19)
-
-`mkfreebase` was free as a GitHub user or organization name and as a
-repository name, on PyPI, crates.io, npm, Homebrew, Repology and
-Codeberg. Domain names were not checked. The bare word "freebase" is
-in use elsewhere: Google's former Freebase database, and packages
-named `freebase` on PyPI and npm. Check again before registering
-anything.

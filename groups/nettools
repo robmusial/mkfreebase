@@ -36,7 +36,7 @@
 # the hosts have not; without one it does nothing.
 #
 # telnet is here (2026-12-20), with SRA authentication where the host
-# has PAM's headers; so are ldns's host and drill (owner, 2026-12-20;
+# has PAM's headers; so are ldns's host and drill (since 2026-12-20;
 # left out before then as a large import), which need OpenSSL and are
 # left out on a host without its headers, as FreeBSD's
 # WITHOUT_OPENSSL build leaves them out.

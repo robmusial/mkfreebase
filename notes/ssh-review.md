@@ -2,8 +2,7 @@
 
 Built 2026-12-20 and 2026-12-21 on the Fedora workstation. The group
 is `groups/ssh`: FreeBSD's OpenSSH (`crypto/openssh`, built from
-`secure/`), added by the owner on 2026-12-20 for a userland that
-stands alone.
+`secure/`), added on 2026-12-20 for a userland that stands alone.
 
 ## Contents
 

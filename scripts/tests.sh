@@ -1,3 +1,5 @@
+#!/bin/sh
+#
 # Copyright (c) 2026 Rob Musial
 # Author: Rob Musial <rob@musials.net>
 # SPDX-License-Identifier: BSD-2-Clause

@@ -1,3 +1,5 @@
+#!/bin/sh
+#
 # Copyright (c) 2026 Rob Musial
 # Author: Rob Musial <rob@musials.net>
 # SPDX-License-Identifier: BSD-2-Clause
@@ -22,10 +24,9 @@
 # CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-#!/bin/sh
 #
 # sign-release.sh: sign a release made by mkrelease.sh (roadmap step
-# 20) with the owner's GnuPG key (-u, or gpg's default key).  Writes a
+# 20) with a GnuPG key (-u, or gpg's default key).  Writes a
 # detached, ASCII-armoured signature (.asc) for the tarball and for
 # the checksum file, and checks both.
 #

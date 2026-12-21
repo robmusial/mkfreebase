@@ -2,7 +2,7 @@
 
 Built 2026-12-20 and 2026-12-21 on the Fedora workstation and the
 MacBook. The group is `groups/procutils`: FreeBSD's programs that
-read the process table, added by the owner on 2026-12-20.
+read the process table, added on 2026-12-20.
 
 ## Contents
 

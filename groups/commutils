@@ -34,7 +34,7 @@
 # TIOCSDTR and TIOCCDTR; on Linux, which does it with TIOCMBIS and
 # TIOCMBIC, a header of their own maps the two (mk/mkfb.post.mk).
 #
-# dma, FreeBSD's mail transfer agent, is here (owner, 2026-12-20;
+# dma, FreeBSD's mail transfer agent, is here (since 2026-12-20;
 # left out before then as a large import), with dma-mbox-create.  Its
 # configuration (etc/dma), aliases and spool (var/spool/dma) are below
 # the install root; local mailboxes are the host's (_PATH_MAILDIR).

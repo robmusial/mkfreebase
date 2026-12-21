@@ -52,7 +52,7 @@ both hosts.
 
 ## Revision 4 (2026-12-21)
 
-The owner's goal of a userland that stands alone brought in
+The goal of a userland that stands alone brought in
 libarchive's programs and the zstd command: tar (bsdtar), cpio
 (bsdcpio), unzip (bsdunzip) and bsdcat, built from
 `contrib/libarchive` as FreeBSD builds them, and zstd with its links
@@ -75,5 +75,5 @@ libarchive's programs and the zstd command: tar (bsdtar), cpio
   type `struct option`, which `<getopt.h>` declares too).
 
 FreeBSD's tests of the group with the additions (built from the
-repository, 2026-12-21): 199 cases on each host, all passed. The project's own cases: 2, which pass on both
-hosts.
+repository, 2026-12-21): 199 cases on each host, all passed. The
+project's own cases: 2, which pass on both hosts.

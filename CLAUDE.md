@@ -11,9 +11,9 @@ source packages that build with the host's C compiler and install
 without root, whatever the kernel or the system C library. It does
 not replace FreeBSD.
 
-The coreutils group builds on both first targets, and its releases
-(`coreutils-15.2`, then `coreutils-15.2_1`) are published on the
-repository's GitHub Releases; the findutils group builds as well.
+Twelve groups (`groups/`) build on both first targets, and their
+releases (`<group>-15.2_4` now) are published on the repository's
+GitHub Releases.
 `ROADMAP.md` has the steps, with the current state and the next step at
 its top.
 `CONSIDERATIONS.md` has the decisions, their reasons, the open
@@ -87,8 +87,8 @@ from older text in the repository or from what another project does.
 
 ## LLM assistance and FreeBSD
 
-The owner hopes that FreeBSD developers will come to use the project
-and contribute to it, so the work has to stay acceptable to them.
+The work has to stay acceptable to FreeBSD's developers, so that they
+can use the project and contribute to it.
 
 - FreeBSD had no adopted policy on LLM-assisted contributions on
   2026-12-19; a working group was drafting one. The owner closed

@@ -99,9 +99,9 @@ the host's file system types with their mount counts. The project's
 own cases do not cover them yet: their output depends on the host's
 file systems.
 
-The group is not released yet. Its first release takes the
-project's revision of the day (`CONSIDERATIONS.md`, "Phase 6
-choices") and is the owner's decision.
+The group's first release, `findutils-15.2_1`, was made on
+2026-12-20; a group's first release takes the project's revision of
+the day (`CONSIDERATIONS.md`, "Phase 6 choices").
 
 ## Results on 2026-12-21
 

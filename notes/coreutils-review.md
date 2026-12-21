@@ -1,8 +1,8 @@
 # The coreutils group: tests and review
 
 Roadmap steps 15 to 17, done 2026-12-19 on the Fedora workstation
-(x86_64, glibc, btrfs and tmpfs) and the MacBook (`robs-m5`,
-aarch64, APFS). The build and the test runner are described in
+(x86_64, glibc, btrfs and tmpfs) and the MacBook (aarch64, APFS).
+The build and the test runner are described in
 `notes/build-design.md`.
 
 ## Step 15: the build
@@ -79,7 +79,7 @@ came from the compatibility library or the runner, and are fixed:
   the stack holds zero there; on macOS the file got `uchg`. xinstall
   is built with `-ftrivial-auto-var-init=zero` (`mk/mkfb.post.mk`),
   which gives FreeBSD's behaviour without a patch. Not reported to
-  FreeBSD (the owner's decision).
+  FreeBSD.
 - **The runner:** paths made absolute; the shared file `regress.m4`
   of `usr.bin/tests` installed, which the TAP tests need; no
   `LC_ALL` (Kyua sets none, and `LC_ALL` overrode the tests' own
@@ -186,9 +186,7 @@ Every other difference is covered by the compatibility library, and
 most of the library is declarations and thin wrappers. The test
 failures that remain come from the environment, not from the build.
 
-Decision: the approach holds; continue with Phase 5 (2026-12-19,
-made under the owner's instruction to go on by recommendation; the
-owner reviews it before Phase 5 starts).
+Decision: the approach holds; continue with Phase 5 (2026-12-19).
 Before or alongside more groups:
 
 1. Build the FreeBSD programs the tests call (`sh`, `jot`, `find`,
@@ -201,8 +199,8 @@ Before or alongside more groups:
 
 ## Phase 5: the release (steps 18 to 21)
 
-Done 2026-12-19 on both hosts, after the owner's decisions on the
-questions of step 17 (`CONSIDERATIONS.md`, "Phase 5 decisions").
+Done 2026-12-19 on both hosts, after the decisions on the questions
+of step 17 (`CONSIDERATIONS.md`, "Phase 5 decisions").
 
 ### Tests with FreeBSD's own tools
 
@@ -309,7 +307,7 @@ The release is signed with the release signing key
 
 ### stdbuf
 
-stdbuf is in the group (the owner's decision). Its library,
+stdbuf is in the group. Its library,
 `libstdbuf`, is built shared and installed at
 `usr/lib/libstdbuf.so.1` below the install root; stdbuf's own source
 is unchanged. `stdbuf -o0` unbuffers a host program's output on both
@@ -337,7 +335,7 @@ library grew by about half, mostly for the Phase 5 decisions (kqueue,
 ## Check before Phase 6
 
 A review of the code and the documents on 2026-12-19, after the
-release was published, on the owner's request. The fixes are on
+release was published. The fixes are on
 `main`; the published `coreutils-15.2` tarball does not have them.
 
 ### Defects found and fixed
@@ -411,8 +409,7 @@ release was published, on the owner's request. The fixes are on
 - **The license header in small data files:** `groups/coreutils`,
   `groups/testtools` and `release/REVISION` had a describing
   comment and no license header, where `CLAUDE.md` asks for the
-  header in new files. The owner asked for the headers; they were
-  added after the check.
+  header in new files. The headers were added after the check.
 
 ### Documents
 
@@ -420,10 +417,9 @@ Corrected: the status lines in `README.md` and `CLAUDE.md`, which
 still said that no release existed; the count of the group's
 directories; stty's state in "Build design"; the manifest's sources
 in `notes/build-design.md` and in `release-files.sh`; step 17's
-"for the owner to confirm", which the owner had done. Four entries
-under "From memory" in `CONSIDERATIONS.md` that the build and the
-tests have settled moved to a section of confirmed facts, and the
-points that wait for the owner are under "Open questions" there.
+confirmation, which was still marked as open. Four entries under
+"From memory" in `CONSIDERATIONS.md` that the build and the tests
+have settled moved to a section of confirmed facts.
 `notes/build-design.md` gained the exit status, "Making a release"
 and "Test hosts". The MacBook's copy was a checkout of an old commit
 with newer files copied over it; its git state now follows the
@@ -560,8 +556,8 @@ The failing cases of FreeBSD's tests are those of the first release
 
 ## Phase 6: csh (2026-12-20)
 
-The owner included tcsh, FreeBSD's csh and its former default shell
-for root, for compatibility. `bin/csh` builds tcsh 6.22.04 from
+tcsh, FreeBSD's csh and its former default shell for root, is
+included for compatibility. `bin/csh` builds tcsh 6.22.04 from
 `contrib/tcsh` and installs it as csh and tcsh. Its build runs a
 helper, gethost, that it compiles with the host's compiler
 (`HOST_CC`) and no libraries; gethost uses FreeBSD's interfaces, so

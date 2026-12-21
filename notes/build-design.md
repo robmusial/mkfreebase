@@ -721,31 +721,29 @@ A released tarball is never replaced. Fixes after a release go to
 ## Test hosts
 
 The Fedora workstation holds the working checkout. The MacBook
-(`robs-m5`, over ssh) has a copy at the same path below the home
-directory, with the submodule from FreeBSD's public mirror and its
-own object directory.
+(`<mac>` below, reached over ssh) has a copy at the same path below
+the home directory, with the submodule from FreeBSD's public mirror
+and its own object directory.
 
 - To test a working tree that is not committed yet, the tree is
   copied: `rsync -a --delete --exclude obj --exclude upstream
-  --exclude .git --exclude reference ./ robs-m5:<path>/`.
+  --exclude .git --exclude reference ./ <mac>:<path>/`.
 - After a commit, the Mac's git state follows, so that the copy is a
-  clean checkout of the same commit: `git push robs-m5:<path>
+  clean checkout of the same commit: `git push <mac>:<path>
   main:refs/remotes/ws/main` on the workstation, then on the Mac
   `git symbolic-ref HEAD refs/heads/main` and `git reset -q
   ws/main`, which moves the branch and the index and leaves the
   files, already the same, alone. `git status` must then be clean.
 
-The FreeBSD virtual machine `freebsdvm0` (amd64, ZFS, over ssh as
-`rob`, with doas) runs 15.2-RELEASE; it was upgraded from
-14.2-RELEASE through 14.5-RELEASE with freebsd-update, and its boot
-environments `pre-14.5` and `pre-15.2` hold the earlier systems. Its
-login shell is tcsh, so commands are sent to `sh` (`ssh freebsdvm0 sh
--s`). It records the outputs of the project's cases and checks facts
+A FreeBSD virtual machine on the workstation (`<vm>` below; amd64,
+ZFS, reached over ssh, with doas) runs 15.2-RELEASE. Its login shell
+is tcsh, so commands are sent to `sh` (`ssh <vm> sh -s`). It
+records the outputs of the project's cases and checks facts
 about FreeBSD's behaviour; nothing of mkfreebase is built on it yet
 (roadmap step 29).
 
 The builds on the Mac are run with a plain `PATH`
 (`env -i HOME=$HOME PATH=/usr/bin:/bin:/usr/sbin:/sbin`), since
-Homebrew's GNU tools come first in the owner's own `PATH` and a
-stock Mac has none of them.
+Homebrew's GNU tools come first in the `PATH` of the development
+account and a stock Mac has none of them.
 

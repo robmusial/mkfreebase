@@ -1,3 +1,5 @@
+#!/bin/sh
+#
 # Copyright (c) 2026 Rob Musial
 # Author: Rob Musial <rob@musials.net>
 # SPDX-License-Identifier: BSD-2-Clause
@@ -22,7 +24,6 @@
 # CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-#!/bin/sh
 #
 # mkrelease.sh: make the source release of one group (roadmap step
 # 18): mkfreebase-<group>-<version>.tar.xz and CHECKSUM.SHA512.<name>

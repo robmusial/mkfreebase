@@ -17,11 +17,8 @@ options, on every system it is installed on. That behaviour is
 FreeBSD's. A package's version is the FreeBSD release it comes from.
 
 Status: early development. The programs are built and released in
-groups. The published releases are at revision `_3` of FreeBSD 15.2
-(the suffix is mkfreebase's own revision) and hold the first ten
-groups below without the programs added since. The `main` branch
-builds all twelve, with the additions; their release, revision `_4`,
-is prepared but not published (2026-12-21).
+groups; the current releases, all at revision `_4` of FreeBSD 15.2
+(the suffix is mkfreebase's own revision), are:
 
 | Group | Programs |
 |---|---|
@@ -84,7 +81,7 @@ Everything is installed below one directory, by default
 
 ## Getting the sources
 
-A release tarball (`mkfreebase-<group>-15.2_3.tar.xz`) holds the
+A release tarball (`mkfreebase-<group>-15.2_4.tar.xz`) holds the
 FreeBSD sources its group needs, so nothing else has to be fetched.
 Releases are on the repository's GitHub Releases page, each with a
 `CHECKSUM.SHA512-*` file and detached GnuPG signatures (`.asc`) made
@@ -92,9 +89,9 @@ with the release signing key in `release/signing-key.asc`,
 fingerprint `7774 71B0 0DFA FC82 DEE7  BA65 4F37 E16C E9DA D4D1`:
 
     gpg --import release/signing-key.asc
-    gpg --verify mkfreebase-coreutils-15.2_3.tar.xz.asc \
-        mkfreebase-coreutils-15.2_3.tar.xz
-    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_3
+    gpg --verify mkfreebase-coreutils-15.2_4.tar.xz.asc \
+        mkfreebase-coreutils-15.2_4.tar.xz
+    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_4
 
 (On macOS: `shasum -a 512 -c`.)
 

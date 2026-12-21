@@ -61,13 +61,13 @@ The causes of the portable failures are listed in
 `notes/freebsd-cross-build.md`, section 5 (counted there before the
 reclassification below).
 
-The owner's rule for the portable class (2026-12-19): include as
-much as possible, without pulling in the toolchain or anything
+The rule for the portable class (2026-12-19): include as much as
+possible, without pulling in the toolchain or anything
 already ruled out (the imports left out, the CDDL code).
 
-The 17 programs below were first judged unclear. The owner decided
-on 2026-12-19 to class them portable; each needs a host
-implementation of the kernel interfaces it uses.
+The 17 programs below were first judged unclear. They were classed
+portable on 2026-12-19; each needs a host implementation of the
+kernel interfaces it uses.
 
 - ordinary commands elsewhere that read FreeBSD's kernel or account
   state directly: `ps`, `pkill` and `pgrep`, `top`, `w`, `killall`,
@@ -91,22 +91,24 @@ code paths, each with a host equivalent: `nproc`
 
 ## Imports
 
-CLAUDE.md: "include a permissive import only if it provides a
-standard FreeBSD userland command and is small enough to build with
-the project's build infrastructure ... list and decide each candidate
-one at a time." Sizes are lines of C, C++, yacc and lex in the
-`contrib/` directory.
+The rule on 2026-12-19 was to include a permissive import only if
+it provides a standard FreeBSD userland command and is small enough
+to build with the project's build infrastructure. On 2026-12-20 the
+size limit was dropped (`CLAUDE.md`, "Requirements"), so that the
+userland can stand alone; the tables show the decisions that hold
+now. Sizes are lines of C, C++, yacc and lex in the `contrib/`
+directory.
 
 Decided:
 
 | import | commands | size | license | decision |
 |--------|----------|-----:|---------|----------|
-| contrib/one-true-awk | awk | 8.5k | Lucent | include (CLAUDE.md) |
-| contrib/bc | bc, dc | 34k | BSD-2-Clause | include (CLAUDE.md) |
+| contrib/one-true-awk | awk | 8.5k | Lucent | include |
+| contrib/bc | bc, dc | 34k | BSD-2-Clause | include |
 | contrib/diff | diff3 (gnu/usr.bin/diff3) | | GPL-2.0 | include for 15.2 (2026-12-19) |
-| contrib/libarchive | tar, cpio, bsdcat, unzip | 248k | BSD-2-Clause | exclude (CLAUDE.md) |
+| contrib/libarchive | tar, cpio, bsdcat, unzip | 248k | BSD-2-Clause | include (2026-12-20) |
 
-Decided by the owner on 2026-12-19, as recommended:
+Decided on 2026-12-19, and changed where a later date is given:
 
 | import | commands | size | license | decision |
 |--------|----------|-----:|---------|----------------|
@@ -126,12 +128,14 @@ Decided by the owner on 2026-12-19, as recommended:
 | contrib/unifdef | unifdef | 3.3k | BSD-2-Clause | include |
 | contrib/vis, contrib/unvis | vis, unvis | <1k | BSD | include |
 | contrib/ts | ts | 171 | BSD | include |
-| contrib/bsddialog | bsddialog | 9.7k | BSD-2-Clause | include, in a later group |
-| contrib/telnet | telnet | 16k | BSD-3-Clause | include, in a later group |
-| contrib/tcsh | csh, tcsh | 60k | BSD-3-Clause | include (owner, 2026-12-20): FreeBSD's csh and former default shell for root |
-| contrib/ldns | drill, host | 55k | BSD-3-Clause | exclude; a library with its own releases |
-| contrib/ncurses | tic, tput, infocmp and others | 89k | MIT-style | exclude; large, own releases, on every host |
-| sys/contrib/zstd | zstd | | BSD-3-Clause or GPL-2.0 | exclude the command; gzip links the host's libzstd |
+| contrib/bsddialog | bsddialog | 9.7k | BSD-2-Clause | include |
+| contrib/telnet | telnet | 16k | BSD-3-Clause | include |
+| contrib/tcsh | csh, tcsh | 60k | BSD-3-Clause | include (2026-12-20): FreeBSD's csh and former default shell for root |
+| contrib/ldns | drill, host | 55k | BSD-3-Clause | include (2026-12-20) |
+| contrib/ncurses | tic, tput, infocmp and others | 89k | MIT-style | include the programs (2026-12-20); the library is the host's |
+| sys/contrib/zstd | zstd | | BSD-3-Clause or GPL-2.0 | include (2026-12-20), with FreeBSD's libzstd |
+| crypto/openssh | ssh, scp, sftp, sshd and the rest | | BSD-style | include (2026-12-20), in the ssh group |
+| contrib/dma | dma, with mailwrapper | | BSD-3-Clause | include (2026-12-20) |
 
 Not commands of their own, but sources that FreeBSD's own programs
 compile in, and so come with those programs: `contrib/libdiff`
@@ -158,8 +162,8 @@ default build, by number of programs:
   for each target;
 - libtinfow 9 and libncursesw 3, libedit 5, libcrypto 4, liblzma 4,
   libz 3, libbz2 2, libm 9, libmagic 1, libzstd 1, libcrypt 1,
-  libregex 1, libpam 1: also on the hosts. The owner decided on
-  2026-12-19 to link the host's for now, and to revisit a library if
-  something does not work correctly with it. liblzma and libmagic
+  libregex 1, libpam 1: also on the hosts. Decided on 2026-12-19:
+  link the host's for now, and revisit a library if something does
+  not work correctly with it. liblzma and libmagic
   also come with imports that are included (xz, file); which copy
   those commands link is settled in roadmap step 6.

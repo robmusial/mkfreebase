@@ -11,10 +11,11 @@ logins, tip and cu, chat and ssh-copy-id; and two daemons: talkd
 (ntalkd), which talk calls, and comsat, which tells biff(1)'s users
 of new mail.
 
-Left out: at and batch, whose jobs FreeBSD's atrun(8) runs from
-cron(8). cron, atrun and lock call PAM unconditionally; Fedora has
-PAM's headers only in the pam-devel package, which the workstation
-does not have, so they wait for the owner's decision on it.
+At first left out: at and batch, whose jobs FreeBSD's atrun(8) runs
+from cron(8). They were added in revision 3, in the sysutils group
+(`notes/sysutils-review.md`). cron, atrun and lock call PAM
+unconditionally; PAM is a build option, so they are built only where
+PAM's headers are (on Fedora, with the pam-devel package).
 
 ## What the group needed
 

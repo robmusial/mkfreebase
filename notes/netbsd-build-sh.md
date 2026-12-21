@@ -430,8 +430,8 @@ also says "build.sh is not working yet on M1-based Macs".
   wrapper-Makefile pattern (one small Makefile per tool that
   includes the real one with `.CURDIR` changed) and it depends on
   `bsd.prog.mk` being wrapped in `.ifndef HOSTPROG`, a change in
-  NetBSD's share/mk that FreeBSD's does not have. The owner has
-  ruled out wrapper Makefiles, and FreeBSD's own Makefiles already
+  NetBSD's share/mk that FreeBSD's does not have. Wrapper
+  Makefiles are ruled out, and FreeBSD's own Makefiles already
   build with the host compiler when `CC` is the host compiler.
 - **`bsd.host.mk`'s `HOST_*` variables as a second set of tool
   variables.** FreeBSD's share/mk already has the split it needs:
@@ -595,10 +595,12 @@ sysroot, recorded in a generated header and a make fragment in the
 object directory, as libnbcompat's `nbtool_config.h` and `defs.mk`
 are. Whether those tests are written as a small sh script, as bmake
 rules, or as an autoconf `configure` (a GPL-licensed tool producing
-output under a permissive exception) is a choice for the owner; see
-question 3.
+output under a permissive exception) is question 3 below.
 
-## 4. Open questions for the owner
+## 4. Questions for the build design
+
+Open when this study was written; all were decided on 2026-12-19
+(`CONSIDERATIONS.md`, "Decisions" and "Build design").
 
 1. **Shell features.** NetBSD's build.sh requires `local`, which is
    not POSIX, and rejects shells without it (NB 92-104). The

@@ -7,8 +7,7 @@ facts the steps confirm.
 
 ## Current state (2026-12-21)
 
-- Done: Phases 0 to 6 (steps 1 to 22); the release of revision 4 is
-  the owner's to make. Next is Phase 7, the ports.
+- Done: Phases 0 to 6 (steps 1 to 22). Next is Phase 7, the ports.
 - Twelve groups build from the FreeBSD 15.2 sources on Fedora and
   macOS and install below `$HOME/.local/mkfb`: coreutils, findutils,
   textutils, archivers, miscutils, devtools, editors, nettools,
@@ -22,21 +21,13 @@ facts the steps confirm.
   library, and all of the project's cases recorded on FreeBSD
   (`notes/<group>-review.md`, `tests/README`).
 - Releases, signed with the release signing key and published on
-  the repository's GitHub Releases (the repository is still
-  private, so only its collaborators can see them):
+  the repository's GitHub Releases:
   - `coreutils-15.2` (2026-12-19), then `coreutils-15.2_1`
     (2026-12-20);
   - `findutils-15.2_1` (2026-12-20);
   - revision 2 of ten groups (2026-12-20): `<group>-15.2_2`;
-  - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`.
-
-  Revision 4 of all twelve groups, with the programs below, is
-  prepared (`release/REVISION` is 4, the manifests are written) but
-  not published: the owner stopped it on 2026-12-21, before its
-  tarballs were tested, signed or tagged. The first tarballs lacked
-  the sources of a build tool (cap_mkdb); the manifests are fixed,
-  and the tarballs are to be made again from `main` when the owner
-  decides to release.
+  - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`;
+  - revision 4 of all twelve groups (2026-12-21): `<group>-15.2_4`.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
 - PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login
@@ -113,15 +104,15 @@ on it.
    has a recorded decision.
    Classes done 2026-12-19: `notes/userland.md`,
    `notes/userland-classes.tsv`, `notes/userland-15.2.tsv`, made with
-   `scripts/survey-userland.sh`. Import decisions made by the owner
-   on 2026-12-19.
+   `scripts/survey-userland.sh`. The import decisions were made on
+   2026-12-19.
 5. **Follow FreeBSD's policy on LLM-assisted contributions.** The AI
    working group's final reports were expected in the fourth quarter
    of 2026. Read each status report and the committer's guide for
    it.
    Done when: the adopted policy is recorded in `CONSIDERATIONS.md`
    and the rules in `CLAUDE.md` follow it.
-   Done 2026-12-19 by the owner's decision: FreeBSD has no adopted
+   Done 2026-12-19 by decision: FreeBSD has no adopted
    policy yet, the developer survey is enough for now, and nothing is
    sent to FreeBSD yet. Read the adopted policy before anything is
    offered to FreeBSD (step 27).
@@ -144,8 +135,7 @@ on it.
    Done when: the coreutils group's program list is fixed.
    Done 2026-12-19: `groups/coreutils`, 76 program directories and
    two libraries. `w` and `uptime` move to the group of ps and top.
-   Since Phase 5 stdbuf and its library are in the group as well
-   (the owner's decision).
+   Since Phase 5 stdbuf and its library are in the group as well.
 8. **Install layout and versioning.** Decided: one install root, by
    default `$HOME/.local/mkfb`, with FreeBSD's layout inside;
    versions follow FreeBSD's -RELEASE and its patch levels, with a
@@ -164,14 +154,11 @@ on it.
 
 ## Phase 2: build environment
 
-10. **Test hosts:** the Fedora workstation (x86_64) and the MacBook
-    (`robs-m5`, aarch64).
+10. **Test hosts:** a Fedora workstation (x86_64) and a MacBook
+    (aarch64).
     Done when: each host has a C compiler and the checkout with its
     submodule.
-    Done 2026-12-19: GCC on Fedora, Apple's clang on the Mac. The
-    Mac's checkout is a git repository that the workstation pushes
-    to over ssh (the GitHub repository is private), with the
-    submodule from FreeBSD's public mirror.
+    Done 2026-12-19: GCC on Fedora, Apple's clang on the Mac.
 11. **bmake on both hosts:** built from FreeBSD's `contrib/bmake` as
     `tools/build/make.py` does it, or the host's or pkgsrc's bmake.
     Choose one and document the bootstrap.
@@ -221,9 +208,8 @@ on it.
     is large, revise the approach before adding more programs.
     Done when: the review is written down and the decision to
     continue is recorded.
-    Done 2026-12-19: `notes/coreutils-review.md`; continue. The
-    owner confirmed it the same day ("Phase 5 decisions" in
-    `CONSIDERATIONS.md`).
+    Done 2026-12-19: `notes/coreutils-review.md`; continue
+    ("Phase 5 decisions" in `CONSIDERATIONS.md`).
 
 ## Phase 5: first release
 
@@ -251,13 +237,10 @@ on it.
     Done 2026-12-19: `scripts/mkrelease.sh` writes
     `CHECKSUM.SHA512-<name>`; `scripts/sign-release.sh` makes the
     detached signatures, with the release signing key
-    (`release/signing-key.asc`; the owner's decision, in place of
-    the hardware token).
+    (`release/signing-key.asc`).
 21. **Publish** the first coreutils release.
     Done 2026-12-19: release `coreutils-15.2` on the repository's
-    GitHub Releases (the owner's choice of place). The repository is
-    still private, so only its collaborators see the release until
-    the owner makes the repository public.
+    GitHub Releases.
 
 ## Phase 6: more groups
 
@@ -280,8 +263,8 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     out, and why, is in its group file and in `CONSIDERATIONS.md`.
     Revision 3 (2026-12-20) added cron, at, daemon, newsyslog, inetd,
     fingerd, lpd and csh.
-    Added the same day (owner, 2026-12-20), so that mkfreebase alone
-    gives a productive system, for revision 4: telnet and
+    Added for revision 4 (2026-12-21), so that mkfreebase alone
+    gives a productive system: telnet and
     bsddialog; the imports with their own releases that provide
     FreeBSD commands (libarchive's tar, cpio, unzip and bsdcat; the
     ncurses programs clear, reset, tset, tput, tic, infocmp, toe and
@@ -289,8 +272,8 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     mailwrapper; OpenSSH, in the new ssh group); the UFS tools with
     dump and restore; the process tools (ps, pgrep and pkill, killall,
     top, w and uptime, limits, in the new procutils group); the
-    account tools (su, login, passwd). Moved to Phase 10 by Claude's
-    judgement, with the reasons in `CONSIDERATIONS.md` ("Choices for
+    account tools (su, login, passwd). Moved to Phase 10, with the
+    reasons in `CONSIDERATIONS.md` ("Choices for
     a userland that stands alone"): the locale tools, the
     network-state tools (netstat, sockstat) and pwait. dpv is not in
     FreeBSD's release build.
@@ -337,9 +320,9 @@ Not before the two first targets work.
 
 ## Phase 10: maybe
 
-Recorded on 2026-12-20 when the owner set the goal of a userland that
-can be dropped on a system with no other, as BusyBox can. Each is to
-be decided later.
+Recorded on 2026-12-20 with the goal of a userland that can be
+dropped on a system with no other, as BusyBox can. Each is to be
+decided later.
 
 31. **FreeBSD's own copies of the libraries** the programs link from
     the host today (ncurses, zlib, OpenSSL, OpenPAM, libbz2,

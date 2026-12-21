@@ -27,7 +27,7 @@
 # The ssh group: FreeBSD's OpenSSH (crypto/openssh, built from
 # secure/): ssh (slogin), scp, sftp, ssh-agent, ssh-add, ssh-keygen,
 # ssh-keyscan, sshd, and the programs they run: sftp-server,
-# ssh-keysign, ssh-pkcs11-helper, sshd-session and sshd-auth (owner,
+# ssh-keysign, ssh-pkcs11-helper, sshd-session and sshd-auth (since
 # 2026-12-20; left out before then as a large import).  OpenSSH needs
 # OpenSSL; a host without its headers leaves the group out, as
 # FreeBSD's WITHOUT_OPENSSL build leaves out OpenSSH.

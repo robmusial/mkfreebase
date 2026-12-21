@@ -1,3 +1,5 @@
+#!/bin/sh
+#
 # Copyright (c) 2026 Rob Musial
 # Author: Rob Musial <rob@musials.net>
 # SPDX-License-Identifier: BSD-2-Clause
@@ -22,7 +24,6 @@
 # CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-#!/bin/sh
 #
 # notices.sh: write the notices file of a group: the license texts and
 # acknowledgements that the sources compiled into its programs and

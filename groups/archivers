@@ -29,7 +29,7 @@
 # liblzma, libzstd and libbz2: the host's, or FreeBSD's own copies,
 # which build.sh stages where the host has none.
 #
-# tar, cpio, unzip, bsdcat and the zstd command are here (owner,
+# tar, cpio, unzip, bsdcat and the zstd command are here (since
 # 2026-12-20; left out before then as large imports).  libarchive is
 # built without ACLs and without the xar format, which needs expat
 # (compat/override/lib/libarchive); extended attributes use the
