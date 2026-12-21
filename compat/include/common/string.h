@@ -26,8 +26,9 @@
  */
 
 /*
- * mkfreebase: FreeBSD's strverscmp(3), where the host lacks it; the
- * function is FreeBSD's lib/libc/string/strverscmp.c.
+ * mkfreebase: FreeBSD's strverscmp(3) and memrchr(3), where the host
+ * lacks them; the functions are FreeBSD's lib/libc/string/strverscmp.c
+ * and memrchr.c.
  */
 #include_next <string.h>
 
@@ -38,6 +39,9 @@
 
 #ifndef MKFB_HAVE_STRVERSCMP
 int	strverscmp(const char *, const char *);
+#endif
+#ifndef MKFB_HAVE_MEMRCHR
+void	*memrchr(const void *, int, size_t);
 #endif
 
 /*

@@ -1,0 +1,36 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/lpr/common_source/pathnames.h
+Same license as the file it changes.
+
+The lpr programs keep their spool, lock, socket and configuration
+(/etc/printcap, /etc/hosts.lpd) in FreeBSD's places, and run FreeBSD's
+pr(1) and chkprintcap(8).  Below an install root other than / these
+are below that root.  build.sh replaces @MKFB_ROOT@ with the install
+root, which is empty for /, where the paths are FreeBSD's again.  The
+printer device, /etc/hosts.equiv and the vfont directory stay as they
+are: lpd keeps the vfont paths in arrays of a fixed size, and FreeBSD
+installs no vfont files.  The header is included in quotes, so no
+compatibility header can stand in for it; the other lpr directories
+find this copy through mk/mkfb.post.mk.
+
+--- a/usr.sbin/lpr/common_source/pathnames.h
++++ b/usr.sbin/lpr/common_source/pathnames.h
+@@ -34,9 +34,9 @@
+ #define	_PATH_DEFDEVLP		"/dev/lp"
+-#define	_PATH_DEFSPOOL		"/var/spool/output/lpd"
++#define	_PATH_DEFSPOOL		"@MKFB_ROOT@/var/spool/output/lpd"
+ #define	_PATH_HOSTSEQUIV	"/etc/hosts.equiv"
+-#define	_PATH_HOSTSLPD		"/etc/hosts.lpd"
+-#define	_PATH_MASTERLOCK	"/var/spool/output/lpd.lock"
+-#define	_PATH_PR		"/usr/bin/pr"
+-#define	_PATH_PRINTCAP		"/etc/printcap"
+-#define	_PATH_SOCKETNAME	"/var/run/printer"
++#define	_PATH_HOSTSLPD		"@MKFB_ROOT@/etc/hosts.lpd"
++#define	_PATH_MASTERLOCK	"@MKFB_ROOT@/var/spool/output/lpd.lock"
++#define	_PATH_PR		"@MKFB_ROOT@/usr/bin/pr"
++#define	_PATH_PRINTCAP		"@MKFB_ROOT@/etc/printcap"
++#define	_PATH_SOCKETNAME	"@MKFB_ROOT@/var/run/printer"
+ #define	_PATH_VFONT		"/usr/libdata/vfont/"
+@@ -46,2 +46,2 @@
+ #define	_PATH_VFONTS		"/usr/libdata/vfont/S"
+-#define	_PATH_CHKPRINTCAP	"/usr/sbin/chkprintcap"
++#define	_PATH_CHKPRINTCAP	"@MKFB_ROOT@/usr/sbin/chkprintcap"

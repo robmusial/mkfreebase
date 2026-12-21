@@ -43,6 +43,10 @@
 # requires this one.  Installed below a root other than /, scripts
 # that start with #!/bin/sh are given the root's sh (build.sh).
 #
+# FreeBSD's csh, which is tcsh from contrib/tcsh, is here too (decided
+# 2026-12-20): it was FreeBSD's default shell for root and is kept for
+# that compatibility.  It installs as csh and tcsh.
+#
 # usr.bin/w, which also installs uptime, reads the process table
 # through libkvm and FreeBSD's struct kinfo_proc, like ps and top; it
 # moves to the group of those programs (decided 2026-12-19, see
@@ -72,6 +76,7 @@ bin/realpath
 bin/rm			# unlink
 bin/rmdir
 bin/sh
+bin/csh		# tcsh
 bin/sleep
 bin/stty
 bin/sync

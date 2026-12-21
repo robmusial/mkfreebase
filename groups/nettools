@@ -27,20 +27,31 @@
 # The nettools group: FreeBSD's network clients: nc, fetch, ftp
 # (tnftp), tftp, whois, finger and getaddrinfo; tcp_wrappers' tcpd,
 # and tcpdchk and tcpdmatch, which check the access tables
-# hosts.allow and hosts.deny; and tftpd, the TFTP server, which an
-# inetd starts.  fetch and libfetch link the host's OpenSSL where the
-# host has one.  FreeBSD's inetd itself is left out: it needs kqueue(2)
-# and FreeBSD's RPC library.
+# hosts.allow and hosts.deny; and FreeBSD's network servers that run
+# without its kernel: inetd, which starts the others, fingerd, tftpd,
+# and the line printer system (lpd, lpr, lpq, lprm, lpc, chkprintcap,
+# pac, lptest, lp and the filters).  fetch and libfetch link the
+# host's OpenSSL where the host has one.  fingerd links libblocklist,
+# which reports failed requests to a blocklistd that FreeBSD has and
+# the hosts have not; without one it does nothing.
 #
-# nc is built without IPsec (its -e and -E options): FreeBSD's
-# libipsec sets policies through the kernel's PF_KEY interface
-# (netipsec/, net/pfkeyv2.h), which the hosts do not have.
+# nc and inetd are built without IPsec (nc's -e and -E options,
+# inetd's ipsec policies): FreeBSD's libipsec sets policies through
+# the kernel's PF_KEY interface (netipsec/, net/pfkeyv2.h), which the
+# hosts do not have.  inetd registers its RPC services with the
+# host's rpcbind, through libmkfb (compat/rpcb.c).
+#
+# Left out (decided 2026-12-20): bootpd and bootpgw, which add entries
+# to the kernel's ARP table through FreeBSD's routing socket
+# (PF_ROUTE), which Linux does not have.
 
 lib/libnetbsd
 lib/libsbuf
 lib/libfetch
 lib/libwrap
+lib/libblocklist
 
+libexec/fingerd
 libexec/tcpd
 libexec/tftpd
 usr.bin/fetch
@@ -50,5 +61,7 @@ usr.bin/getaddrinfo
 usr.bin/nc
 usr.bin/tftp
 usr.bin/whois
+usr.sbin/inetd
+usr.sbin/lpr		# lpd, lpr, lpq, lprm, lpc, chkprintcap, pac, ...
 usr.sbin/tcpdchk
 usr.sbin/tcpdmatch

@@ -328,9 +328,12 @@ A patch may also change a file that the directory reaches through
 `.PATH`, in another FreeBSD directory (tftp builds tftpd's sources
 from `libexec/tftpd`): the patch is under the directory that builds
 it, and its `--- a/` line names the original, which the notices file
-lists.
+lists. A directory that builds its subdirectories (`usr.sbin/cron`,
+`usr.sbin/lpr`) has their patches below its own:
+`patches/usr.sbin/cron/cron/pathnames.h.patch` is applied in
+`usr.sbin/cron/cron`.
 
-The patches (2026-12-20), 32 in all. Paths of FreeBSD's own files
+The patches (2026-12-20), 42 in all. Paths of FreeBSD's own files
 below the install root (Phase 6):
 
 | File | Path |
@@ -347,6 +350,13 @@ below the install root (Phase 6):
 | `usr.bin/man/man.sh` | the manual, `man.conf` and the programs man runs; the machine from uname(1) |
 | `usr.bin/sdiff/sdiff.c` | `/usr/bin/diff` |
 | `usr.bin/units/units.c` | the unit definitions |
+| `usr.bin/at/atrun` | atrun in the cron.d entry |
+| `libexec/fingerd/pathnames.h` | `/usr/bin/finger` |
+| `usr.sbin/cron/cron/pathnames.h` | cron's pid file and the system crontabs (the spool, `CRONDIR`, comes from `mk/mkfb.post.mk`) |
+| `usr.sbin/cron/crontab/crontab.c` | the system crontab, which crontab will not install |
+| `usr.sbin/inetd/pathnames.h` | `inetd.conf` and the pid file |
+| `usr.sbin/lpr/common_source/pathnames.h` | the spool, lock, socket, printcap, hosts.lpd, pr and chkprintcap |
+| `usr.sbin/newsyslog/pathnames.h` | `newsyslog.conf`, and FreeBSD's gzip, bzip2 and xz |
 
 Interfaces the hosts lack, or bugs that FreeBSD's C library hides:
 
@@ -356,6 +366,8 @@ Interfaces the hosts lack, or bugs that FreeBSD's C library hides:
 | `usr.bin/tee/tee.c` | sets `sun_len`, a member the BSDs only have; the length goes to `connect(2)` instead |
 | `lib/libfetch/ftp.c`, `usr.bin/logger/logger.c`, `usr.bin/tftp/main.c`, `libexec/tftpd/tftp-io.c`, `tftp-utils.c` (for tftp and for tftpd), `libexec/tftpd/tftpd.c` | the address length of `sin_len` and `ss_len`, which Linux lacks |
 | `usr.bin/talk/ctl.c`, `get_iface.c`, `look_up.c`, `libexec/talkd/talkd.c` | set `sin_len` and `sa_len`, which Linux lacks, only where they exist |
+| `usr.sbin/inetd/inetd.c`, `usr.sbin/lpr/lpd/lpd.c` | the address length from the address family where `sa_len`, `ss_len`, `sin_len` and `sun_len` are missing |
+| `usr.sbin/cron/cron/do_command.c` | declares `environ` as `char *`, which conflicts with glibc's declaration |
 | `usr.bin/cut/cut.c` | `cut -b -n` gives `getline(3)` and `free(3)` a pointer it has moved; FreeBSD's allocator lets that pass, glibc's aborts |
 | `usr.bin/jot/jot.c` | builds a format with the precision -1, which FreeBSD's printf(3) reads as none |
 | `sbin/rcorder/rcorder.c` | reads an uninitialized member that FreeBSD's malloc(3) returns zeroed |

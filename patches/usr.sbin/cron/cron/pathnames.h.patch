@@ -1,0 +1,26 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/cron/cron/pathnames.h
+Same license as the file it changes.
+
+cron writes its pid file in /var/run and reads the system crontabs
+/etc/crontab and /etc/cron.d.  Below an install root other than / they
+are below that root.  build.sh replaces @MKFB_ROOT@ with the install
+root, which is empty for /, where the paths are FreeBSD's again.
+CRONDIR, the spool, is set the same way by mk/mkfb.post.mk, since
+pathnames.h lets the build define it and libcron and crontab(1) read
+it too.  cron.h includes the header in quotes, so no compatibility
+header can stand in for it.
+
+--- a/usr.sbin/cron/cron/pathnames.h
++++ b/usr.sbin/cron/cron/pathnames.h
+@@ -57,3 +57,3 @@
+ 			 */
+-#define PIDDIR	_PATH_VARRUN
++#define PIDDIR	"@MKFB_ROOT@/var/run/"
+ #define PIDFILE		"cron.pid"
+@@ -61,4 +61,4 @@
+ 			/* 4.3BSD-style crontab */
+-#define SYSCRONTAB	"/etc/crontab"
+-#define SYSCRONTABS	"/etc/cron.d"
++#define SYSCRONTAB	"@MKFB_ROOT@/etc/crontab"
++#define SYSCRONTABS	"@MKFB_ROOT@/etc/cron.d"
+ #define LOCALSYSCRONTABS	_PATH_LOCALBASE "/etc/cron.d"

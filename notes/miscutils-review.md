@@ -12,8 +12,8 @@ calendar, cap_mkdb, enigma, file2c, fortune with strfile, unstr and
 its data files, fsync, getconf, getent, bc and dc (Gavin Howard's,
 `usr.bin/gh-bc`), jot, leave, lock, lockf, logger, mesg, ministat,
 morse, ncal (cal), number, pagesize, perror, pom, primes, random,
-renice, script, time, ts, units, whereis and which. FreeBSD's default build
-installs the games among them, so the group does too.
+renice, script, time, ts, units, whereis and which. FreeBSD's
+default build installs the games among them, so the group does too.
 
 lock calls PAM and is built where the host has PAM's headers: on
 macOS (OpenPAM, as on FreeBSD), and on Fedora once pam-devel is

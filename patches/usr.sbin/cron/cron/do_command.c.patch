@@ -1,0 +1,17 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/cron/cron/do_command.c
+Same license as the file it changes.
+
+do_command.c declares environ as char * where it is char **.  FreeBSD's
+<unistd.h> does not declare environ, so the declaration conflicts with
+nothing there; the GNU C library's does (with _GNU_SOURCE), and the
+compiler stops on the conflicting types.  The file only sets environ
+to NULL, which is the same with either type, so the patch only
+corrects the type.
+
+--- a/usr.sbin/cron/cron/do_command.c
++++ b/usr.sbin/cron/cron/do_command.c
+@@ -38,3 +38,3 @@
+ 
+-extern char	*environ;
++extern char	**environ;
+ 

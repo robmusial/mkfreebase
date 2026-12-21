@@ -557,3 +557,15 @@ alone, on macOS with a plain `PATH`:
 
 The failing cases of FreeBSD's tests are those of the first release
 ("Remaining failures" above).
+
+## Phase 6: csh (2026-12-20)
+
+The owner included tcsh, FreeBSD's csh and its former default shell
+for root, for compatibility. `bin/csh` builds tcsh 6.22.04 from
+`contrib/tcsh` and installs it as csh and tcsh. Its build runs a
+helper, gethost, that it compiles with the host's compiler
+(`HOST_CC`) and no libraries; gethost uses FreeBSD's interfaces, so
+`mk/hostcc.sh` links it with libmkfb, as the build's other tools
+are. FreeBSD has no tests for csh; the project's case
+(`tests/bin/csh`) checks options, variables, arithmetic, loops,
+modifiers and errors, recorded on FreeBSD 15.2.

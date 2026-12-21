@@ -52,8 +52,32 @@
 #endif
 
 int	humanize_number(char *, size_t, int64_t, const char *, int, int);
+int	flopen(const char *, int, ...);
+int	flopenat(int, const char *, int, ...);
+
+struct pidfh;
+struct pidfh *pidfile_open(const char *, mode_t, pid_t *);
+int	pidfile_write(struct pidfh *);
+int	pidfile_close(struct pidfh *);
+int	pidfile_remove(struct pidfh *);
+int	pidfile_fileno(const struct pidfh *);
+int	pidfile_signal(const char *, int, pid_t *);
 int	_secure_path(const char *, uid_t, gid_t);
 const char *getlocalbase(void);
+
+/* realhostname(3), for fingerd and lpd (compat/realhostname.c). */
+struct in_addr;
+struct sockaddr;
+int	realhostname(char *, size_t, const struct in_addr *);
+int	realhostname_sa(char *, size_t, struct sockaddr *, int);
+void	trimdomain(char *, size_t);
+
+#ifndef HOSTNAME_FOUND
+#define	HOSTNAME_FOUND		0
+#define	HOSTNAME_INCORRECTNAME	1
+#define	HOSTNAME_INVALIDADDR	2
+#define	HOSTNAME_INVALIDNAME	3
+#endif
 
 #ifndef HN_DECIMAL
 #define	HN_DECIMAL		0x01

@@ -183,9 +183,11 @@ As the owner stated them on 2026-12-19:
 - **Imports decided on 2026-12-19:** bmake, byacc, flex, less, nvi,
   ee, mandoc, libxo, file, tnftp, netcat, bzip2, xz, unifdef, vis and
   unvis, and ts are included; bsddialog and telnet are included in a
-  later group; tcsh, ldns (drill, host), ncurses and the zstd command
-  are left out. The list with sizes and licenses is in
-  `notes/userland.md`.
+  later group; ldns (drill, host), ncurses and the zstd command are
+  left out. tcsh was left out too; the owner included it on
+  2026-12-20 for compatibility, as FreeBSD's csh and its former
+  default shell for root (coreutils group). The list with sizes and
+  licenses is in `notes/userland.md`.
 - **Libraries the hosts also have** (ncurses, libedit, OpenSSL,
   liblzma, zlib, bzip2, libm, libcrypt and others) are linked from the
   host for now (the owner, 2026-12-19). A library is revisited if a
@@ -378,9 +380,9 @@ As the owner stated them on 2026-12-19:
     imports CLAUDE.md excludes and the programs that need them
     (telnet and bsddialog need ncurses' terminfo library); the ELF
     tools elfdump, elfctl and brandelf, as toolchain; pwd_mkdb and
-    pw, which rewrite FreeBSD's account databases; at, whose jobs
-    need FreeBSD's cron; locale, localedef and iconv, which read
-    and write the C library's own locale and converter data;
+    pw, which rewrite FreeBSD's account databases; locale, localedef
+    and iconv, which read and write the C library's own locale and
+    converter data;
   - **FreeBSD's C locale on Linux:** every byte is a character in
     FreeBSD's C and POSIX locales (the "NONE" encoding); glibc's
     are ASCII and reject the bytes 0x80 to 0xff, so rev, expand,
@@ -417,23 +419,63 @@ As the owner stated them on 2026-12-19:
     FreeBSD's toolchain package, so left out with the toolchain: c89,
     c99 and lorder. Left out with FreeBSD's rc system: sysrc, which
     reads bsdconfig's libraries and `/etc/defaults/rc.conf`, service
-    and periodic. Not here yet:
-    - cron with crontab, and at with atrun: cron and atrun call
-      PAM, cron needs pidfile(3) and root to run other users' jobs,
-      atrun's code for other systems reads /proc, and the spools
-      would move below the install root (`groups/sysutils`);
-    - lpd, fingerd and bootpd use the socket address length
-      throughout, also through FreeBSD's libc and libutil
-      (`__ivaliduser_sa`, `realhostname_sa`);
-    - inetd and daemon need kqueue(2);
-    - the UFS tools (`notes/sysutils-review.md`).
+    and periodic. Not here yet: the UFS tools
+    (`notes/sysutils-review.md`).
+  - **FreeBSD's daemons that work without its kernel** (2026-12-20):
+    cron with crontab, at with atrun, daemon and newsyslog
+    (sysutils); inetd, fingerd and the line printer system, lpd with
+    lpr, lpq, lprm, lpc, chkprintcap, pac, lptest, lp and the
+    filters (nettools); csh (coreutils). What they needed:
+    - libmkfb has pidfile(3) and flopen(3) (FreeBSD's own),
+      funlinkat(2), kqueuex(2), and on Linux kqueue's `EVFILT_SIGNAL`
+      (a signal handler that counts and writes to a pipe) and
+      `EVFILT_TIMER` (timerfd);
+    - realhostname(3) and `__ivaliduser_sa()` are libmkfb's own
+      (`compat/realhostname.c`, `compat/ivaliduser.c`): FreeBSD's
+      compare socket addresses by `sa_len`, which Linux lacks;
+      trimdomain(3) is FreeBSD's;
+    - inetd registers RPC services with rpcbind through libmkfb's
+      getnetconfigent(3), rpcb_set(3) and rpcb_unset(3)
+      (`compat/rpcb.c`), which send rpcbind's version 3 calls
+      through its local socket, then over UDP, as FreeBSD's do;
+      glibc has no RPC library and macOS only the older portmapper
+      interface;
+    - fingerd links FreeBSD's libblocklist, built with its own
+      portability header;
+    - newsyslog on Linux gets a glob_t with gl_matchc around glibc's
+      glob(3) (`compat/override/compat/newsyslog_glob.h`);
+    - cron, atrun and lock use OpenPAM functions; on Linux-PAM,
+      `compat/include/linux/security/openpam.h` gives
+      openpam_nullconv(3), openpam_free_envlist(3) and
+      openpam_ttyconv(3), which is Linux-PAM's misc_conv(3);
+    - at and atrun are compiled with `__FreeBSD__` defined, which
+      selects FreeBSD's code in their sources (sendmail(8), the load
+      limit per CPU); their other code is for older systems;
+    - patches move their files below the install root (spools, pid
+      files, configuration), and give inetd and lpd the address
+      length from the address family where `sa_len` is missing.
+    cron, crontab, at and atrun work only as root, as on FreeBSD,
+    where crontab and at are setuid root. crontab is installed with
+    the system immutable flag (`PRECIOUSPROG`), which only root may
+    set; a user's install sets FreeBSD's `NO_FSCHG`
+    (`mk/src.conf`). FreeBSD always builds cron and atrun with PAM;
+    without PAM's headers they are left out. bootpd and bootpgw are
+    left out: they set the kernel's ARP entries through the routing
+    socket (`PF_ROUTE`), which Linux lacks.
+  - **setusercontext(3) set no priority** (found 2026-12-20, fixed in
+    libmkfb): login_class.c compares the class's priority, an
+    `rlim_t`, with `PRIO_MIN`; FreeBSD's `rlim_t` is signed, the
+    hosts' are unsigned, so every priority was taken for an idle
+    one and failed. login_class.c is compiled with a signed `rlim_t`
+    (`compat/override/compat/rlim_signed.h`).
 - **PAM is a build option, as in FreeBSD** (2026-12-20). The feature
   tests look for PAM's headers (`security/pam_appl.h`: OpenPAM on
   macOS, pam-devel on Fedora); without them build.sh sets FreeBSD's
   `WITHOUT_PAM`, and a group's directories marked `PAM` are left
-  out, as the OpenSSL ones are without OpenSSL. lock is the first
-  (miscutils): it builds on macOS, and on Fedora once pam-devel is
-  installed. The build does not require pam-devel.
+  out, as the OpenSSL ones are without OpenSSL. lock (miscutils),
+  cron and atrun (sysutils) are marked: they build on macOS, and on
+  Fedora once pam-devel is installed. The build does not require
+  pam-devel.
 - **FreeBSD tests that are not built** are listed with their reasons
   in `tests/NOTBUILT` (2026-12-20): libexec/tftpd's, whose test
   program needs `sa_len` and pidfile(3), and whose cases run as root

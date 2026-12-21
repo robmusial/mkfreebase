@@ -128,7 +128,7 @@ Decided by the owner on 2026-12-19, as recommended:
 | contrib/ts | ts | 171 | BSD | include |
 | contrib/bsddialog | bsddialog | 9.7k | BSD-2-Clause | include, in a later group |
 | contrib/telnet | telnet | 16k | BSD-3-Clause | include, in a later group |
-| contrib/tcsh | csh, tcsh | 60k | BSD-3-Clause | exclude; own portable releases, hosts package it |
+| contrib/tcsh | csh, tcsh | 60k | BSD-3-Clause | include (owner, 2026-12-20): FreeBSD's csh and former default shell for root |
 | contrib/ldns | drill, host | 55k | BSD-3-Clause | exclude; a library with its own releases |
 | contrib/ncurses | tic, tput, infocmp and others | 89k | MIT-style | exclude; large, own releases, on every host |
 | sys/contrib/zstd | zstd | | BSD-3-Clause or GPL-2.0 | exclude the command; gzip links the host's libzstd |

@@ -1,0 +1,15 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: libexec/fingerd/pathnames.h
+Same license as the file it changes.
+
+fingerd runs finger(1), which FreeBSD installs as /usr/bin/finger.
+Below an install root other than / it is below that root.  build.sh
+replaces @MKFB_ROOT@ with the install root, which is empty for /,
+where the path is FreeBSD's again.  The header is included in quotes,
+so no compatibility header can stand in for it.
+
+--- a/libexec/fingerd/pathnames.h
++++ b/libexec/fingerd/pathnames.h
+@@ -31,2 +31,2 @@
+ 
+-#define	_PATH_FINGER	"/usr/bin/finger"
++#define	_PATH_FINGER	"@MKFB_ROOT@/usr/bin/finger"

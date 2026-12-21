@@ -1,0 +1,14 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/at/atrun
+Same license as the file it changes.
+
+The cron.d entry that runs atrun(8) every five minutes names it as
+/usr/libexec/atrun.  Below an install root other than / it is below
+that root.  build.sh replaces @MKFB_ROOT@ with the install root, which
+is empty for /, where the path is FreeBSD's again.
+
+--- a/usr.bin/at/atrun
++++ b/usr.bin/at/atrun
+@@ -5,2 +5,2 @@
+ # See crontab(5) for field format.
+-*/5	*	*	*	*	root	/usr/libexec/atrun
++*/5	*	*	*	*	root	@MKFB_ROOT@/usr/libexec/atrun

@@ -1,0 +1,4 @@
+chkprintcap: fopen(nonexistent): No such file or directory
+chkprintcap: illegal option -- x
+usage:
+	chkprintcap [-dv] [-f printcapfile]

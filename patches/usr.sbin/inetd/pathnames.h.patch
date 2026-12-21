@@ -1,0 +1,17 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/inetd/pathnames.h
+Same license as the file it changes.
+
+inetd reads its configuration from /etc/inetd.conf and writes its pid
+file in /var/run.  Below an install root other than / both are below
+that root.  build.sh replaces @MKFB_ROOT@ with the install root, which
+is empty for /, where the paths are FreeBSD's again.  The header is
+included in quotes, so no compatibility header can stand in for it.
+
+--- a/usr.sbin/inetd/pathnames.h
++++ b/usr.sbin/inetd/pathnames.h
+@@ -33,3 +33,3 @@
+ 
+-#define	_PATH_INETDCONF	"/etc/inetd.conf"
+-#define _PATH_INETDPID	_PATH_VARRUN "inetd.pid"
++#define	_PATH_INETDCONF	"@MKFB_ROOT@/etc/inetd.conf"
++#define _PATH_INETDPID	"@MKFB_ROOT@/var/run/inetd.pid"

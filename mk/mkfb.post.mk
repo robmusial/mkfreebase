@@ -181,6 +181,73 @@ SERVICES_MKDB_CMD=	${.OBJDIR}/services_mkdb
 # nc sets IPsec policies (-e, -E) through FreeBSD's libipsec and the
 # kernel's PF_KEY interface, which the hosts lack; it is built as
 # without IPsec (groups/nettools).
+# libblocklist is NetBSD's portable blocklist library; its config.h
+# includes the portability header port.h only on FreeBSD, which has
+# no vsyslog_r(3) either.  Linux's socket addresses have no sa_len.
+.if ${_MKFB_RELDIR} == "lib/libblocklist"
+CFLAGS+=	-include ${SRCTOP}/contrib/blocklist/port/port.h
+.if ${_MKFB_OS} == "linux"
+CFLAGS+=	-UHAVE_STRUCT_SOCKADDR_SA_LEN
+.endif
+.endif
+
+# newsyslog reads glob(3)'s gl_matchc, which glibc's glob_t lacks.
+.if ${_MKFB_RELDIR} == "usr.sbin/newsyslog" && ${_MKFB_OS} == "linux"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/newsyslog_glob.h
+.endif
+
+# cron's spool, which libcron, cron and crontab read; pathnames.h
+# lets the build define it.
+.if ${_MKFB_RELDIR:Musr.sbin/cron/*}
+CFLAGS+=	-DCRONDIR=\"${MKFB_ROOT}/var/cron\"
+.endif
+
+# OpenPAM's openpam_ttyconv(3) is Linux-PAM's misc_conv(3), in
+# libpam_misc (compat/include/linux/security/openpam.h).
+.if ${_MKFB_RELDIR} == "usr.bin/lock" && ${_MKFB_OS} == "linux"
+LDADD+=		-lpam_misc
+.endif
+
+# at(1) and atrun(8) keep FreeBSD's code under __FreeBSD__ (the
+# sendmail(8) call, setlocale(3), the number of CPUs for the load
+# limit); the code for other systems is for older systems.  Their
+# spool directories, from usr.bin/at/Makefile.inc, are below the
+# install root.
+.if ${_MKFB_RELDIR} == "usr.bin/at" || ${_MKFB_RELDIR} == "libexec/atrun"
+CFLAGS+=	-D__FreeBSD__=15
+ATSPOOL_DIR=	${MKFB_ROOT}/var/at/spool
+ATJOB_DIR=	${MKFB_ROOT}/var/at/jobs
+PERM_PATH=	${MKFB_ROOT}/var/at
+.endif
+
+# The lpr programs include common_source's pathnames.h, which is
+# patched (patches/usr.sbin/lpr/common_source); its patched copy is in
+# common_source's object directory, which comes first.
+.if ${_MKFB_RELDIR:Musr.sbin/lpr/*} && ${_MKFB_RELDIR} != "usr.sbin/lpr/common_source"
+CFLAGS:=	-I${.OBJDIR:H}/common_source ${CFLAGS}
+.endif
+# ctlinfo.c declares strlcpy(3) for systems other than FreeBSD, which
+# macOS's fortified <string.h> makes a macro.
+.if ${_MKFB_RELDIR} == "usr.sbin/lpr/common_source" && ${_MKFB_OS} == "darwin"
+CFLAGS.ctlinfo.c+=	-D_FORTIFY_SOURCE=0
+.endif
+# printjob.c has a static function named sendfile, which conflicts
+# with the sendfile(2) that macOS's <sys/socket.h> declares; the
+# header renames printjob.c's function after the host's declaration.
+.if ${_MKFB_RELDIR} == "usr.sbin/lpr/lpd" && ${_MKFB_OS} == "darwin"
+CFLAGS.printjob.c+=	-include ${MKFB_TOP}/compat/override/compat/lpd_sendfile.h
+.endif
+
+.if ${_MKFB_RELDIR} == "usr.sbin/inetd"
+# As nc: no IPsec policy support off FreeBSD.
+CFLAGS+=	-UIPSEC
+# macOS declares the RFC 3542 IPv6 options (IPV6_RECVPKTINFO) only
+# when asked.
+.if ${_MKFB_OS} == "darwin"
+CFLAGS+=	-D__APPLE_USE_RFC_3542
+.endif
+.endif
+
 .if ${_MKFB_RELDIR} == "usr.bin/nc"
 CFLAGS+=	-UIPSEC
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/nc_tcp.h
@@ -277,6 +344,11 @@ LDLIBS+=	-lmkfb -legacy
 # (vi's catalog runs dump to collect its messages).
 LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
 LDLIBS+=	-lmkfb -legacy
+.endif
+
+# csh builds gethost with ${HOST_CC} and no libraries.
+.if ${_MKFB_RELDIR} == "bin/csh"
+HOST_CC=	sh ${MKFB_TOP}/mk/hostcc.sh ${CC}
 .endif
 
 # libmagic builds mkmagic, which compiles the magic database, from its

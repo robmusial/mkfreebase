@@ -27,9 +27,11 @@
 
 /*
  * mkfreebase: FreeBSD's RPC authentication errors, which libfetch
- * reports and Linux does not have.  Their numbers are FreeBSD's plus
+ * reports, and EDOOFUS, which pidfile(3) reports; Linux has none of
+ * them.  Their numbers are FreeBSD's plus
  * 1000, outside what the Linux kernel returns; strerror(3) gives
- * FreeBSD's messages for them (compat/errlst.awk).  macOS has both.
+ * FreeBSD's messages for them (compat/errlst.awk).  macOS has the
+ * first two (compat/include/darwin/errno.h adds EDOOFUS).
  */
 #include_next <errno.h>
 
@@ -41,6 +43,10 @@
 #endif
 #ifndef ENEEDAUTH
 #define	ENEEDAUTH	1081	/* FreeBSD's 81 */
+#endif
+/* FreeBSD's "Programming error" (pidfile(3)). */
+#ifndef EDOOFUS
+#define	EDOOFUS		1088	/* FreeBSD's 88 */
 #endif
 
 #endif /* !_MKFB_LINUX_ERRNO_H_ */

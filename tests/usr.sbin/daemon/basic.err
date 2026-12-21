@@ -1,0 +1,81 @@
+usage: daemon [-cfHrSx] [-p child_pidfile] [-P supervisor_pidfile]
+              [-u user] [-o output_file] [-M output_file_mode] [-t title]
+              [-l syslog_facility] [-s syslog_priority]
+              [-T syslog_tag] [-m output_mask] [-R restart_delay_secs]
+              [-C restart_count]
+command arguments ...
+  --change-dir         -c         Change the current working directory to root
+  --close-fds          -f         Set stdin, stdout, stderr to /dev/null
+  --sighup             -H         Close and re-open output file on SIGHUP
+  --syslog             -S         Send output to syslog
+  --execute-only       -x         Do not supervise child process when using -p
+  --output-file        -o <file>  Append output of the child process to file
+  --output-file-mode   -M <mode>  Output file mode of the child process
+  --output-mask        -m <mask>  What to send to syslog/file
+                                  1=stdout, 2=stderr, 3=both
+  --child-pidfile      -p <file>  Write PID of the child process to file
+  --supervisor-pidfile -P <file>  Write PID of the supervisor process to file
+  --restart            -r         Restart child if it terminates (1 sec delay)
+  --restart-count      -C <N>     Restart child at most N times, then exit
+  --restart-delay      -R <N>     Restart child if it terminates after N sec
+  --title              -t <title> Set the title of the supervisor process
+  --user               -u <user>  Drop privileges, run as given user
+  --syslog-priority    -s <prio>  Set syslog priority
+  --syslog-facility    -l <flty>  Set syslog facility
+  --syslog-tag         -T <tag>   Set syslog tag
+  --help               -h         Show this help
+usage: daemon [-cfHrSx] [-p child_pidfile] [-P supervisor_pidfile]
+              [-u user] [-o output_file] [-M output_file_mode] [-t title]
+              [-l syslog_facility] [-s syslog_priority]
+              [-T syslog_tag] [-m output_mask] [-R restart_delay_secs]
+              [-C restart_count]
+command arguments ...
+  --change-dir         -c         Change the current working directory to root
+  --close-fds          -f         Set stdin, stdout, stderr to /dev/null
+  --sighup             -H         Close and re-open output file on SIGHUP
+  --syslog             -S         Send output to syslog
+  --execute-only       -x         Do not supervise child process when using -p
+  --output-file        -o <file>  Append output of the child process to file
+  --output-file-mode   -M <mode>  Output file mode of the child process
+  --output-mask        -m <mask>  What to send to syslog/file
+                                  1=stdout, 2=stderr, 3=both
+  --child-pidfile      -p <file>  Write PID of the child process to file
+  --supervisor-pidfile -P <file>  Write PID of the supervisor process to file
+  --restart            -r         Restart child if it terminates (1 sec delay)
+  --restart-count      -C <N>     Restart child at most N times, then exit
+  --restart-delay      -R <N>     Restart child if it terminates after N sec
+  --title              -t <title> Set the title of the supervisor process
+  --user               -u <user>  Drop privileges, run as given user
+  --syslog-priority    -s <prio>  Set syslog priority
+  --syslog-facility    -l <flty>  Set syslog facility
+  --syslog-tag         -T <tag>   Set syslog tag
+  --help               -h         Show this help
+daemon: option requires an argument -- R
+usage: daemon [-cfHrSx] [-p child_pidfile] [-P supervisor_pidfile]
+              [-u user] [-o output_file] [-M output_file_mode] [-t title]
+              [-l syslog_facility] [-s syslog_priority]
+              [-T syslog_tag] [-m output_mask] [-R restart_delay_secs]
+              [-C restart_count]
+command arguments ...
+  --change-dir         -c         Change the current working directory to root
+  --close-fds          -f         Set stdin, stdout, stderr to /dev/null
+  --sighup             -H         Close and re-open output file on SIGHUP
+  --syslog             -S         Send output to syslog
+  --execute-only       -x         Do not supervise child process when using -p
+  --output-file        -o <file>  Append output of the child process to file
+  --output-file-mode   -M <mode>  Output file mode of the child process
+  --output-mask        -m <mask>  What to send to syslog/file
+                                  1=stdout, 2=stderr, 3=both
+  --child-pidfile      -p <file>  Write PID of the child process to file
+  --supervisor-pidfile -P <file>  Write PID of the supervisor process to file
+  --restart            -r         Restart child if it terminates (1 sec delay)
+  --restart-count      -C <N>     Restart child at most N times, then exit
+  --restart-delay      -R <N>     Restart child if it terminates after N sec
+  --title              -t <title> Set the title of the supervisor process
+  --user               -u <user>  Drop privileges, run as given user
+  --syslog-priority    -s <prio>  Set syslog priority
+  --syslog-facility    -l <flty>  Set syslog facility
+  --syslog-tag         -T <tag>   Set syslog tag
+  --help               -h         Show this help
+daemon: invalid restart delay: too small
+daemon: unrecognized listening mask: too large

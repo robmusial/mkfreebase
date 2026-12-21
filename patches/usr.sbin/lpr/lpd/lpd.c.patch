@@ -1,0 +1,46 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/lpr/lpd/lpd.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (sa_len), which Linux's
+do not.  Where the field is missing (SIN6_LEN is not defined), lpd
+takes the length of the remote address from its address family
+instead (MKFB_SA_LEN).
+
+--- a/usr.sbin/lpr/lpd/lpd.c
++++ b/usr.sbin/lpr/lpd/lpd.c
+@@ -90,2 +90,10 @@
+ 
++#ifdef SIN6_LEN
++#define	MKFB_SA_LEN(sa)	((sa)->sa_len)
++#else
++#define	MKFB_SA_LEN(sa)	((socklen_t)((sa)->sa_family == AF_INET6 ?	\
++	sizeof(struct sockaddr_in6) : (sa)->sa_family == AF_INET ?	\
++	sizeof(struct sockaddr_in) : sizeof(struct sockaddr_storage)))
++#endif
++
+ int	lflag;				/* log requests flag */
+@@ -655,3 +663,3 @@
+ 	/* Need real hostname for temporary filenames */
+-	error = getnameinfo(f, f->sa_len, hostbuf, sizeof(hostbuf), NULL, 0,
++	error = getnameinfo(f, MKFB_SA_LEN(f), hostbuf, sizeof(hostbuf), NULL, 0,
+ 	    NI_NAMEREQD);
+@@ -659,3 +667,3 @@
+ 		errsav = error;
+-		error = getnameinfo(f, f->sa_len, hostbuf, sizeof(hostbuf),
++		error = getnameinfo(f, MKFB_SA_LEN(f), hostbuf, sizeof(hostbuf),
+ 		    NULL, 0, NI_NUMERICHOST);
+@@ -685,3 +693,3 @@
+ 	/* Need address in stringform for comparison (no DNS lookup here) */
+-	error = getnameinfo(f, f->sa_len, hostbuf, sizeof(hostbuf), NULL, 0,
++	error = getnameinfo(f, MKFB_SA_LEN(f), hostbuf, sizeof(hostbuf), NULL, 0,
+ 	    NI_NUMERICHOST);
+@@ -747,3 +755,3 @@
+ 	if (hostf) {
+-		if (__ivaliduser_sa(hostf, f, f->sa_len, DUMMY, DUMMY) == 0) {
++		if (__ivaliduser_sa(hostf, f, MKFB_SA_LEN(f), DUMMY, DUMMY) == 0) {
+ 			(void) fclose(hostf);
+@@ -771,3 +779,3 @@
+ 
+-	error = getnameinfo(f, f->sa_len, NULL, 0, serv, sizeof(serv),
++	error = getnameinfo(f, MKFB_SA_LEN(f), NULL, 0, serv, sizeof(serv),
+ 	    NI_NUMERICSERV);

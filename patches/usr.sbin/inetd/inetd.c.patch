@@ -1,0 +1,73 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/inetd/inetd.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (sa_len, ss_len,
+sin_len, sun_len), which Linux's do not.  Where the field is missing
+(SIN6_LEN is not defined), inetd takes the length from the address
+family instead (MKFB_SA_LEN), and does not set the field.
+
+--- a/usr.sbin/inetd/inetd.c
++++ b/usr.sbin/inetd/inetd.c
+@@ -135,2 +135,10 @@
+ 
++#ifdef SIN6_LEN
++#define	MKFB_SA_LEN(sa)	((sa)->sa_len)
++#else
++#define	MKFB_SA_LEN(sa)	((socklen_t)((sa)->sa_family == AF_INET6 ?	\
++	sizeof(struct sockaddr_in6) : (sa)->sa_family == AF_INET ?	\
++	sizeof(struct sockaddr_in) : sizeof(struct sockaddr_storage)))
++#endif
++
+ #ifdef IPSEC
+@@ -660,3 +668,3 @@
+ 				      getnameinfo((struct sockaddr *)&peer,
+-						  peer.ss_len,
++						  MKFB_SA_LEN((struct sockaddr *)&peer),
+ 						  pname, sizeof(pname),
+@@ -666,3 +674,3 @@
+ 			            getnameinfo((struct sockaddr *)&peer,
+-						peer.ss_len,
++						MKFB_SA_LEN((struct sockaddr *)&peer),
+ 						pname, sizeof(pname),
+@@ -1332,3 +1340,3 @@
+ 		nbuf.buf = &sep->se_ctrladdr;
+-		nbuf.len = sep->se_ctrladdr.sa_len;
++		nbuf.len = MKFB_SA_LEN(&sep->se_ctrladdr);
+ 		if (sep->se_family == AF_INET)
+@@ -1342,3 +1350,7 @@
+ 				nbuf2.buf = &sock;
++#ifdef SIN6_LEN
+ 				nbuf2.len = sock.sin_len = sizeof sock;
++#else
++				nbuf2.len = sizeof sock;
++#endif
+ 				sock.sin_family = AF_INET;
+@@ -1847,4 +1859,8 @@
+ #undef SUN_PATH_MAXSIZE
++#ifdef SIN6_LEN
+ 		sep->se_ctrladdr_size = sep->se_ctrladdr_un.sun_len =
+ 		    SUN_LEN(&sep->se_ctrladdr_un);
++#else
++		sep->se_ctrladdr_size = SUN_LEN(&sep->se_ctrladdr_un);
++#endif
+ 	}
+@@ -2125,3 +2141,3 @@
+ 	isloop:
+-		getnameinfo(sa, sa->sa_len, pname, sizeof(pname), NULL, 0,
++		getnameinfo(sa, MKFB_SA_LEN(sa), pname, sizeof(pname), NULL, 0,
+ 			    NI_NUMERICHOST);
+@@ -2317,3 +2333,3 @@
+ 			getnameinfo((struct sockaddr *)&rss,
+-				    ((struct sockaddr *)&rss)->sa_len,
++				    MKFB_SA_LEN((struct sockaddr *)&rss),
+ 				    pname, sizeof(pname), NULL, 0,
+@@ -2374,3 +2390,3 @@
+ 		if (getnameinfo((struct sockaddr *)&conn->co_addr,
+-		    conn->co_addr.ss_len, pname2, sizeof(pname2), NULL, 0,
++		    MKFB_SA_LEN((struct sockaddr *)&conn->co_addr), pname2, sizeof(pname2), NULL, 0,
+ 		    NI_NUMERICHOST) == 0 &&
+@@ -2412,3 +2428,3 @@
+ 		getnameinfo((struct sockaddr *)&conn->co_addr,
+-		    conn->co_addr.ss_len, pname, sizeof(pname), NULL, 0,
++		    MKFB_SA_LEN((struct sockaddr *)&conn->co_addr), pname, sizeof(pname), NULL, 0,
+ 		    NI_NUMERICHOST);

@@ -38,27 +38,30 @@
 # master.passwd the hosts do not use; certctl, which manages the trust
 # store in /etc/ssl that the host's OpenSSL also reads.
 #
-# Not here yet: cron with crontab, and at with atrun, whose jobs run
-# only from cron.  cron and atrun call PAM (Fedora has its headers
-# only in pam-devel), cron needs pidfile(3) and runs jobs as other
-# users only as root, atrun's code for systems other than FreeBSD
-# reads /proc and lacks MAIL_CMD, and all four keep their spools in
-# /var/cron and /var/at, which would move below the install root.
+# cron with crontab, at with atrun, daemon and newsyslog are here
+# (2026-12-20).  FreeBSD always builds cron and atrun with PAM; on a
+# host without PAM's headers (Fedora without pam-devel) usr.sbin/cron
+# (libcron, cron and crontab) and atrun are left out.  cron and atrun
+# run jobs as other users only as root, and crontab and at are setuid
+# root on FreeBSD; without root they refuse, as FreeBSD's do.  Their
+# spools (var/cron, var/at), pid files and system crontabs are below
+# the install root.
 #
-# Not here yet: newsyslog, which needs FreeBSD's glob(3) (gl_matchc,
-# and the collation of the C library's locales for ranges); pw, which
-# rebuilds the account databases with pwd_mkdb; the UFS tools
-# (newfs, fsck_ffs, dumpfs, tunefs, growfs, fsdb, dump, restore),
-# whose libufs needs more of FreeBSD's kernel headers.
+# Not here yet: pw, which rebuilds the account databases with
+# pwd_mkdb; the UFS tools (newfs, fsck_ffs, dumpfs, tunefs, growfs,
+# fsdb, dump, restore), whose libufs needs more of FreeBSD's kernel
+# headers.
 
 lib/libnetbsd
 lib/libopenbsd
 lib/libsbuf
 
 bin/freebsd-version
+libexec/atrun		PAM
 sbin/fsck_msdosfs
 sbin/mknod
 sbin/newfs_msdos
+usr.bin/at		# atq, atrm, batch
 usr.bin/bsdiff		# bspatch
 usr.bin/etdump
 usr.bin/mkimg
@@ -67,10 +70,13 @@ usr.bin/vtfontcvt
 usr.sbin/chkgrp
 usr.sbin/chroot
 usr.sbin/ckdist
+usr.sbin/cron		PAM	# libcron, cron, crontab
 usr.sbin/crunch		# crunchgen, crunchide
+usr.sbin/daemon
 usr.sbin/fifolog	# fifolog_create, fifolog_writer, fifolog_reader
 usr.sbin/makefs
 usr.sbin/manctl
+usr.sbin/newsyslog
 usr.sbin/nmtree		# mtree
 usr.sbin/nologin
 usr.sbin/rmt

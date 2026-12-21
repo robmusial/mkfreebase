@@ -1,0 +1,20 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/cron/crontab/crontab.c
+Same license as the file it changes.
+
+crontab(1) refuses to install the system crontab, /etc/crontab, as a
+user's crontab.  cron reads the system crontab below the install root
+(patches/usr.sbin/cron/cron/pathnames.h), and crontab compares with
+that file.  pathnames.h, where FreeBSD defines SYSCRONTAB, is included
+through cron.h from cron's own directory, so crontab names the path
+here.  build.sh replaces @MKFB_ROOT@ with the install root, which is
+empty for /, where the path is FreeBSD's again.
+
+--- a/usr.sbin/cron/crontab/crontab.c
++++ b/usr.sbin/cron/crontab/crontab.c
+@@ -203,4 +203,4 @@
+ 		} else if (realpath(Filename, resolved_path) != NULL &&
+-		    !strcmp(resolved_path, SYSCRONTAB)) {
+-			err(ERROR_EXIT, SYSCRONTAB " must be edited manually");
++		    !strcmp(resolved_path, "@MKFB_ROOT@/etc/crontab")) {
++			err(ERROR_EXIT, "@MKFB_ROOT@/etc/crontab must be edited manually");
+ 		} else {

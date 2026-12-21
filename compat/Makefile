@@ -86,13 +86,25 @@ CFLAGS.mktemp.c+=	'-D__warn_references(sym,msg)='
 .PATH:		${SRCTOP}/lib/libc/string
 .if ${.MAKE.OS} == "Darwin"
 SRCS+=		strverscmp.c
+# memrchr(3), for daemon; glibc has it.
+SRCS+=		memrchr.c
 .endif
 SRCS+=		_secure_path.c humanize_number.c login_cap.c login_class.c
+CFLAGS.login_class.c+=	-include ${.CURDIR}/override/compat/rlim_signed.h
 # getlocalbase(3): LOCALBASE from the environment, or FreeBSD's
 # /usr/local; the host has no sysctl user.localbase.
 SRCS+=		getlocalbase.c
 CFLAGS.getlocalbase.c+=	-DLOCALBASE_CTL_LEN=0
 SRCS+=		check_utility_compat.c
+# pidfile(3) and flopen(3), for the daemons (cron, daemon, inetd, lpd).
+SRCS+=		flopen.c pidfile.c funlinkat.c
+# getnetconfigent(3) and rpcb_set(3), for inetd.
+SRCS+=		rpcb.c
+# realhostname(3), for fingerd and lpd, and FreeBSD's trimdomain(3).
+SRCS+=		realhostname.c trimdomain.c
+# __ivaliduser_sa(), for lpd.
+SRCS+=		ivaliduser.c
+CFLAGS.trimdomain.c+=	'-D__sym_compat(sym,impl,verid)='
 
 # FreeBSD's uuid(3), from its C library, with uuidgen(2)
 # (compat/uuidgen.c).

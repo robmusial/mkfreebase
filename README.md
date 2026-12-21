@@ -22,15 +22,15 @@ groups; the current releases, all at revision `_2` of FreeBSD 15.2
 
 | Group | Programs |
 |---|---|
-| `coreutils` | cat, ls, cp, date, sort, sh and the rest (77 directories) |
+| `coreutils` | cat, ls, cp, date, sort, sh, csh (tcsh) and the rest (79 directories) |
 | `findutils` | find, xargs, locate with updatedb, lsvfs |
 | `textutils` | grep, sed, awk, diff, diff3, patch, m4, ed and the text filters |
 | `archivers` | pax, gzip, bzip2, xz, compress |
 | `miscutils` | the remaining general commands: bc, calendar, file, units, the games and others |
 | `devtools` | lex, yacc, rpcgen, ctags, indent, dtc, make with `share/mk` |
 | `editors` | vi, ee, less, man and mandoc |
-| `nettools` | fetch, ftp, tftp and tftpd, nc, finger, whois, tcp_wrappers |
-| `sysutils` | makefs, mkimg, mtree, zic and zdump, msdosfs tools, bsdiff, chroot |
+| `nettools` | fetch, ftp, tftp and tftpd, nc, finger and fingerd, whois, tcp_wrappers, inetd, lpd and lpr |
+| `sysutils` | makefs, mkimg, mtree, zic and zdump, msdosfs tools, bsdiff, chroot, cron, at, daemon, newsyslog |
 | `commutils` | mail, write, wall, talk, last, tip and cu, chat |
 
 They build from FreeBSD 15.2 on Fedora Linux and macOS and pass

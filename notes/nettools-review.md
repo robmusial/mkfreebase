@@ -1,15 +1,19 @@
 # The nettools group
 
 Built 2026-12-20 on the Fedora workstation and the MacBook. The group
-is `groups/nettools`: FreeBSD's network clients and tcp_wrappers'
-table checkers.
+is `groups/nettools`: FreeBSD's network clients, tcp_wrappers'
+table checkers, and the servers that work without FreeBSD's kernel
+(inetd, fingerd, tftpd and the line printer system, added
+2026-12-20).
 
 ## Contents
 
 fetch with libfetch, ftp (tnftp), tftp, nc, finger, whois,
 getaddrinfo, tcp_wrappers' tcpd, tcpdchk and tcpdmatch with libwrap,
-and the TFTP server tftpd. fetch and libfetch link the host's
-OpenSSL.
+the TFTP server tftpd, inetd, fingerd with libblocklist, and the line
+printer system (`usr.sbin/lpr`: lpd, lpr, lpq, lprm, lpc,
+chkprintcap, pac, lptest, lp and the filters lpf, koi2alt and
+koi2855). fetch and libfetch link the host's OpenSSL.
 
 ## What the group needed
 
@@ -55,8 +59,35 @@ OpenSSL.
 - **tftpd** shares tftp's address-length patches (recorded copies
   for `libexec/tftpd`, and one for `tftpd.c`); glibc declares its
   setgroups(2) in `<grp.h>`, FreeBSD in `<unistd.h>`, where libmkfb
-  now declares it. FreeBSD's inetd, which starts tftpd on FreeBSD,
-  is left out: it needs kqueue(2) and FreeBSD's RPC library.
+  now declares it.
+- **inetd** (2026-12-20): kqueue(2) with `EVFILT_SIGNAL` and
+  `EVFILT_TIMER` on Linux, and pidfile(3), from libmkfb; RPC
+  registration through libmkfb's getnetconfigent(3), rpcb_set(3) and
+  rpcb_unset(3) (`compat/rpcb.c`), which talk to the host's rpcbind
+  through its local socket or UDP, as FreeBSD's do; `struct xucred`
+  and `MSG_EOF` (0) on Linux, for the ident and other built-in
+  services; built without IPsec, as nc. Recorded patches: its
+  configuration and pid file below the install root, and the address
+  length from the address family where `sa_len` and its kin are
+  missing. Run without root, inetd cannot take on a service's user
+  (setusercontext(3) fails), as on FreeBSD.
+- **fingerd:** realhostname_sa(3) from libmkfb (`compat/realhostname.c`,
+  with FreeBSD's trimdomain(3)), and FreeBSD's libblocklist, built
+  with its own portability header; finger below the install root (a
+  recorded patch).
+- **lpr:** `__ivaliduser_sa()` from libmkfb (`compat/ivaliduser.c`),
+  `FD_COPY` and, on Linux, `OXTABS` (Linux's `TAB3`). Recorded
+  patches: the spool, lock, socket, printcap, hosts.lpd, pr and
+  chkprintcap below the install root, in `common_source/pathnames.h`,
+  which the other lpr directories read from its object directory
+  (`mk/mkfb.post.mk`); lpd's address lengths. On macOS, printjob.c's
+  static function sendfile is renamed after `<sys/socket.h>` has
+  declared the host's sendfile(2)
+  (`compat/override/compat/lpd_sendfile.h`), and ctlinfo.c is
+  compiled without `_FORTIFY_SOURCE`, which makes strlcpy(3) a
+  macro.
+- **Left out:** bootpd and bootpgw, which add ARP entries through
+  FreeBSD's routing socket (`PF_ROUTE`), which Linux lacks.
 
 ## Test results
 
@@ -64,8 +95,9 @@ FreeBSD's tests (2026-12-20): tftp's 20 cases run a server and are
 skipped without root, on both hosts. tftpd's own tests are not
 built (`tests/NOTBUILT`): their test program fills in `sa_len`,
 which Linux lacks, and uses pidfile(3), and their cases start tftpd
-as root only.
+as root only. inetd, fingerd and the lpr programs have no FreeBSD
+tests.
 
-The project's own cases: 7, recorded on FreeBSD 15.2, for the
+The project's own cases: 9, recorded on FreeBSD 15.2, for the
 programs without FreeBSD tests; they check options, usage messages
 and errors, not the network. They pass on both hosts.

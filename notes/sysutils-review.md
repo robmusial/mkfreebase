@@ -11,16 +11,17 @@ makefs, mkimg, mkuzip, etdump, newfs_msdos and fsck_msdosfs (on
 image files), bsdiff and bspatch, vtfontcvt, zic and zdump, chkgrp,
 ckdist, crunchgen and crunchide, fifolog, manctl, nologin, rmt,
 services_mkdb, uefisign, chroot, mknod, freebsd-version and mtree
-(nmtree), which the build already used as one of its tools.
+(nmtree), which the build already used as one of its tools; and,
+since 2026-12-20, cron with crontab, at (atq, atrm, batch) with
+atrun, daemon and newsyslog.
 
 Left out: pwd_mkdb and pw, which rewrite FreeBSD's account databases;
 certctl, which manages the trust store in `/etc/ssl` that the host's
-OpenSSL reads. Not here yet: newsyslog, which needs FreeBSD's
-glob(3), whose ranges use the C library's collation data; the UFS
-tools (newfs, fsck_ffs, dumpfs, tunefs, growfs, fsdb, dump,
-restore), whose libufs needs more of FreeBSD's kernel headers
-(`ufs/ufs/extattr.h`, `sys/gsb_crc32.h`, `dbtob`, `EINTEGRITY`) and
-which ask FreeBSD's kernel about mounted file systems.
+OpenSSL reads. Not here yet: the UFS tools (newfs, fsck_ffs, dumpfs,
+tunefs, growfs, fsdb, dump, restore), whose libufs needs more of
+FreeBSD's kernel headers (`ufs/ufs/extattr.h`, `sys/gsb_crc32.h`,
+`dbtob`, `EINTEGRITY`) and which ask FreeBSD's kernel about mounted
+file systems.
 
 ## What the group needed
 
@@ -47,24 +48,59 @@ which ask FreeBSD's kernel about mounted file systems.
   OpenSSL leaves it out.
 - **freebsd-version -r** prints the running kernel's release with
   uname -r, not with sysctl(8) (a recorded patch).
+- **daemon** (2026-12-20): kqueue(2) with `EVFILT_SIGNAL` and
+  `EVFILT_TIMER`, kqueuex(2), pidfile(3) and `MADV_PROTECT` (which
+  fails, as for a user on FreeBSD). Its tests found that libmkfb's
+  kqueue on Linux went on reporting a pipe daemon had closed; kevent
+  now drops the registrations of closed descriptors, as FreeBSD
+  does.
+- **newsyslog:** on Linux, a glob_t with FreeBSD's `gl_matchc`
+  around glibc's glob(3); its configuration and FreeBSD's
+  compressors below the install root (a recorded patch). syslogd's
+  pid file and zstd stay the host's.
+- **cron and crontab:** the spool (`CRONDIR`) below the install
+  root from the build, and the pid file and system crontabs by a
+  recorded patch; crontab compares with that system crontab (a
+  patch); do_command.c declares `environ` with the wrong type, which
+  glibc's own declaration shows (a patch). cron calls OpenPAM's
+  openpam_nullconv(3) and openpam_free_envlist(3), which libmkfb's
+  `security/openpam.h` gives on Linux-PAM.
+- **at and atrun** are compiled with `__FreeBSD__` defined, which
+  selects their FreeBSD code; the spools are below the install root
+  (`mk/mkfb.post.mk`), and so is atrun in its cron.d entry (a
+  patch).
+- cron and atrun need PAM's headers and are left out without them,
+  as on Fedora without pam-devel. cron, crontab, at and atrun work
+  as root only, as on FreeBSD, where crontab and at are setuid
+  root.
 
 ## Test results
 
-FreeBSD's tests (2026-12-20): on Fedora 267 cases, 187 passed, 5
-skipped (makefs cases FreeBSD marks so) and 75 failed:
+FreeBSD's tests (2026-12-20, with cron, at, daemon and newsyslog):
 
-- makefs, 53: the cases mount the images they make, with
-  mdconfig(8) and FreeBSD's file systems;
-- mkimg, 20: the VMDK cases compare compressed images, and the
-  host's zlib (zlib-ng on Fedora) compresses to other bytes than
+| Host | Cases | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| Fedora | 464 | 378 | 80 | 6 |
+| macOS | 433 | 383 | 44 | 6 |
+
+The failures:
+
+- makefs, 53 on Fedora and 23 on macOS: the cases mount the images
+  they make, with mdconfig(8) and FreeBSD's file systems;
+- mkimg, 20 on Fedora: the VMDK cases compare compressed images, and
+  the host's zlib (zlib-ng on Fedora) compresses to other bytes than
   FreeBSD's zlib;
-- mtree, 2: on btrfs a directory's link count is always 1, which
-  mtree's listing of a tree shows (the cases pass on tmpfs).
+- mtree, 2: a directory's link count, which btrfs (always 1) and
+  APFS report differently from FreeBSD's file systems (the cases pass
+  on tmpfs);
+- daemon, 5 on Fedora and 3 on macOS: the cases read the process
+  title and the processes with ps(1), the host's, whose output
+  differs from FreeBSD's;
+- newsyslog, 16 on macOS: the zstd cases. newsyslog runs
+  `/usr/bin/zstd`, as on FreeBSD, and macOS has no zstd. All 186
+  cases pass on Fedora.
 
-On macOS, 236 cases: 206 pass, 25 fail and 5 are skipped. makefs's
-23 failures need mdconfig(8), as on Fedora, and mtree's 2 the link
-count of a directory, which APFS reports differently from FreeBSD's
-file systems.
-
-The project's own cases: 9, recorded on FreeBSD 15.2, for the
-programs without FreeBSD tests. They pass on both hosts.
+The project's own cases: 12 on Fedora and 13 on macOS, recorded on
+FreeBSD 15.2, for the programs without FreeBSD tests (cron, crontab
+and at have none). cron's case runs only where cron is built, which
+needs PAM's headers (macOS here). They pass on both hosts.

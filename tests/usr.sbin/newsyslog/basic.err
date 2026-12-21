@@ -1,0 +1,4 @@
+newsyslog: illegal option -- x
+usage: newsyslog [-CFNPnrsv] [-a directory] [-d directory] [-f config_file]
+                 [-S pidfile] [-t timefmt] [[-R tagname] file ...]
+newsyslog: nonexistent.conf: No such file or directory

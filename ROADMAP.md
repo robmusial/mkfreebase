@@ -11,7 +11,8 @@ facts the steps confirm.
 - Ten groups build from the FreeBSD 15.2 sources on Fedora and macOS
   and install below `$HOME/.local/mkfb`: coreutils, findutils,
   textutils, archivers, miscutils, devtools, editors, nettools,
-  sysutils and commutils, 230 directories in all. They pass
+  sysutils and commutils: 237 directories on Fedora and 239 on
+  macOS, where PAM's headers are present (see below). They pass
   FreeBSD's tests except for cases that need FreeBSD's kernel, file
   systems or C library, and all of the project's cases recorded on
   FreeBSD (`notes/<group>-review.md`, `tests/README`).
@@ -24,13 +25,16 @@ facts the steps confirm.
   - revision 2 of all ten groups (2026-12-20): `<group>-15.2_2`.
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
-- PAM is a build option, as in FreeBSD: lock is built where PAM's
-  headers are (macOS; Fedora with pam-devel), and the build does not
-  require them (`CONSIDERATIONS.md`, "Phase 6 choices").
-- Next, in step 22: the programs not here yet (cron and at; the UFS
-  tools; lpd, fingerd and bootpd, which use socket address lengths
-  in FreeBSD's libc; newsyslog; inetd and daemon, which need
-  kqueue).
+- PAM is a build option, as in FreeBSD: lock, cron and atrun are
+  built where PAM's headers are (macOS; Fedora with pam-devel), and
+  the build does not require them (`CONSIDERATIONS.md`, "Phase 6
+  choices").
+- Added after revision 2 (2026-12-20): csh (tcsh), cron with
+  crontab, at with atrun, daemon, newsyslog, inetd, fingerd and the
+  line printer system (lpd and the rest). bootpd is left out: it
+  needs FreeBSD's routing socket.
+- Next, in step 22: the UFS tools, which need more of FreeBSD's
+  kernel headers.
 
 ## First milestone
 

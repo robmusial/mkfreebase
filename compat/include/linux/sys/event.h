@@ -28,7 +28,8 @@
 /*
  * mkfreebase: FreeBSD's kqueue(2) interface on Linux.  compat/kqueue.c
  * implements the filters for files, pipes and sockets with epoll(7)
- * and inotify(7); other filters fail with ENOSYS.  The structure and
+ * and inotify(7), signals with a handler and timers with timerfd(2);
+ * other filters fail with ENOSYS.  The structure and
  * the constants are FreeBSD's (sys/sys/event.h).
  */
 #ifndef _MKFB_SYS_EVENT_H_
@@ -96,7 +97,9 @@ struct kevent {
 	__kevp->ext[3] = 0;						\
 } while (0)
 
+#define	KQUEUE_CLOEXEC	0x00000001
 int	kqueue(void);
+int	kqueuex(unsigned int);
 int	kevent(int, const struct kevent *, int, struct kevent *, int,
 	    const struct timespec *);
 

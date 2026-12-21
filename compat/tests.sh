@@ -73,6 +73,9 @@ int main(void) { int p[2]; return pipe2(p, 0); }'
 check MKFB_HAVE_STRVERSCMP link '#define _GNU_SOURCE 1
 #include <string.h>
 int main(void) { return strverscmp("a", "b"); }'
+check MKFB_HAVE_MEMRCHR link '#define _GNU_SOURCE 1
+#include <string.h>
+int main(void) { return memrchr("a", 0, 1) == 0; }'
 check MKFB_HAVE_QSORT_S link '#define __STDC_WANT_LIB_EXT1__ 1
 #include <stdlib.h>
 static int c(const void *a, const void *b, void *t) { return 0; }

@@ -92,5 +92,7 @@ int	pipe2(int [2], int);
 #ifndef MKFB_HAVE_UNDELETE
 int	undelete(const char *);
 #endif
+/* funlinkat(2), which pidfile(3) calls (compat/funlinkat.c). */
+int	funlinkat(int, const char *, int, int);
 
 #endif /* !_MKFB_UNISTD_H_ */

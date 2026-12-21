@@ -63,6 +63,14 @@
 #endif
 
 /*
+ * FreeBSD's output mode that expands tabs to spaces (lpd(8) sets it
+ * from printcap); Linux's is the tab delay TAB3.
+ */
+#ifndef OXTABS
+#define	OXTABS		TAB3
+#endif
+
+/*
  * FreeBSD has two hardware flow control flags, CTS for output and RTS
  * for input, and CRTSCTS is both; Linux has one flag for both
  * directions.  CCTS_OFLOW is Linux's CRTSCTS and CRTS_IFLOW a bit

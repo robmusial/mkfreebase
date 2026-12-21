@@ -553,8 +553,14 @@ patch_source()
 
 apply_patches()
 {
-	local d=$1 p f obj orig rp hdr=
+	local d=$1 p f obj orig rp hdr= s
 	[ -d "$top/patches/$d" ] || return 0
+	# A directory that builds its subdirectories (usr.sbin/cron,
+	# usr.sbin/lpr) has their patches in patches/dir/subdir.
+	for s in "$top/patches/$d"/*/; do
+		[ -d "$s" ] && [ -d "$src/$d/$(basename "$s")" ] || continue
+		apply_patches "$d/$(basename "$s")" || return 1
+	done
 	obj=$("$wrapper" -C "$src/$d" -V '${.OBJDIR}') || return 1
 	run mkdir -p "$obj"
 	rp=$(printf '%s' "${root%/}" | sed 's/[\\|&]/\\&/g')

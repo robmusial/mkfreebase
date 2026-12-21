@@ -26,6 +26,15 @@ the project moves to another FreeBSD release:
 install root with scripts/compare.sh, after FreeBSD's own tests, and
 a case passes when all three match.
 
+Start a test run with SIGINT and SIGQUIT at their defaults.  A
+command started in the background by a non-interactive shell
+("nohup sh build.sh ... &") has both ignored, a shell cannot trap a
+signal that was ignored when it started, and sh's own tests of trap
+and wait then fail.  From a script, reset them first, for example:
+
+	perl -e '$SIG{INT}=$SIG{QUIT}="DEFAULT"; exec @ARGV' \
+	    sh build.sh test=coreutils
+
 A case must not depend on the system it runs on: no user or host
 names, no file system or mount data, no output of uname.  Where a
 program's output does depend on the system (who, df, uname), its

@@ -1,0 +1,8 @@
+crontab: option requires an argument -- x
+crontab: usage error: unrecognized option
+usage: crontab [-u user] file
+       crontab [-u user] { -l | -r [-f] | -e }
+crontab: usage error: only one operation permitted
+usage: crontab [-u user] file
+       crontab [-u user] { -l | -r [-f] | -e }
+crontab: a: No such file or directory
