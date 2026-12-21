@@ -6,6 +6,34 @@ every system: as versioned source packages that build with the host's
 C compiler and install without root, whatever the kernel or the
 system C library.
 
+## Why?
+
+At first I just wanted something like plan9port or 9base so I could enjoy
+a FreeBSD-like environment even on systems I don't own or admin. That
+made some existing projects not right for me. I wanted portable
+packages. Then I thought it'd be nice to have a common environment to
+script against on any system and some systems I have access to aren't
+copyleft friendly, and FreeBSD already did their GPLinBase project.
+
+That brings me to why FreeBSD?
+
+I like FreeBSD. I also try to respect authors' and project's wishes,
+and NetBSD and OpenBSD are less keen on LLM contributions than FreeBSD
+so if this was ever going to be useful to anyone other than me, I wanted
+upstream to at the very least not hate it.
+
+So LLMs? Yes obviously. Done as transparently and with as much human
+involvement as possible.
+
+Why LLM? This was something I've wanted for awhile and have seen
+disussions about in various forums, groups, etc. and for the most part
+it seemed like everyone thought this was pointless for the effort it
+required. Since this is essentially for an audience of one but happy
+to share, LLMs really make sense here. Plus, Mythos was able to check it
+for bugs, that's gotta be worth something.
+
+## Summary
+
 It does not replace FreeBSD. It takes the userland code from FreeBSD
 releases, unmodified where possible, builds it with FreeBSD's own
 make files under bmake, and adds what that code needs to build
