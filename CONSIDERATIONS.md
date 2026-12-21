@@ -188,6 +188,17 @@ As the owner stated them on 2026-12-19:
   2026-12-20 for compatibility, as FreeBSD's csh and its former
   default shell for root (coreutils group). The list with sizes and
   licenses is in `notes/userland.md`.
+- **A userland that stands alone (owner, 2026-12-20):** mkfreebase
+  should be able to be dropped on a system with no other userland,
+  as BusyBox can, and give a productive system. The import rule in
+  CLAUDE.md changed with it: imports that provide FreeBSD commands
+  are included whatever their size. Included now: libarchive (tar,
+  cpio, unzip, bsdcat), the ncurses programs (clear, reset, tset,
+  tput, tic, infocmp, toe, tabs), ldns (host, drill), the zstd
+  command, dma and OpenSSH. The rest of the comparison with BusyBox
+  (FreeBSD's own copies of the host libraries, a static build, the
+  tools that operate the kernel, strings and ar) is in Phase 10 of
+  the roadmap, to be decided later.
 - **Libraries the hosts also have** (ncurses, libedit, OpenSSL,
   liblzma, zlib, bzip2, libm, libcrypt and others) are linked from the
   host for now (the owner, 2026-12-19). A library is revisited if a

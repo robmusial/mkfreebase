@@ -258,6 +258,18 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     archivers, miscutils, devtools, editors, nettools, sysutils and
     commutils, and revision 2 of every group. What each group leaves
     out, and why, is in its group file and in `CONSIDERATIONS.md`.
+    Revision 3 (2026-12-20) added cron, at, daemon, newsyslog, inetd,
+    fingerd, lpd and csh.
+    Still in this step (owner, 2026-12-20), so that mkfreebase alone
+    gives a productive system: telnet, bsddialog and dpv; the
+    imports with their own releases that provide FreeBSD commands
+    (libarchive's tar, cpio, unzip and bsdcat; the ncurses programs
+    clear, reset, tset, tput, tic, infocmp, toe and tabs; ldns's host
+    and drill; the zstd command; dma; OpenSSH); the UFS tools with
+    dump and restore; the process tools (ps, pgrep and pkill,
+    killall, top, w and uptime); the locale tools; the account tools
+    (su, login, passwd) and the network-state tools (netstat,
+    sockstat).
 
 ## Phase 7: ports
 
@@ -297,3 +309,31 @@ Not before the two first targets work.
     musl, FreeBSD itself as the control, Android (bionic; Termux as
     the first packager), the other BSDs.
 30. **Windows** through mingw-w64, after the others are stable.
+
+## Phase 10: maybe
+
+Recorded on 2026-12-20 when the owner set the goal of a userland that
+can be dropped on a system with no other, as BusyBox can. Each is to
+be decided later.
+
+31. **FreeBSD's own copies of the libraries** the programs link from
+    the host today (ncurses, zlib, OpenSSL, OpenPAM, libbz2,
+    liblzma), so that mkfreebase needs only a kernel and a C
+    library.
+32. **A static build option,** as BusyBox has, for a system without
+    shared libraries.
+33. **The tools that operate the kernel:** init and getty, mount,
+    umount and swapon, ifconfig, route and arp, ping and traceroute,
+    dmesg and sysctl, kldload, losetup (mdconfig), fdisk (gpart),
+    syslogd, the DHCP client, ipcs and ipcrm. FreeBSD's sources
+    drive FreeBSD's kernel; a few could work elsewhere with
+    compatibility work (ping and traceroute with raw sockets,
+    syslogd on `/dev/log`, getty with termios), the rest would be
+    rewrites, which the rule of one upstream does not allow.
+34. **strings and ar,** which FreeBSD builds from its ELF toolchain;
+    the toolchain is out of scope.
+35. **What BusyBox has and FreeBSD's base does not:** dpkg and rpm,
+    runit (runsv, sv, chpst), httpd, udhcpd, dnsd,
+    start-stop-daemon, dos2unix, watch, setsid, ipcalc. They stay
+    missing under the rule of one upstream.
+
