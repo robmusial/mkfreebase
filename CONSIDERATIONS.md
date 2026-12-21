@@ -564,6 +564,23 @@ As the owner stated them on 2026-12-19:
   - **dpv is not built,** as in FreeBSD's release: it and libdpv
     need GNU dialog and `MK_DIALOG`, which is off by default in 15.2
     (`share/mk/src.opts.mk`). bsddialog, its replacement, is built.
+  - **Owners a Makefile names for its own files** (dump's
+    `dumpdates` with the group `operator`, dma's configuration with
+    `mail`) get the installing user's ownership in an install without
+    root, as share/mk's default owners do; share/mk leaves them out
+    of `INSTALL_AS_USER`, so FreeBSD's own install as a user fails on
+    them (2026-12-21). As root on Linux, which has no group
+    `operator`, group 0 stands for it, as for `wheel`.
+  - **mtree writes FreeBSD's key names** (`sha256digest`,
+    `ripemd160digest`): its header chooses them with `__FreeBSD__`,
+    which is not defined off FreeBSD and which the project does not
+    define, since the host's headers test it too; a recorded patch
+    makes the choice for the installed programs (2026-12-21).
+  - **sys_signame has NSIG entries** on every host, as FreeBSD's
+    has, because programs read that many (killall's list of
+    signals). Linux's real-time signals, which FreeBSD's table has no
+    names for, get sig2str(3)'s names (`RTMIN+1`); `sys_nsig` and so
+    sh's `kill -l` still list the named signals only (2026-12-21).
 - **FreeBSD tests that are not built** are listed with their reasons
   in `tests/NOTBUILT` (2026-12-20): libexec/tftpd's, whose test
   program needs `sa_len` and pidfile(3), and whose cases run as root
