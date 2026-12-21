@@ -250,3 +250,14 @@ str2sig(const char * __restrict str, int * __restrict pnum)
 }
 
 #endif /* !MKFB_HAVE_SIG2STR */
+
+#undef signal
+
+void
+(*mkfb_signal(int sig, void (*handler)(int)))(int)
+{
+
+	if ((sig == SIGKILL || sig == SIGSTOP) && handler == SIG_DFL)
+		return (SIG_DFL);
+	return (signal(sig, handler));
+}

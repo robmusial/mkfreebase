@@ -34,6 +34,7 @@
 
 #include <sys/types.h>
 
+#define	RTP_PRIO_ITHD		1
 #define	RTP_PRIO_REALTIME	2
 #define	RTP_PRIO_NORMAL		3
 #define	RTP_PRIO_IDLE		4

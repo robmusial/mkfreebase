@@ -34,6 +34,14 @@
 #ifndef _MKFB_SYS_PARAM_H_
 #define	_MKFB_SYS_PARAM_H_
 
+/* The kernel's fixed-point scale (load averages, ps(1)'s %cpu). */
+#ifndef FSHIFT
+#define	FSHIFT		11
+#endif
+#ifndef FSCALE
+#define	FSCALE		(1 << FSHIFT)
+#endif
+
 #ifndef SPECNAMELEN
 #define	SPECNAMELEN	255
 #endif

@@ -56,6 +56,13 @@
  * (tools/build/cross-build/include/linux/limits.h), with which dd's
  * check for an offset that overflows never fires.
  */
+/*
+ * FreeBSD's default nice value is 0 (sys/param.h), and its programs
+ * compare nice values in -20 to 19 against it: ps(1) marks a process
+ * below it with '<'.  glibc and macOS define NZERO as 20.
+ */
+#undef	NZERO
+#define	NZERO		0
 #undef	OFF_MAX
 #undef	OFF_MIN
 #define	OFF_MAX		__INT64_MAX__

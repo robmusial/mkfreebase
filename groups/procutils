@@ -1,0 +1,53 @@
+#
+# Copyright (c) 2026 Rob Musial
+# Author: Rob Musial <rob@musials.net>
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this
+#    list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright notice,
+#    this list of conditions and the following disclaimer in the documentation
+#    and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The procutils group: the programs that read the process table, which
+# FreeBSD's kernel gives through libkvm and struct kinfo_proc: ps,
+# pgrep and pkill, killall, w and uptime, top; and limits, which shows
+# and sets resource limits (owner, 2026-12-20).
+#
+# compat/kinfo_proc.c fills FreeBSD's struct kinfo_proc from the host
+# (/proc on Linux, sysctl(3) and proc_pidinfo(3) on macOS), and
+# compat/kvm.c is the part of libkvm these programs use; top's
+# processor and memory counters come from compat/vmstats.c.  The
+# fields the host does not have are set as FreeBSD sets them for a
+# process that does not use them; the approximations are listed in
+# CONSIDERATIONS.md ("Process table").  There are no jails off
+# FreeBSD: jail names and IDs other than 0 are not found, as on a
+# FreeBSD system with no jails.
+#
+# Not here: pwait (miscutils' comment), and the tools for FreeBSD's
+# kernel's own state (procstat, sockstat, fstat, vmstat, swapinfo).
+
+lib/libsbuf
+lib/libxo/libxo
+
+bin/ps
+bin/pkill		# pgrep
+usr.bin/killall
+usr.bin/limits
+usr.bin/top
+usr.bin/w		# uptime

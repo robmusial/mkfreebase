@@ -34,6 +34,7 @@ LIB=		mkfb
 SRCS=		mkfb.c
 SRCS+=		acl.c audit.c beneath.c cfmakesane.c chflags.c chflagsat.c conf.c copy_file_range.c cpuset.c \
 		devname.c feature_present.c getosreldate.c getpeereid.c glob.c \
+		jail.c kinfo_proc.c kvm.c rlimit.c vmstats.c \
 		iswrune.c kqueue.c langinfo.c \
 		loginclass.c lpathconf.c mac.c nextwctype.c passwd.c procctl.c \
 		qsort_b.c setutxdb.c signal.c statfs.c sysctl.c undelete.c utmpx.c \

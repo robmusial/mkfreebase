@@ -131,6 +131,14 @@ LDADD_ldns=	-lprivateldns -lssl -lcrypto
 # link.
 DPADD_geom=
 LDADD_geom=
+# libkvm and libjail: the part of each that programs use off FreeBSD
+# is in libmkfb (compat/kvm.c, compat/kinfo_proc.c, compat/jail.c),
+# which every program links.  libkvm reads processes from the host
+# (/proc on Linux, sysctl on macOS); there are no jails.
+DPADD_kvm=
+LDADD_kvm=
+DPADD_jail=
+LDADD_jail=
 # FreeBSD's libssh (OpenSSH) is static: the programs link the libraries
 # it uses, and on Linux libresolv, which has __b64_ntop and __b64_pton.
 .if exists(${MKFB_STAGE}/usr/lib/libprivatessh.a)

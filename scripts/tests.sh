@@ -298,6 +298,13 @@ run_tap()
 	    "$fsh" -c "$reap" "$w/.status" $(script "$srcdir/$p") "$srcdir/$p" \
 	    > "$w/.stdout" 2> "$w/.stderr" < /dev/null)
 	awk -v d="$d" -v p="$p" '
+		# A plan of no tests skips the program (TAP: "1..0 # skip").
+		/^1\.\.0([ \t]|$)/ {
+			reason = $0; sub(/^1\.\.0[ \t]*/, "", reason);
+			gsub(/\t/, " ", reason);
+			printf "%s\t%s\t-\tskipped\t%s\n", d, p, reason;
+			count++
+		}
 		/^ok / || /^not ok / {
 			ok = ($1 == "ok");
 			line = $0; sub(/^(not )?ok /, "", line);

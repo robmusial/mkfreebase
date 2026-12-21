@@ -34,10 +34,31 @@
 #ifndef BOOTSTRAPPING_WANT_NATIVE_SYSCTL
 #define	BOOTSTRAPPING_WANT_NATIVE_SYSCTL
 #endif
+/*
+ * macOS's struct kinfo_proc is not FreeBSD's (sys/user.h); its own is
+ * darwin_kinfo_proc here.
+ */
+#define	kinfo_proc	darwin_kinfo_proc
 #include_next <sys/sysctl.h>
+#undef	kinfo_proc
 
 #ifndef _MKFB_DARWIN_SYS_SYSCTL_H_
 #define	_MKFB_DARWIN_SYS_SYSCTL_H_
+
+/*
+ * kern.proc requests that FreeBSD has and macOS has not, or has with
+ * another meaning; mkfb_sysctl() answers kern.proc with FreeBSD's
+ * (compat/kinfo_proc.c).
+ */
+#undef	KERN_PROC_ARGS
+#define	KERN_PROC_ARGS		7	/* get/set arguments/proctitle */
+#define	KERN_PROC_PROC		8	/* only return procs */
+#define	KERN_PROC_RGID		10	/* by real group id */
+#define	KERN_PROC_GID		11	/* by effective group id */
+#define	KERN_PROC_PATHNAME	12	/* path to executable */
+#define	KERN_PROC_INC_THREAD	0x10	/* include threads */
+#define	KERN_PROC_ENV		35	/* get environment */
+#define	KERN_PROC_RLIMIT	37	/* process resource limits */
 
 #include <stddef.h>
 

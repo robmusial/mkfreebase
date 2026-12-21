@@ -62,10 +62,16 @@ STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR}
 # from its object directory; their own headers stay in .CURDIR, or in
 # the source directory on .PATH that the patched file comes from
 # (contrib/telnet/telnet), whose headers it includes with quotes.
+# .CURDIR comes before the other directories on .PATH, as it does for
+# an unpatched file: w(1) has an extern.h of its own and ps(1)'s
+# directory on its .PATH.
 .if exists(${MKFB_TOP}/patches/${RELDIR})
 CFLAGS+=	-I${.CURDIR}
 CFLAGS+=	-iquote ${.OBJDIR}
-CFLAGS+=	${.PATH:M/*:N${.CURDIR}:N${.OBJDIR}:S/^/-iquote /}
+CFLAGS+=	-iquote ${.CURDIR}
+.for _d in ${.PATH:M/*:N${.CURDIR}:N${.OBJDIR}}
+CFLAGS+=	-iquote ${_d}
+.endfor
 .endif
 
 # OpenSSH (secure/): FreeBSD's config.h, patched to include

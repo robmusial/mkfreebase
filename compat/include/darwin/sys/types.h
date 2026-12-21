@@ -32,3 +32,9 @@
 #include_next <sys/types.h>
 #include <sys/_types/_timespec.h>
 #include <sys/_types/_sigset_t.h>
+
+#ifndef _MKFB_DARWIN_LWPID_T_
+#define	_MKFB_DARWIN_LWPID_T_
+/* FreeBSD's thread ID type, which <sys/user.h> uses. */
+typedef	int	lwpid_t;
+#endif

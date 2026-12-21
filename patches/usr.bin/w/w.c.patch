@@ -1,0 +1,34 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/w/w.c
+Same license as the file it changes.
+
+FreeBSD's socket addresses carry their length (sa_len), which
+Linux's do not.  w(1) sets the length of the address it parses from
+a login's host and passes it to realhostname_sa(3); here it sets the
+field only where it exists (SIN6_LEN is defined) and otherwise passes
+the length of the address family's structure.
+
+--- a/usr.bin/w/w.c
++++ b/usr.bin/w/w.c
+@@ -265,3 +265,5 @@
+ 		if (inet_pton(AF_INET6, p, &lsin6->sin6_addr) == 1) {
++#ifdef SIN6_LEN
+ 			lsin6->sin6_len = sizeof(*lsin6);
++#endif
+ 			lsin6->sin6_family = AF_INET6;
+@@ -269,3 +271,5 @@
+ 		} else if (inet_pton(AF_INET, p, &lsin->sin_addr) == 1) {
++#ifdef SIN6_LEN
+ 			lsin->sin_len = sizeof(*lsin);
++#endif
+ 			lsin->sin_family = AF_INET;
+@@ -275,4 +279,10 @@
+ 			/* Attempt to change an IP address into a name */
++#ifdef SIN6_LEN
+ 			if (isaddr && realhostname_sa(fn, sizeof(fn), sa,
+ 			    sa->sa_len) == HOSTNAME_FOUND)
++#else
++			if (isaddr && realhostname_sa(fn, sizeof(fn), sa,
++			    sa->sa_family == AF_INET6 ? sizeof(*lsin6) :
++			    sizeof(*lsin)) == HOSTNAME_FOUND)
++#endif
+ 				p = fn;

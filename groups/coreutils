@@ -49,8 +49,7 @@
 #
 # usr.bin/w, which also installs uptime, reads the process table
 # through libkvm and FreeBSD's struct kinfo_proc, like ps and top; it
-# moves to the group of those programs (decided 2026-12-19, see
-# notes/build-design.md), so uptime is missing here until then.
+# is in the procutils group with them (decided 2026-12-19).
 
 lib/libsbuf
 lib/libxo/libxo
