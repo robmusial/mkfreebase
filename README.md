@@ -131,13 +131,21 @@ whose development headers they need (ncurses-devel on Fedora). The
 compressors link the host's zlib, libbz2, liblzma and libzstd where
 it has them, and FreeBSD's own copies, which `build.sh` builds,
 where it does not.
+
 To build for another CPU on the same system, name the target with
 `-m` and a cross compiler with `CC` and `CXX`; the build's own tools
-are built with the host's `cc` and `c++`:
+are built with the host's `cc` and `c++`. The target's C library and
+the development packages listed above must be in a sysroot, for
+example one copied from a container image of the target system. For
+a sysroot of Fedora on aarch64:
 
-    CC="clang --target=aarch64-linux-gnu --sysroot=$SYSROOT -fuse-ld=lld" \
-    CXX="clang++ --target=aarch64-linux-gnu --sysroot=$SYSROOT -fuse-ld=lld" \
+    CC="clang --target=aarch64-redhat-linux --sysroot=$SYSROOT -fuse-ld=lld" \
+    CXX="clang++ --target=aarch64-redhat-linux --sysroot=$SYSROOT -fuse-ld=lld" \
     ./build.sh -m linux-arm64 tools build install
+
+The target triple is the one the sysroot's compiler uses
+(`aarch64-linux-gnu` for Debian's). A cross build cannot run the
+tests.
 
 `./build.sh -h` lists the operations and options;
 `notes/build-design.md` describes the build. `build.sh` exits with

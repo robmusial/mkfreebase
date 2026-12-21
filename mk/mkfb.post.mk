@@ -39,6 +39,16 @@ _MKFB_OS=	darwin
 .endif
 _MKFB_CB=	${SRCTOP}/tools/build/cross-build/include
 
+# FreeBSD builds without _FORTIFY_SOURCE (bsd.sys.mk, FORTIFY_SOURCE?=
+# 0); some compilers define it by default (Ubuntu's gcc, Apple's
+# clang), which turns calls such as syslog(3) into the C library's
+# checked functions and bypasses a program's own (tcp_wrappers'
+# fakelog.c).
+.if ${FORTIFY_SOURCE:U0} == 0
+CFLAGS+=	-U_FORTIFY_SOURCE
+CXXFLAGS+=	-U_FORTIFY_SOURCE
+.endif
+
 # Per-directory overrides, for configuration headers that FreeBSD
 # generated for itself (lib/libxo/libxo/xo_config.h): they come before
 # the directory's own include path.
