@@ -1,0 +1,16 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.sbin/mailwrapper/pathnames.h
+Same license as the file it changes.
+
+mailwrapper(8)'s configuration file and the mail transfer agent it
+runs when the file is missing are below the install root: build.sh
+replaces @MKFB_ROOT@ with the root (empty for /, where the paths are
+FreeBSD's).
+
+--- a/usr.sbin/mailwrapper/pathnames.h
++++ b/usr.sbin/mailwrapper/pathnames.h
+@@ -34,3 +34,3 @@
+ 
+-#define _PATH_MAILERCONF	"/etc/mail/mailer.conf"
+-#define _PATH_DEFAULTMTA	"/usr/libexec/dma"
++#define _PATH_MAILERCONF	"@MKFB_ROOT@/etc/mail/mailer.conf"
++#define _PATH_DEFAULTMTA	"@MKFB_ROOT@/usr/libexec/dma"

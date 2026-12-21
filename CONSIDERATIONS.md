@@ -430,8 +430,8 @@ As the owner stated them on 2026-12-19:
     FreeBSD's toolchain package, so left out with the toolchain: c89,
     c99 and lorder. Left out with FreeBSD's rc system: sysrc, which
     reads bsdconfig's libraries and `/etc/defaults/rc.conf`, service
-    and periodic. Not here yet: the UFS tools
-    (`notes/sysutils-review.md`).
+    and periodic. The UFS tools were added later the same day (see
+    "Choices for a userland that stands alone").
   - **FreeBSD's daemons that work without its kernel** (2026-12-20):
     cron with crontab, at with atrun, daemon and newsyslog
     (sysutils); inetd, fingerd and the line printer system, lpd with
@@ -484,9 +484,86 @@ As the owner stated them on 2026-12-19:
   macOS, pam-devel on Fedora); without them build.sh sets FreeBSD's
   `WITHOUT_PAM`, and a group's directories marked `PAM` are left
   out, as the OpenSSL ones are without OpenSSL. lock (miscutils),
-  cron and atrun (sysutils) are marked: they build on macOS, and on
-  Fedora once pam-devel is installed. The build does not require
-  pam-devel.
+  cron, atrun, su, login and passwd (sysutils) are marked: they build
+  on macOS, and on Fedora once pam-devel is installed. The build does
+  not require pam-devel.
+- **Choices for a userland that stands alone** (Claude, 2026-12-20,
+  under the owner's instruction to do groups 2 and 3, OpenSSH, the
+  UFS tools, the process tools, the locale tools, the account tools
+  and the network-state tools with Claude's judgement):
+  - **OpenSSH** (the ssh group) is built with FreeBSD's `config.h`,
+    patched to include `compat/override/crypto/openssh/mkfb_openssh.h`,
+    which turns off what the host lacks. Its configuration, host keys
+    and helper programs are in `etc/ssh` and `usr/libexec` below the
+    install root. ssh canonicalizes a host name without a dot before it
+    looks in known_hosts, as FreeBSD's does (checked on the virtual
+    machine). sshd runs without a sandbox: Capsicum's cap_enter(2)
+    fails with ENOSYS, as on a FreeBSD kernel without Capsicum.
+    Kerberos is off (`WITHOUT_KERBEROS` in `mk/src.conf`), so GSSAPI
+    authentication is not built; FreeBSD's Heimdal is in Phase 10.
+    ssh-sk-helper and security key support are left out: they use
+    FreeBSD's libfido2 over its USB stack. OpenSSH, ldns and dma need
+    OpenSSL's headers and are absent from a stock macOS build.
+  - **the UFS tools** (sysutils) work on disk devices and image files;
+    what needs FreeBSD's kernel with the file system mounted fails, as
+    nmount(2) does (`compat/nmount.c`). newfs chooses the metadata
+    check hashes by getosreldate(3), which is 0 off FreeBSD;
+    `OSVERSION=1502000` gives 15.2's choice. fstyp is built without
+    ZFS, and libgeom is not built (nothing calls it). restore's glob
+    uses a shim (`compat/glob.c`) because FreeBSD's `GLOB_ALTDIRFUNC`
+    callbacks see FreeBSD's dirent and stat.
+  - **the process tools** (the procutils group: ps, pgrep and pkill,
+    killall, w and uptime, top, limits) read the process table through
+    FreeBSD's struct kinfo_proc, which `compat/kinfo_proc.c` fills
+    from the host, with the part of libkvm they use (`compat/kvm.c`)
+    and top's counters (`compat/vmstats.c`). The host does not give
+    everything FreeBSD's kernel gives; the approximations are:
+    priorities are mapped from the host's scheduler to FreeBSD's
+    timesharing range; threads are counted but not listed (`-H`);
+    %CPU is FreeBSD's decaying average computed from the CPU time and
+    the age of the process; on Linux start times have the resolution
+    of the clock tick (10 ms), so `pgrep -n` and `-o` cannot order
+    two processes started in the same tick; on macOS the wait channel
+    is "sleep" and the CPU a process last ran on is 0; the state of
+    another user's process on macOS cannot be read and is shown as
+    sleeping, as macOS's ps shows it. A Linux process is named after
+    the file it executes (`/proc/PID/exe`), as FreeBSD names it, not
+    after the path given to execve(2). There are no jails. pkill and
+    pgrep accept Linux's process IDs above FreeBSD's 99999 in a pid
+    file (a recorded patch). Fixed for every group on the way: NZERO
+    is FreeBSD's 0; setrlimit(2) lowers a soft limit above the new
+    hard limit as FreeBSD's kernel does; signal(3) accepts SIG_DFL
+    for SIGKILL and SIGSTOP, which time(1) sets.
+  - **the account tools** su, login and passwd (sysutils) are built
+    with PAM where its headers are, and authenticate through the
+    host's PAM services. Without root they are not setuid and refuse,
+    as FreeBSD's do. passwd takes every user as local (recorded
+    patch). FreeBSD's libbsm is built only where the host has none
+    (Linux); macOS's own libbsm is linked there (`WITHOUT_MKFB_LIBBSM`
+    from the feature tests).
+  - **mailwrapper** (commutils) runs dma through FreeBSD's mailer.conf
+    for dma, installed in `etc/mail` below the install root.
+  - **left out, to Phase 10:**
+    - the locale tools (locale, localedef, iconv, mkcsmapper, mkesdb):
+      they read or write FreeBSD's libc locale and converter files,
+      which the host's C library does not use, and iconv(1) depends
+      on FreeBSD's iconv extensions (`__iconv`, `iconvctl`,
+      `iconvlist`) and on its replacement of characters it cannot
+      convert. Shipping FreeBSD's locale data below the install root
+      would not change what the host's C library does.
+    - the network-state tools netstat and sockstat (the owner had
+      chosen them for this round): they read FreeBSD's kernel
+      network state (the protocol control block lists in FreeBSD's
+      structures, about forty statistics, FreeBSD's netlink routes,
+      memstat, kernel symbols through libkvm). Emulating that from
+      `/proc/net` and macOS's own structures is a compatibility layer
+      the size of netstat.
+    - pwait: the exit status of a process that is not a child, and
+      `-r` (NOTE_REAP), have no counterpart on either host.
+    - strings and ar, which FreeBSD builds from its ELF toolchain.
+  - **dpv is not built,** as in FreeBSD's release: it and libdpv
+    need GNU dialog and `MK_DIALOG`, which is off by default in 15.2
+    (`share/mk/src.opts.mk`). bsddialog, its replacement, is built.
 - **FreeBSD tests that are not built** are listed with their reasons
   in `tests/NOTBUILT` (2026-12-20): libexec/tftpd's, whose test
   program needs `sa_len` and pidfile(3), and whose cases run as root

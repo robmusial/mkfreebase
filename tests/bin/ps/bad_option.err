@@ -1,0 +1,6 @@
+ps: illegal option -- Q
+usage: ps [--libxo] [-aCcdeHhjlmrSTuvwXxZ] [-O fmt | -o fmt]
+          [-G gid[,gid...]] [-J jid[,jid...]] [-M core] [-N system]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+          [-D up | down | both]
+       ps [--libxo] -L

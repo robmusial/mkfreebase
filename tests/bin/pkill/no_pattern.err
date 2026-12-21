@@ -1,0 +1,6 @@
+usage: pgrep [-LSfilnoqvx] [-d delim] [-F pidfile] [-G gid] [-M core] [-N system]
+             [-P ppid] [-U uid] [-c class] [-g pgrp] [-j jail]
+             [-s sid] [-t tty] [-u euid] pattern ...
+usage: pkill [-signal] [-ILfilnovx] [-F pidfile] [-G gid] [-M core] [-N system]
+             [-P ppid] [-U uid] [-c class] [-g pgrp] [-j jail]
+             [-s sid] [-t tty] [-u euid] pattern ...

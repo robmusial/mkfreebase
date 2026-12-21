@@ -249,6 +249,14 @@ CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/newsyslog_glob.h
 CFLAGS+=	-DCRONDIR=\"${MKFB_ROOT}/var/cron\"
 .endif
 
+# mailwrapper installs dma's mailer.conf (CONFS, by its path in the
+# source tree), which names dma by its absolute path; the patched copy
+# (patches/usr.sbin/mailwrapper/mailer.conf.patch) is found on .PATH.
+.if ${_MKFB_RELDIR} == "usr.sbin/mailwrapper"
+.PATH: ${SRCTOP}/libexec/dma/dmagent
+CONFS=		mailer.conf
+.endif
+
 # OpenPAM's openpam_ttyconv(3) is Linux-PAM's misc_conv(3), in
 # libpam_misc (compat/include/linux/security/openpam.h).
 .if ${_MKFB_OS} == "linux" && (${_MKFB_RELDIR} == "usr.bin/lock" || \

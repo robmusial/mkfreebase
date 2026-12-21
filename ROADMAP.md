@@ -260,16 +260,21 @@ programs that have no FreeBSD tests (step 16), which need a FreeBSD
     out, and why, is in its group file and in `CONSIDERATIONS.md`.
     Revision 3 (2026-12-20) added cron, at, daemon, newsyslog, inetd,
     fingerd, lpd and csh.
-    Still in this step (owner, 2026-12-20), so that mkfreebase alone
-    gives a productive system: telnet, bsddialog and dpv; the
-    imports with their own releases that provide FreeBSD commands
-    (libarchive's tar, cpio, unzip and bsdcat; the ncurses programs
-    clear, reset, tset, tput, tic, infocmp, toe and tabs; ldns's host
-    and drill; the zstd command; dma; OpenSSH); the UFS tools with
-    dump and restore; the process tools (ps, pgrep and pkill,
-    killall, top, w and uptime); the locale tools; the account tools
-    (su, login, passwd) and the network-state tools (netstat,
-    sockstat).
+    Added the same day (owner, 2026-12-20), so that mkfreebase alone
+    gives a productive system, and released as revision 4: telnet and
+    bsddialog; the imports with their own releases that provide
+    FreeBSD commands (libarchive's tar, cpio, unzip and bsdcat; the
+    ncurses programs clear, reset, tset, tput, tic, infocmp, toe and
+    tabs; ldns's host and drill; the zstd command; dma with
+    mailwrapper; OpenSSH, in the new ssh group); the UFS tools with
+    dump and restore; the process tools (ps, pgrep and pkill, killall,
+    top, w and uptime, limits, in the new procutils group); the
+    account tools (su, login, passwd). Moved to Phase 10 by Claude's
+    judgement, with the reasons in `CONSIDERATIONS.md` ("Choices for
+    a userland that stands alone"): the locale tools, the
+    network-state tools (netstat, sockstat) and pwait. dpv is not in
+    FreeBSD's release build.
+    Done 2026-12-20.
 
 ## Phase 7: ports
 
@@ -337,3 +342,16 @@ be decided later.
     start-stop-daemon, dos2unix, watch, setsid, ipcalc. They stay
     missing under the rule of one upstream.
 
+
+36. **The locale tools** (locale, localedef, iconv, mkcsmapper,
+    mkesdb), which need FreeBSD's own C library: they read and write
+    its locale and converter files, and iconv uses its extensions.
+    They come with item 31 only if FreeBSD's libc were part of it.
+37. **The network-state tools** netstat and sockstat, which read
+    FreeBSD's kernel network state; they need a compatibility layer
+    that turns `/proc/net` (Linux) and macOS's structures into
+    FreeBSD's.
+38. **pwait,** which needs the exit status of a process that is not a
+    child and kqueue's NOTE_REAP.
+39. **Kerberos 5** (FreeBSD's Heimdal), for OpenSSH's GSSAPI
+    authentication and the Kerberos programs.

@@ -39,8 +39,9 @@
 # configuration (etc/dma), aliases and spool (var/spool/dma) are below
 # the install root; local mailboxes are the host's (_PATH_MAILDIR).
 # Like FreeBSD's WITHOUT_OPENSSL build, a host without OpenSSL's
-# headers leaves it out.  Not here yet: mailwrapper (sendmail, mailq,
-# newaliases), whose mailer.conf names dma by its absolute path.
+# headers leaves it out.  mailwrapper (sendmail, mailq, newaliases,
+# rmail) is here too (2026-12-20), with FreeBSD's mailer.conf for
+# dma in etc/mail below the install root, naming dma there.
 
 lib/libxo/libxo
 
@@ -60,3 +61,4 @@ usr.bin/tip		# cu
 usr.bin/wall
 usr.bin/write
 usr.sbin/lastlogin
+usr.sbin/mailwrapper	# sendmail, mailq, newaliases, rmail
