@@ -62,6 +62,16 @@
 # Left out: mksnap_ffs, quot, quotacheck and snapinfo, which work on a
 # mounted file system through FreeBSD's kernel.
 #
+# su, login and passwd are here (2026-12-20).  FreeBSD builds them
+# with PAM, and they authenticate through the host's PAM, with its
+# services su, login and passwd; on a host without PAM's headers they
+# are left out.  They are setuid root on FreeBSD; installed without
+# root they refuse, as FreeBSD's do ("su: not running setuid").  su and
+# login write BSM audit records through FreeBSD's libbsm on Linux
+# (where audit(2) fails with ENOSYS, as on a FreeBSD kernel without
+# audit) and through macOS's own libbsm on macOS.  passwd takes every
+# user as local (patches/usr.bin/passwd).
+#
 # Not here yet: pw, which rebuilds the account databases with
 # pwd_mkdb.
 
@@ -69,6 +79,7 @@ lib/libnetbsd
 lib/libopenbsd
 lib/libsbuf
 lib/libufs
+lib/libbsm		MKFB_LIBBSM	# for su and login; macOS has its own
 
 bin/freebsd-version
 libexec/atrun		PAM
@@ -89,8 +100,11 @@ sbin/tunefs
 usr.bin/at		# atq, atrm, batch
 usr.bin/bsdiff		# bspatch
 usr.bin/etdump
+usr.bin/login		PAM
 usr.bin/mkimg
 usr.bin/mkuzip
+usr.bin/passwd		PAM
+usr.bin/su		PAM
 usr.bin/vtfontcvt
 usr.sbin/chkgrp
 usr.sbin/chroot

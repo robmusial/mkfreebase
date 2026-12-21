@@ -519,6 +519,10 @@ op_stage_base()
 		grep -q '^#define MKFB_HAVE_PAM ' \
 		    "$stage/usr/include/mkfb_config.h" ||
 		    echo "WITHOUT_PAM="
+		# The host's own libbsm (macOS): FreeBSD's is not built.
+		! grep -q '^#define MKFB_HAVE_LIBBSM ' \
+		    "$stage/usr/include/mkfb_config.h" ||
+		    echo "WITHOUT_MKFB_LIBBSM="
 	} > "$stage/src.conf.host"
 	# FreeBSD's libedit, libbz2, liblzma and libzstd where the host
 	# has none (Fedora without libedit-devel, bzip2-devel or

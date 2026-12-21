@@ -251,7 +251,9 @@ CFLAGS+=	-DCRONDIR=\"${MKFB_ROOT}/var/cron\"
 
 # OpenPAM's openpam_ttyconv(3) is Linux-PAM's misc_conv(3), in
 # libpam_misc (compat/include/linux/security/openpam.h).
-.if ${_MKFB_RELDIR} == "usr.bin/lock" && ${_MKFB_OS} == "linux"
+.if ${_MKFB_OS} == "linux" && (${_MKFB_RELDIR} == "usr.bin/lock" || \
+    ${_MKFB_RELDIR} == "usr.bin/login" || \
+    ${_MKFB_RELDIR} == "usr.bin/passwd" || ${_MKFB_RELDIR} == "usr.bin/su")
 LDADD+=		-lpam_misc
 .endif
 

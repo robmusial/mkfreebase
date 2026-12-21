@@ -54,7 +54,7 @@
 # FreeBSD's kernel.
 
 lib/libblocklist
-lib/libbsm		OPENSSL	# for sshd's audit records
+lib/libbsm		MKFB_LIBBSM	# for sshd's audit records; macOS has its own
 lib/libldns		OPENSSL
 lib/libwrap
 secure/lib/libssh	OPENSSL
