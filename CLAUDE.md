@@ -12,7 +12,7 @@ without root, whatever the kernel or the system C library. It does
 not replace FreeBSD.
 
 Twelve groups (`groups/`) build on both first targets, and their
-releases (`<group>-15.2_4` now) are published on the repository's
+releases (`<group>-15.2_5` now) are published on the repository's
 GitHub Releases.
 `ROADMAP.md` has the steps, with the current state and the next step at
 its top.

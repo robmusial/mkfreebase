@@ -39,6 +39,10 @@ Each step ends with a condition that says when it is done.
   - revision 3 of ten groups (2026-12-20): `<group>-15.2_3`;
   - revision 4 of all twelve groups (2026-12-21): `<group>-15.2_4`,
     each built and tested from its tarball alone on both hosts.
+  - revision 5 of all twelve groups (2026-12-21): `<group>-15.2_5`,
+    with the Phase 9 changes, each built and tested from its tarball
+    alone on Fedora on x86_64 and aarch64, macOS and Alpine
+    (`notes/platforms.md`).
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
 - PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login
