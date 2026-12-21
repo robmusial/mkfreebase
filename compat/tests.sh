@@ -128,5 +128,10 @@ int main(void) { return BZ2_bzlibVersion() == NULL; }' -lbz2
 # (Fedora without xz-devel; macOS has neither).
 check MKFB_HAVE_LIBLZMA link '#include <lzma.h>
 int main(void) { return lzma_version_number() == 0; }' -llzma
-check MKFB_HAVE_LIBZSTD link '#include <zstd.h>
-int main(void) { return ZSTD_versionNumber() == 0; }' -lzstd
+# FreeBSD's zstd(1) also calls the library's thread pool (POOL_create),
+# which Fedora's libzstd exports and Debian's does not; without it the
+# build uses FreeBSD's libzstd, as FreeBSD does.
+check MKFB_HAVE_LIBZSTD link '#include <stddef.h>
+#include <zstd.h>
+void *POOL_create(size_t, size_t);
+int main(void) { return ZSTD_versionNumber() == 0 || POOL_create == NULL; }' -lzstd

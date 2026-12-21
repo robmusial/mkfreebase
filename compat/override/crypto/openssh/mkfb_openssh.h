@@ -59,8 +59,15 @@
 #undef	HAVE_PAM_PUTENV
 #endif
 
-/* OpenSSL's ENGINE interface, which some OpenSSL packages leave out. */
-#if !__has_include(<openssl/engine.h>)
+/*
+ * OpenSSL's ENGINE interface, which some OpenSSL packages leave out:
+ * without its header, or with the header but built without it
+ * (OPENSSL_NO_ENGINE, RHEL 10 and its rebuilds).
+ */
+#if __has_include(<openssl/opensslconf.h>)
+#include <openssl/opensslconf.h>
+#endif
+#if !__has_include(<openssl/engine.h>) || defined(OPENSSL_NO_ENGINE)
 #undef	USE_OPENSSL_ENGINE
 #endif
 

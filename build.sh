@@ -363,7 +363,7 @@ bootstrap_bmake()
 # objects afresh.
 check_inputs()
 {
-	local sum old
+	local sum old t
 	# The install root is compiled in (MKFB_ROOT: paths.h, stdbuf's
 	# library), so a build for another root starts again too.
 	sum=$({ cd "$top" && find compat mk patches -type f | LC_ALL=C sort |
@@ -375,9 +375,10 @@ check_inputs()
 		# objects, the staged libraries and the build tools.
 		note "compat/, mk/, patches/ or the install root changed:" \
 		    "rebuilding everything but bmake"
-		run rm -rf "$makeobj" "$stage" "$tooldir/bin/install" \
-		    "$tooldir/bin/mtree" "$tooldir/bin/yacc" \
-		    "$tooldir/bin/mktemp" "$tooldir/bin/gencat"
+		run rm -rf "$makeobj" "$stage"
+		for t in install mtree yacc m4 lex sh $build_tools; do
+			run rm -f "$tooldir/bin/$t"
+		done
 	fi
 	[ -n "$dryrun" ] || echo "$sum" > "$objdir/.inputs"
 }
@@ -467,6 +468,18 @@ op_tools()
 		mk "lib/$l" MK_MAN=no DESTDIR="$stage" install
 	done
 	need_libs=
+	if [ ! -x "$tooldir/bin/sh" ]; then
+		# FreeBSD's sh(1), after libedit, which it links: the
+		# scripts that FreeBSD's Makefiles run as "sh script"
+		# rely on it (ncurses' MKfallback.sh shifts past its
+		# arguments, which ends dash), and the host's sh may be
+		# dash (Debian, Ubuntu) or BusyBox's (Alpine).
+		note "FreeBSD's sh(1) for the build"
+		apply_patches bin/sh
+		mk bin/sh -j "$jobs" all
+		run cp "$("$wrapper" -C "$src/bin/sh" -V '${.OBJDIR}')/sh" \
+		    "$tooldir/bin/sh" || die "cannot copy FreeBSD's sh"
+	fi
 }
 
 # mtree_dirs spec dir: create the directories of one mtree
@@ -1093,7 +1106,7 @@ op_manifest()
 	dirs="tools/build lib/libmd usr.bin/xinstall lib/libnetbsd"
 	dirs="$dirs usr.sbin/nmtree usr.bin/yacc"
 	dirs="$dirs lib/libopenbsd tools/build/bootstrap-m4 usr.bin/m4"
-	dirs="$dirs usr.bin/lex"
+	dirs="$dirs usr.bin/lex bin/sh"
 	for d in $build_tools; do
 		dirs="$dirs usr.bin/$d"
 	done
