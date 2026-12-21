@@ -627,6 +627,64 @@ pathname(pid_t pid, void *oldp, size_t *oldlenp)
 #include <sys/sysctl.h>
 #undef	kinfo_proc
 
+/*
+ * darwin_state: the state of a process macOS gives as SRUN, from its
+ * threads, as macOS's ps(1) finds it: running if a thread runs, stopped
+ * if all are, else
+ * sleeping, uninterruptibly if a thread is (FreeBSD's D).  macOS's
+ * p_stat is SRUN for a sleeping process.  The threads of a process the
+ * caller may not inspect cannot be read; it is taken to be sleeping,
+ * as macOS's ps(1) shows it.
+ */
+static void
+darwin_state(struct kinfo_proc *kp)
+{
+	struct proc_threadinfo pth;
+	uint64_t tids[256];
+	int i, n, running, stopped, uninter, slp;
+
+	/* macOS's p_stat tells a stopped process and a zombie. */
+	if (kp->ki_stat != SRUN)
+		return;
+	n = proc_pidinfo(kp->ki_pid, PROC_PIDLISTTHREADS, 0, tids,
+	    sizeof(tids));
+	running = stopped = uninter = 0;
+	slp = -1;
+	for (i = 0; n > 0 && i < n / (int)sizeof(tids[0]); i++) {
+		if (proc_pidinfo(kp->ki_pid, PROC_PIDTHREADINFO, tids[i], &pth,
+		    sizeof(pth)) != (int)sizeof(pth))
+			continue;
+		switch (pth.pth_run_state) {
+		case TH_STATE_RUNNING:
+			running++;
+			break;
+		case TH_STATE_STOPPED:
+		case TH_STATE_HALTED:
+			stopped++;
+			break;
+		case TH_STATE_UNINTERRUPTIBLE:
+			uninter++;
+			/* FALLTHROUGH */
+		default:
+			if (slp == -1 || pth.pth_sleep_time < slp)
+				slp = pth.pth_sleep_time;
+			break;
+		}
+	}
+	kp->ki_tdflags &= ~TDF_SINTR;
+	if (running > 0)
+		kp->ki_stat = SRUN;
+	else if (stopped > 0 && stopped == n / (int)sizeof(tids[0]))
+		kp->ki_stat = SSTOP;
+	else {
+		kp->ki_stat = SSLEEP;
+		if (uninter == 0)
+			kp->ki_tdflags |= TDF_SINTR;
+		if (slp > 0)
+			kp->ki_slptime = (u_int)slp;
+	}
+}
+
 static void
 fill_darwin(const struct darwin_kinfo_proc *dp, struct kinfo_proc *kp)
 {
@@ -664,8 +722,7 @@ fill_darwin(const struct darwin_kinfo_proc *dp, struct kinfo_proc *kp)
 	    P_SYSTEM | P_TRACED | P_WEXIT | P_SUGID)) | P_INMEM;
 	kp->ki_sflag = PS_INMEM;
 	kp->ki_stat = dp->kp_proc.p_stat;
-	if (kp->ki_stat == SSLEEP)
-		kp->ki_tdflags |= TDF_SINTR;
+	darwin_state(kp);
 	kp->ki_nice = dp->kp_proc.p_nice;
 	kp->ki_tdev = dp->kp_eproc.e_tdev == -1 ? (uint64_t)NODEV :
 	    (uint64_t)dp->kp_eproc.e_tdev;
@@ -678,7 +735,8 @@ fill_darwin(const struct darwin_kinfo_proc *dp, struct kinfo_proc *kp)
 		kp->ki_kiflag |= KI_SLEADER;
 	(void)strlcpy(kp->ki_comm, dp->kp_proc.p_comm, sizeof(kp->ki_comm));
 	(void)strlcpy(kp->ki_tdname, dp->kp_proc.p_comm, sizeof(kp->ki_tdname));
-	if (dp->kp_proc.p_wmesg != NULL && kp->ki_stat == SSLEEP)
+	/* macOS does not say what a process waits for. */
+	if (kp->ki_stat == SSLEEP)
 		(void)strlcpy(kp->ki_wmesg, "sleep", sizeof(kp->ki_wmesg));
 	(void)strlcpy(kp->ki_login, dp->kp_eproc.e_login, sizeof(kp->ki_login));
 	kp->ki_start = dp->kp_proc.p_starttime;
@@ -686,7 +744,9 @@ fill_darwin(const struct darwin_kinfo_proc *dp, struct kinfo_proc *kp)
 	kp->ki_pri.pri_level = (u_char)(PRI_MIN_TIMESHARE + 32 +
 	    dp->kp_proc.p_nice + 20);
 	kp->ki_pri.pri_native = kp->ki_pri.pri_user = kp->ki_pri.pri_level;
-	kp->ki_oncpu = kp->ki_lastcpu = -1;
+	/* macOS does not say on which processor a process ran. */
+	kp->ki_oncpu = NOCPU;
+	kp->ki_lastcpu = 0;
 	(void)strlcpy(kp->ki_emul, "Darwin Mach-O", sizeof(kp->ki_emul));
 	(void)strlcpy(kp->ki_loginclass, "default", sizeof(kp->ki_loginclass));
 	/* Sizes and times: only for processes the caller may inspect. */

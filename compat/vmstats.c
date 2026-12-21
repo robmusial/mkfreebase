@@ -37,13 +37,14 @@
  *					not free (the kernel's own,
  *					slab, page tables)
  *	vfs.bufspace			Linux: Buffers; macOS: 0
- *	kern.lastpid			macOS: the highest process ID
+ *	kern.lastpid			macOS: the process started last
  */
 
 #include <sys/types.h>
 #include <sys/param.h>
 #include <sys/resource.h>
 #include <sys/sysctl.h>
+#include <sys/time.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -51,8 +52,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
-#include <kvm.h>
 
 #ifdef __APPLE__
 #include <mach/mach.h>
@@ -330,19 +329,24 @@ vmcounts(struct vmcounts *c)
 	return (0);
 }
 
+/* The process started last: macOS's process IDs wrap around. */
 static int
 lastpid(void)
 {
 	struct kinfo_proc *kp;
+	struct timeval t;
 	size_t i, n;
 	int pid;
 
 	pid = 0;
+	timerclear(&t);
 	if ((kp = mkfb_kinfo_procs(KERN_PROC_PROC, 0, &n)) == NULL)
 		return (0);
 	for (i = 0; i < n; i++)
-		if (kp[i].ki_pid > pid)
+		if (timercmp(&kp[i].ki_start, &t, >=)) {
+			t = kp[i].ki_start;
 			pid = kp[i].ki_pid;
+		}
 	free(kp);
 	return (pid);
 }

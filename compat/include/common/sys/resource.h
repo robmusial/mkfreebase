@@ -70,7 +70,8 @@ __END_DECLS
 #define	RLIMIT_SBSIZE	0x4d4b0009
 #endif
 #ifndef RLIMIT_VMEM
-#ifdef RLIMIT_AS
+/* macOS's RLIMIT_AS is its RLIMIT_RSS, which FreeBSD keeps apart. */
+#if defined(RLIMIT_AS) && (!defined(RLIMIT_RSS) || RLIMIT_AS != RLIMIT_RSS)
 #define	RLIMIT_VMEM	RLIMIT_AS
 #else
 #define	RLIMIT_VMEM	0x4d4b000a

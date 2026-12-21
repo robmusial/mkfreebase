@@ -35,15 +35,18 @@
 #ifndef _MKFB_DARWIN_SYS_PROC_H_
 #define	_MKFB_DARWIN_SYS_PROC_H_
 
-#include <sys/user.h>
-
 #ifndef P_KPROC
 #define	P_KPROC		0x00000004	/* Kernel process. */
+#endif
+#ifndef P_HADTHREADS
+#define	P_HADTHREADS	0x00000080	/* Has had threads. */
 #endif
 #ifndef P_JAILED
 #define	P_JAILED	0x01000000	/* Process is in jail. */
 #endif
-#ifndef P_INMEM
+/* macOS defines P_INMEM as 0 ("obsolete"); FreeBSD's is a flag. */
+#if !defined(P_INMEM) || P_INMEM == 0
+#undef	P_INMEM
 #define	P_INMEM		0x10000000	/* Loaded into memory, always set. */
 #endif
 #ifndef SWAIT
@@ -51,6 +54,8 @@
 #endif
 #ifndef SLOCK
 #define	SLOCK	7		/* Blocked on a lock. */
+#endif
+#ifndef NOCPU
 #define	NOCPU	(-1)		/* Not on a CPU. */
 #endif
 

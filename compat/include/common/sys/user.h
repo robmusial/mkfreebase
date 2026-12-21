@@ -59,7 +59,9 @@
  * compat/include/darwin/sys/types.h).  macOS has vm_size_t (Mach);
  * glibc does not.
  */
-#ifndef __APPLE__
+#ifdef __APPLE__
+#include <mach/machine/vm_types.h>
+#else
 typedef	size_t		vm_size_t;
 #endif
 
