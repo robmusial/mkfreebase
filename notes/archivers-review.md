@@ -11,9 +11,8 @@ with its links (unxz, xzcat, lzma, unlzma, lzcat), xzdec (lzdec) and
 lzmainfo.
 
 tar, cpio and unzip come from libarchive and the zstd command from
-zstd, large imports with their own releases, which are left out
-(decided 2026-12-19). gzip still reads zstd data, through the
-library.
+zstd, large imports with their own releases, which were left out
+(decided 2026-12-19) until revision 4; see "Revision 4" below.
 
 ## Libraries
 
@@ -50,3 +49,31 @@ FreeBSD's tests (2026-12-20): 24 cases on Fedora and 18 on macOS (pax
 has no tests there before it built), all passed. The project's own
 cases: 2 (`tests/usr.bin/bzip2`, `tests/usr.bin/xz`), which pass on
 both hosts.
+
+## Revision 4 (2026-12-21)
+
+The owner's goal of a userland that stands alone brought in
+libarchive's programs and the zstd command: tar (bsdtar), cpio
+(bsdcpio), unzip (bsdunzip) and bsdcat, built from
+`contrib/libarchive` as FreeBSD builds them, and zstd with its links
+(unzstd, zstdcat, zstdmt).
+
+- **libarchive's configuration** is FreeBSD's `config_freebsd.h`
+  with what the host lacks taken out
+  (`compat/override/lib/libarchive/config_freebsd.h`): FreeBSD's
+  ACLs and extattr(2) (extended attributes use the host's xattr
+  interface, as libarchive's own configure chooses), expat (so the
+  xar format is left out), and on macOS futimesat(2). The programs
+  and their tests read it too; until 2026-12-21 they read FreeBSD's.
+- **File flags on Linux:** libarchive reads and restores the ext2
+  attributes (`nodump` and the rest) with `FS_IOC_GETFLAGS` and
+  `FS_IOC_SETFLAGS`, as its configure chooses on Linux. FreeBSD's
+  cross-build `<sys/stat.h>` defines the BSD flag values, which made
+  libarchive's names stand for them and `tar -x --fflags` fail with
+  "Operation not supported"; the override takes them out.
+- **cpio's tests** build cmdline.c with cpio's recorded patch (the
+  type `struct option`, which `<getopt.h>` declares too).
+
+FreeBSD's tests of the group with revision 4: 199 cases on each
+host, all passed. The project's own cases: 2, which pass on both
+hosts.

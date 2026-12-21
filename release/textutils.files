@@ -119,6 +119,8 @@ lib/libcapsicum/*
 lib/libcasper/
 lib/libdiff/
 lib/libedit/
+lib/libjail/*
+lib/libkvm/*
 lib/liblzma/
 lib/libmd/
 lib/libnetbsd/

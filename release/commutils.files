@@ -35,6 +35,7 @@ contrib/byacc/*
 contrib/byacc/test/*
 contrib/byacc/test/yacc/*
 contrib/bzip2/*
+contrib/dma/*
 contrib/libc-pwcache/*
 contrib/libc-vis/*
 contrib/libedit/*
@@ -72,6 +73,7 @@ crypto/krb5/src/lib/gssapi/krb5/*
 crypto/krb5/src/util/et/*
 crypto/krb5/src/util/verto/*
 etc/group
+etc/mail/*
 etc/master.passwd
 etc/mtree/
 include/*
@@ -102,6 +104,8 @@ lib/libc/uuid/*
 lib/libcapsicum/*
 lib/libcasper/
 lib/libedit/
+lib/libjail/*
+lib/libkvm/*
 lib/liblzma/
 lib/libmd/
 lib/libnetbsd/
@@ -115,6 +119,10 @@ libexec/atf/*
 libexec/atf/atf-check/
 libexec/atf/atf-sh/
 libexec/comsat/
+libexec/dma/*
+libexec/dma/dma-mbox-create/
+libexec/dma/dmagent/
+libexec/dma/dmagent/*
 libexec/talkd/
 share/mk/
 sys/*
@@ -175,4 +183,5 @@ usr.bin/xinstall/
 usr.bin/yacc/
 usr.sbin/*
 usr.sbin/lastlogin/
+usr.sbin/mailwrapper/
 usr.sbin/nmtree/
