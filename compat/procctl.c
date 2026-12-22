@@ -185,6 +185,46 @@ descendants(pid_t root, int children_only, struct pidlist *out,
 }
 #endif /* __APPLE__ */
 
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+#include <sys/sysctl.h>
+#include <sys/user.h>
+
+struct kinfo_proc *mkfb_kinfo_procs(int, int, size_t *);
+
+/*
+ * The descendants of root, from the table of processes: its children,
+ * then theirs, breadth first.
+ */
+static int
+descendants(pid_t root, int children_only, struct pidlist *out,
+    u_int *nchildren)
+{
+	struct kinfo_proc *kp;
+	size_t i, j, n;
+	pid_t parent;
+
+	*nchildren = 0;
+	if ((kp = mkfb_kinfo_procs(KERN_PROC_PROC, 0, &n)) == NULL)
+		return (-1);
+	for (j = 0, parent = root;; parent = out->pids[j++]) {
+		for (i = 0; i < n; i++) {
+			if (kp[i].ki_ppid != parent || kp[i].ki_pid == root)
+				continue;
+			if (pidlist_add(out, kp[i].ki_pid) == -1) {
+				free(kp);
+				return (-1);
+			}
+			if (parent == root)
+				(*nchildren)++;
+		}
+		if (children_only || j >= out->n)
+			break;
+	}
+	free(kp);
+	return (0);
+}
+#endif /* __NetBSD__ || __OpenBSD__ */
+
 static int
 reap_kill(struct procctl_reaper_kill *rk)
 {

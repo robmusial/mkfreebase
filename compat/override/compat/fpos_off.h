@@ -28,9 +28,10 @@
 /*
  * mkfreebase: FreeBSD's fpos_t is an integer (off_t), and libfetch's
  * seek function for funopen(3) returns -1 in it.  The GNU C library's
- * is a structure.  libfetch calls neither fgetpos(3) nor fsetpos(3),
- * so its fpos_t is off_t, the type libmkfb's funopen(3) takes.
- * Included before libfetch's sources on Linux by mk/mkfb.post.mk.
+ * and NetBSD's are structures.  libfetch calls neither fgetpos(3) nor
+ * fsetpos(3), so its fpos_t is off_t, the type libmkfb's funopen(3)
+ * and NetBSD's take.  Included before libfetch's sources on Linux and
+ * NetBSD by mk/mkfb.post.mk.
  */
 #include <sys/types.h>
 #include <stdio.h>

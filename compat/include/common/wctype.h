@@ -26,7 +26,8 @@
  */
 
 /*
- * mkfreebase: FreeBSD's nextwctype(3).
+ * mkfreebase: FreeBSD's nextwctype(3), and its iswascii(3) where the
+ * host has none (FreeBSD's cross-build headers give Linux theirs).
  */
 #include_next <wctype.h>
 
@@ -40,6 +41,9 @@ int	iswrune(wint_t);
 #endif
 #ifndef MKFB_HAVE_NEXTWCTYPE
 wint_t	nextwctype(wint_t, wctype_t);
+#endif
+#if (defined(__NetBSD__) || defined(__OpenBSD__)) && !defined(iswascii)
+#define	iswascii(wc)	(((wc) & ~0x7F) == 0)
 #endif
 
 #endif /* !_MKFB_WCTYPE_H_ */

@@ -25,39 +25,5 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * mkfreebase: FreeBSD's struct xucred (sys/sys/ucred.h), which inetd's
- * ident service fills from the net.inet.tcp.getcred sysctl.  Linux has
- * neither the structure nor the sysctl; the sysctl fails, and ident
- * answers UNKNOWN-ERROR, as FreeBSD's does when the lookup fails.
- */
-#include_next <sys/ucred.h>
-
-#ifndef _MKFB_LINUX_SYS_UCRED_H_
-#define	_MKFB_LINUX_SYS_UCRED_H_
-
-#include <sys/types.h>
-
-#ifndef XU_NGROUPS
-#define	XU_NGROUPS	16
-#endif
-
-struct xucred {
-	u_int	cr_version;
-	uid_t	cr_uid;
-	short	cr_ngroups;
-	union {
-		struct {
-			gid_t	cr_gid;
-			gid_t	cr_sgroups[XU_NGROUPS - 1];
-		};
-		gid_t	cr_groups[XU_NGROUPS];
-	};
-	union {
-		void	*_cr_unused1;
-		pid_t	cr_pid;
-	};
-};
-#define	XUCRED_VERSION	0
-
-#endif /* !_MKFB_LINUX_SYS_UCRED_H_ */
+/* mkfreebase: FreeBSD's struct xucred (compat/include/common/sys). */
+#include <sys/mkfb_ucred.h>

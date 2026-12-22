@@ -28,7 +28,8 @@
 /*
  * mkfreebase: FreeBSD's <rpc/rpcent.h>, the RPC program number
  * database (getrpcent(3) and the others).  The GNU C library declares
- * the same functions in <rpc/netdb.h>, macOS in <netdb.h>.
+ * the same functions in <rpc/netdb.h>, macOS in <netdb.h>, NetBSD in
+ * its <rpc/rpcent.h>, OpenBSD in <rpc/rpc.h>.
  */
 #ifndef _MKFB_RPC_RPCENT_H_
 #define	_MKFB_RPC_RPCENT_H_
@@ -52,6 +53,10 @@ void	endrpcent(void);
 __END_DECLS
 #elif defined(__linux__)
 #include <rpc/netdb.h>
+#elif defined(__NetBSD__)
+#include_next <rpc/rpcent.h>
+#elif defined(__OpenBSD__)
+#include <rpc/rpc.h>
 #else
 #include <netdb.h>
 #endif

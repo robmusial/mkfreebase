@@ -310,6 +310,54 @@ From the builds on the Phase 9 hosts:
   Ubuntu's have no `/etc/protocols` or `/etc/services` without the
   netbase package.
 
+## Confirmed on 2026-12-22
+
+From the builds on the BSD hosts (roadmap step 29):
+
+- **Virtual machines on Fedora Asahi Remix** (Apple M1, 16 KB
+  pages, QEMU with KVM): FreeBSD 15.2 and the OpenBSD 8.0 installer
+  boot for arm64 with Fedora's edk2 firmware. NetBSD 11.1's arm64
+  kernel panics in `arm_efirt_init` with that firmware, and boots
+  with QEMU's direct kernel boot (`-kernel netbsd-GENERIC64.img
+  -append root=dk1`).
+- **QEMU's user network gives a guest an IPv6 address** (`fec0::`)
+  with no route out; NetBSD's pkg_add(1) and ftp(1) try the IPv6
+  address of a host name first and wait without end. IPv4 works.
+- **OpenBSD 8.0's vio(4) on arm64 under KVM stops during a large
+  transfer** ("vio0: device needs reset", and the network is gone
+  until a reboot); the emulated Intel 82540EM (em(4), QEMU's
+  `e1000`) does not.
+- **FreeBSD's enigma(1) is not the same on amd64 and arm64:** its
+  key schedule relies on signed integer overflow, which clang at
+  `-O2` compiles differently for arm64. FreeBSD 15.2's own
+  `/usr/bin/enigma` on arm64 gives other ciphertext than on amd64
+  for the same key (with `-O1` or `-fwrapv` it gives amd64's). The
+  project's case is recorded on amd64, so it fails on arm64 for
+  FreeBSD itself; mkfreebase's build gives FreeBSD's arm64 result.
+- **sh's trap and wait tests need the signals not ignored on entry:**
+  a non-interactive shell cannot trap a signal that was ignored when
+  it started (POSIX), so tests run under nohup(1) or as an `&` job of
+  a non-interactive shell fail 8 of FreeBSD's sh cases (trap1,
+  trap13, trap14, wait4, wait5, locale2, bg12, redirection_error8).
+- **NetBSD 11.1:** `read(2)` of a directory returns its raw entries;
+  the base system has ftpd; there is no setresuid(2) or
+  setresgid(2); `<unistd.h>` declares vfork(2) with `__RENAME` to
+  `__vfork14`, so a program's `#define vfork fork` renames fork in
+  that declaration; its sh splits the value of `local a=$x` on
+  white space; its C library exports malloc_usable_size(3) only as
+  `__je_malloc_usable_size`.
+- **OpenBSD 8.0:** no utmpx (utmp, wtmp and lastlog only), no
+  iconv(3) in the base system (the libiconv package has it), no PAM
+  (BSD Authentication); crypt(3) has bcrypt only; the mkstemp(3)
+  family fails with EINVAL unless the template ends in six X's;
+  printf(3) aborts the program on `%n` and has no `%C`; localtime(3)
+  ignores a `TZ` file outside `/usr/share/zoneinfo`; pledge(2) no
+  longer has the promise `tmppath`; `<arpa/nameser.h>` is BIND 4's;
+  malloc(3) cannot report the size of a block. Its grep has no `\|`
+  in basic expressions; its sh (ksh) rejects an unescaped `(` inside
+  `${...}`; its clang rejects the `#include_next(<...>)` form.
+  LibreSSL lacks DANE, Ed448 and `EVP_CIPHER_CTX_get_updated_iv()`.
+
 ## Confirmed from the NetBSD 11.1 sources (2026-12-19)
 
 Checked against `reference/netbsd/11.1/src`. Only what bears on the

@@ -799,9 +799,31 @@ ssh://<mac>/<path> main:refs/heads/incoming`, then `git merge
 A FreeBSD virtual machine on the workstation (`<vm>` below; amd64,
 ZFS, reached over ssh, with doas) runs 15.2-RELEASE. Its login shell
 is tcsh, so commands are sent to `sh` (`ssh <vm> sh -s`). It
-records the outputs of the project's cases and checks facts
-about FreeBSD's behaviour; nothing of mkfreebase is built on it yet
-(roadmap step 29).
+records the outputs of the project's cases, checks facts about
+FreeBSD's behaviour, and is the FreeBSD host of the build (roadmap
+step 29).
+
+The other BSD hosts are QEMU virtual machines run as the user, each
+with its ssh port forwarded to the local machine and a copy of the
+working tree made with rsync, as for `<arm>` but with `upstream`
+included:
+
+- On the workstation, with KVM: NetBSD 11.1 and OpenBSD 8.0 on
+  amd64. Both need the rsync package; OpenBSD also needs the
+  libiconv package (`notes/decisions.md`, "BSD host choices").
+- On `<arm>`, with KVM, one at a time for want of memory: FreeBSD
+  15.2, NetBSD 11.1 and OpenBSD 8.0 on arm64. FreeBSD and OpenBSD
+  boot with the edk2 firmware of Fedora; NetBSD boots with QEMU's
+  direct kernel boot (`notes/facts.md`, "Confirmed on 2026-12-22").
+  NetBSD's arm64 image mounts its root with `noatime`, which makes
+  touch(1)'s case fail; the root is mounted without it. OpenBSD's
+  arm64 guest uses an emulated e1000 network card, as its virtio
+  driver stops during the copy of the tree.
+
+A round on these hosts runs in the foreground of the ssh session:
+under nohup(1), or as an `&` job of a non-interactive shell, the
+tests start with SIGINT and SIGQUIT ignored, and 8 of sh's cases
+fail for that reason alone.
 
 ### Building on Linux distributions
 

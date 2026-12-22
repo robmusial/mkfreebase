@@ -26,76 +26,13 @@
  */
 
 /*
- * mkfreebase: the GNU C library's mkstemp(3) family fails with EINVAL
- * unless the template ends in six X's; FreeBSD's takes any number,
- * none included, as mktemp(1) relies on.  libmkfb has FreeBSD's
- * functions (lib/libc/stdio/mktemp.c) under these names, with
- * mkostempsat(3), which the host lacks.
+ * mkfreebase: FreeBSD's C locale for the multibyte conversions of the
+ * GNU C library and musl, below; the rest of FreeBSD's <stdlib.h> is
+ * compat/include/common/stdlib.h.
  */
 #include_next <stdlib.h>
 
-#ifndef _MKFB_LINUX_STDLIB_H_
-#define	_MKFB_LINUX_STDLIB_H_
-
 #include <sys/cdefs.h>
-
-__BEGIN_DECLS
-char	*mkfb_mkdtemp(char *);
-int	mkfb_mkostemp(char *, int);
-int	mkfb_mkostemps(char *, int, int);
-int	mkfb_mkostempsat(int, char *, int, int);
-int	mkfb_mkstemp(char *);
-int	mkfb_mkstemps(char *, int);
-char	*mkfb_mktemp(char *);
-__END_DECLS
-
-#undef	mkdtemp
-#undef	mkostemp
-#undef	mkostemps
-#undef	mkstemp
-#undef	mkstemps
-#undef	mktemp
-#define	mkdtemp		mkfb_mkdtemp
-#define	mkostemp	mkfb_mkostemp
-#define	mkostemps	mkfb_mkostemps
-#define	mkostempsat	mkfb_mkostempsat
-#define	mkstemp		mkfb_mkstemp
-#define	mkstemps	mkfb_mkstemps
-#define	mktemp		mkfb_mktemp
-
-/*
- * FreeBSD's strtol(3) family sets errno to EINVAL when the string has
- * no number; the GNU C library's leaves errno alone.  FreeBSD's
- * programs test errno after the call (stdbuf's library, for one, and
- * every "errno = 0; strtol(); if (errno != 0)"), so the functions are
- * wrapped (compat/strtol.c).  C only: the C++ headers name the
- * functions themselves.
- */
-#ifndef __cplusplus
-__BEGIN_DECLS
-long	mkfb_strtol(const char *, char **, int);
-long long
-	mkfb_strtoll(const char *, char **, int);
-unsigned long
-	mkfb_strtoul(const char *, char **, int);
-unsigned long long
-	mkfb_strtoull(const char *, char **, int);
-__END_DECLS
-#undef	strtol
-#undef	strtoll
-#undef	strtoq
-#undef	strtoul
-#undef	strtoull
-#undef	strtouq
-#define	strtol		mkfb_strtol
-#define	strtoll		mkfb_strtoll
-#define	strtoq		mkfb_strtoll
-#define	strtoul		mkfb_strtoul
-#define	strtoull	mkfb_strtoull
-#define	strtouq		mkfb_strtoull
-#endif /* !__cplusplus */
-
-#endif
 
 /*
  * The multibyte conversions of FreeBSD's C locale, in which every

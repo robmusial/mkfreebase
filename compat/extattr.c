@@ -32,13 +32,17 @@
  * system namespace, which only a privileged process may use, the
  * "trusted." namespace.  On macOS, which has no namespaces, the user
  * namespace holds all attributes and the system namespace is empty.
+ * OpenBSD has no extended attributes: every call fails with
+ * EOPNOTSUPP, as on a FreeBSD file system without them.
  *
  * extattr_list_*() returns FreeBSD's format: each name preceded by
  * its length in one byte, without the namespace prefix and without
  * a terminating NUL.
  */
 #include <sys/types.h>
+#ifndef __OpenBSD__
 #include <sys/xattr.h>
+#endif
 #include <sys/extattr.h>
 
 #include <errno.h>
@@ -49,6 +53,18 @@
 
 #ifndef ENOATTR
 #define	ENOATTR	ENODATA
+#endif
+/* OpenBSD has ENOATTR and no ENODATA; no call there reports either. */
+#ifndef ENODATA
+#define	ENODATA	ENOATTR
+#endif
+
+#ifdef __OpenBSD__
+#define	NOXATTR() do {						\
+	(void)how; (void)path; (void)fd;				\
+	errno = EOPNOTSUPP;						\
+	return (-1);							\
+} while (0)
 #endif
 
 enum how { BYPATH, BYLINK, BYFD };
@@ -100,7 +116,10 @@ static ssize_t
 xget(enum how how, const char *path, int fd, const char *name, void *data,
     size_t n)
 {
-#ifdef __APPLE__
+#ifdef __OpenBSD__
+	(void)name; (void)data; (void)n;
+	NOXATTR();
+#elif defined(__APPLE__)
 	switch (how) {
 	case BYPATH:
 		return (getxattr(path, name, data, n, 0, 0));
@@ -127,7 +146,11 @@ xset(enum how how, const char *path, int fd, const char *name,
 {
 	int rv;
 
-#ifdef __APPLE__
+#ifdef __OpenBSD__
+	(void)name; (void)data; (void)n;
+	rv = -1;
+	NOXATTR();
+#elif defined(__APPLE__)
 	switch (how) {
 	case BYPATH:
 		rv = setxattr(path, name, data, n, 0, 0);
@@ -158,7 +181,10 @@ xset(enum how how, const char *path, int fd, const char *name,
 static int
 xdel(enum how how, const char *path, int fd, const char *name)
 {
-#ifdef __APPLE__
+#ifdef __OpenBSD__
+	(void)name;
+	NOXATTR();
+#elif defined(__APPLE__)
 	switch (how) {
 	case BYPATH:
 		return (removexattr(path, name, 0));
@@ -182,7 +208,10 @@ xdel(enum how how, const char *path, int fd, const char *name)
 static ssize_t
 xlist(enum how how, const char *path, int fd, char *buf, size_t n)
 {
-#ifdef __APPLE__
+#ifdef __OpenBSD__
+	(void)buf; (void)n;
+	NOXATTR();
+#elif defined(__APPLE__)
 	switch (how) {
 	case BYPATH:
 		return (listxattr(path, buf, n, 0));

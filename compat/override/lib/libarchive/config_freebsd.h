@@ -31,9 +31,10 @@
  * have taken out or replaced by the host's equivalent:
  *
  * - FreeBSD's ACLs (POSIX.1e and NFSv4 through acl_*_np) and its
- *   extattr(2): no ACLs are read or restored; extended attributes use
- *   the host's xattr(7) interface, as libarchive's own configure
- *   chooses on Linux and macOS.
+ *   extattr(2), on Linux and macOS: no ACLs are read or restored;
+ *   extended attributes use the host's xattr(7) interface, as
+ *   libarchive's own configure chooses on Linux and macOS.  NetBSD
+ *   has FreeBSD's interfaces, and NetBSD's own libarchive uses them.
  * - FreeBSD's expat (bsdxml): the hosts' copies are not part of a
  *   system without another userland, so the xar format, the only one
  *   that needs XML, is left out.
@@ -44,10 +45,17 @@
  *   make the names of libarchive's flag table ("nodump") stand for
  *   them and not for the ext2 attributes; they are taken out.  No
  *   birth time, no st_mtimespec, and statfs(2) from <sys/vfs.h>.
- * - macOS: no futimesat(2).
+ * - macOS and NetBSD: no futimesat(2).
+ * - NetBSD: archive_read_open_filename.c asks a device for its NetBSD
+ *   disk label with DIOCGDINFO.  libmkfb's <sys/disklabel.h> is
+ *   FreeBSD's, whose structure gives the request a size that NetBSD's
+ *   kernel does not know, so the request fails before DISKPART() is
+ *   used; NetBSD's definition of DISKPART() is given for the
+ *   expression.
  */
 #include_next "config_freebsd.h"
 
+#ifndef __NetBSD__
 #undef	ARCHIVE_ACL_FREEBSD
 #undef	ARCHIVE_ACL_FREEBSD_NFS4
 #undef	HAVE_ACL_ADD_FLAG_NP
@@ -87,9 +95,12 @@
 #undef	HAVE_DECL_ACL_TYPE_NFS4
 #undef	HAVE_DECL_ACL_USER
 #undef	HAVE_SYS_ACL_H
+#endif
 
 #undef	HAVE_BSDXML_H
 #undef	HAVE_LIBBSDXML
+
+#ifndef __NetBSD__
 
 #undef	ARCHIVE_XATTR_FREEBSD
 #undef	HAVE_DECL_EXTATTR_NAMESPACE_USER
@@ -108,6 +119,7 @@
 #define	HAVE_FSETXATTR 1
 #define	HAVE_GETXATTR 1
 #define	HAVE_LISTXATTR 1
+#endif
 
 #ifdef __linux__
 #define	ARCHIVE_XATTR_LINUX 1
@@ -147,6 +159,31 @@
 #undef	SF_APPEND
 #undef	SF_NOUNLINK
 #undef	SF_SNAPSHOT
+#endif
+
+#ifdef __NetBSD__
+#undef	HAVE_FUTIMESAT
+#ifndef DISKPART
+#define	DISKPART(dev)	(minor(dev) % MAXPARTITIONS)
+#endif
+#endif
+
+/*
+ * OpenBSD has no extended attributes, lutimes(2) or futimesat(2);
+ * libarchive then uses utimensat(2).  DISKPART() as on NetBSD, above.
+ */
+#ifdef __OpenBSD__
+#undef	HAVE_SYS_XATTR_H
+#undef	HAVE_FGETXATTR
+#undef	HAVE_FLISTXATTR
+#undef	HAVE_FSETXATTR
+#undef	HAVE_GETXATTR
+#undef	HAVE_LISTXATTR
+#undef	HAVE_LUTIMES
+#undef	HAVE_FUTIMESAT
+#ifndef DISKPART
+#define	DISKPART(dev)	(minor(dev) % MAXPARTITIONS)
+#endif
 #endif
 
 #ifdef __APPLE__

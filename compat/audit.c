@@ -28,9 +28,9 @@
 /*
  * FreeBSD's audit(2) calls on a system without BSM audit: what
  * FreeBSD's kernel does when it is built without "options AUDIT".
- * macOS has the calls.
+ * Linux, NetBSD and OpenBSD have no BSM audit; macOS has the calls.
  */
-#ifdef __linux__
+#if defined(__linux__) || defined(__NetBSD__) || defined(__OpenBSD__)
 
 #include <errno.h>
 
@@ -100,4 +100,4 @@ auditon(int cmd, void *data, int len)
 	return (-1);
 }
 
-#endif /* __linux__ */
+#endif /* __linux__ || __NetBSD__ || __OpenBSD__ */

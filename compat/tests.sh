@@ -34,7 +34,11 @@ check MKFB_HAVE_SIGINFO compile '#include <signal.h>
 int x = SIGINFO;'
 check MKFB_HAVE_STRUCT_SOCKADDR_UN_SUN_LEN compile '#include <sys/un.h>
 int f(struct sockaddr_un *s) { return s->sun_len; }'
-check MKFB_HAVE___ISTHREADED link 'extern int __isthreaded;
+# Declared, as libxo's HAVE_DECL___ISTHREADED means; NetBSD's C
+# library has the variable but no header declares it.
+check MKFB_HAVE___ISTHREADED link '#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
 int main(void) { return __isthreaded; }'
 check MKFB_HAVE_DLFUNC link '#include <dlfcn.h>
 int main(void) { return dlfunc(0, "x") != 0; }'

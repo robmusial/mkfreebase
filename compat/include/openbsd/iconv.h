@@ -26,26 +26,12 @@
  */
 
 /*
- * mkfreebase: FreeBSD's strtoimax(3) and strtoumax(3) set errno to
- * EINVAL when the string has no number, as its strtol(3) does; see
- * <stdlib.h> in this directory.
+ * mkfreebase: OpenBSD's base system has no iconv(3); FreeBSD's C
+ * library has it.  The host's libiconv package provides it, below
+ * /usr/local (mk/mkfb.post.mk links the programs that use it).
  */
-#include_next <inttypes.h>
-
-#ifndef _MKFB_LINUX_INTTYPES_H_
-#define	_MKFB_LINUX_INTTYPES_H_
-
-#include <sys/cdefs.h>
-
-#ifndef __cplusplus
-__BEGIN_DECLS
-intmax_t	mkfb_strtoimax(const char *, char **, int);
-uintmax_t	mkfb_strtoumax(const char *, char **, int);
-__END_DECLS
-#undef	strtoimax
-#undef	strtoumax
-#define	strtoimax	mkfb_strtoimax
-#define	strtoumax	mkfb_strtoumax
-#endif /* !__cplusplus */
-
-#endif /* !_MKFB_LINUX_INTTYPES_H_ */
+#if __has_include("/usr/local/include/iconv.h")
+#include "/usr/local/include/iconv.h"
+#else
+#error "iconv(3) is not in OpenBSD's base system: install the libiconv package"
+#endif

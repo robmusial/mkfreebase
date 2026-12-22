@@ -28,13 +28,22 @@
 /*
  * mkfreebase: FreeBSD's contrib/diff/config.h, GNU diff's configure
  * result for FreeBSD, says that stdio has the *_unlocked functions.
- * macOS lacks five of them; GNU diff's unlocked-io.h then uses the
- * plain ones.  macOS's <ucontext.h> refuses to be included without
- * _XOPEN_SOURCE; c-stack.c only includes it.
+ * macOS lacks five of them, NetBSD and OpenBSD eight; GNU diff's
+ * unlocked-io.h then uses the plain ones.  macOS's <ucontext.h>
+ * refuses to be included without _XOPEN_SOURCE, and OpenBSD has none;
+ * c-stack.c only includes it.
  */
 #include_next <config.h>
 
-#ifdef __APPLE__
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+#undef	HAVE_DECL_CLEARERR_UNLOCKED
+#define	HAVE_DECL_CLEARERR_UNLOCKED 0
+#undef	HAVE_DECL_FEOF_UNLOCKED
+#define	HAVE_DECL_FEOF_UNLOCKED 0
+#undef	HAVE_DECL_FERROR_UNLOCKED
+#define	HAVE_DECL_FERROR_UNLOCKED 0
+#endif
+#if defined(__APPLE__) || defined(__NetBSD__) || defined(__OpenBSD__)
 #undef	HAVE_DECL_FFLUSH_UNLOCKED
 #define	HAVE_DECL_FFLUSH_UNLOCKED 0
 #undef	HAVE_DECL_FPUTC_UNLOCKED
@@ -45,5 +54,7 @@
 #define	HAVE_DECL_FREAD_UNLOCKED 0
 #undef	HAVE_DECL_FWRITE_UNLOCKED
 #define	HAVE_DECL_FWRITE_UNLOCKED 0
+#endif
+#if defined(__APPLE__) || defined(__OpenBSD__)
 #undef	HAVE_UCONTEXT_H
 #endif

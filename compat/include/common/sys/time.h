@@ -74,6 +74,8 @@
 #define	CLOCK_UPTIME	CLOCK_BOOTTIME
 #elif defined(__APPLE__)
 #define	CLOCK_UPTIME	CLOCK_UPTIME_RAW
+#elif defined(__NetBSD__)
+#define	CLOCK_UPTIME	CLOCK_MONOTONIC
 #endif
 #endif
 

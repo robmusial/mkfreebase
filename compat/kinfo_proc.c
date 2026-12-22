@@ -904,6 +904,205 @@ pathname(pid_t pid, void *oldp, size_t *oldlenp)
 
 #endif /* __APPLE__ */
 
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+
+#include "bsd_native.h"
+
+static void
+fill_bsd(const struct mkfb_bsd_proc *np, struct kinfo_proc *kp, int fscale)
+{
+	int i;
+
+	memset(kp, 0, sizeof(*kp));
+	kp->ki_structsize = sizeof(*kp);
+	kp->ki_pid = np->pid;
+	kp->ki_tid = kp->ki_pid;
+	kp->ki_ppid = np->ppid;
+	kp->ki_pgid = np->pgid;
+	kp->ki_sid = np->sid;
+	/* As FreeBSD: 0 without a controlling terminal. */
+	kp->ki_tpgid = np->tdev == UINT64_MAX ? 0 : np->tpgid;
+	kp->ki_uid = np->uid;
+	kp->ki_ruid = np->ruid;
+	kp->ki_svuid = np->svuid;
+	kp->ki_rgid = np->rgid;
+	kp->ki_svgid = np->svgid;
+	for (i = 0; i < np->ngroups && i < KI_NGROUPS; i++)
+		kp->ki_groups[i] = np->groups[i];
+	kp->ki_ngroups = (short)i;
+	kp->ki_jobc = (short)np->jobc;
+	kp->ki_flag = P_INMEM;
+	if (np->flags & MKFB_BSD_CTTY)
+		kp->ki_flag |= P_CONTROLT;
+	if (np->flags & MKFB_BSD_PPWAIT)
+		kp->ki_flag |= P_PPWAIT;
+	if (np->flags & MKFB_BSD_SYSTEM)
+		kp->ki_flag |= P_SYSTEM | P_KPROC;
+	if (np->flags & MKFB_BSD_TRACED)
+		kp->ki_flag |= P_TRACED;
+	if (np->flags & MKFB_BSD_WEXIT)
+		kp->ki_flag |= P_WEXIT;
+	if (np->flags & MKFB_BSD_SUGID)
+		kp->ki_flag |= P_SUGID;
+	kp->ki_sflag = PS_INMEM;
+	switch (np->state) {
+	case MKFB_BSD_IDL:
+		kp->ki_stat = SIDL;
+		break;
+	case MKFB_BSD_RUN:
+		kp->ki_stat = SRUN;
+		break;
+	case MKFB_BSD_STOP:
+		kp->ki_stat = SSTOP;
+		break;
+	case MKFB_BSD_ZOMB:
+		kp->ki_stat = SZOMB;
+		break;
+	default:
+		kp->ki_stat = SSLEEP;
+		kp->ki_tdflags |= TDF_SINTR;
+		break;
+	}
+	kp->ki_nice = (signed char)np->nice;
+	kp->ki_tdev = np->tdev == UINT64_MAX ? (uint64_t)NODEV : np->tdev;
+	kp->ki_tdev_freebsd11 = (uint32_t)kp->ki_tdev;
+	if ((kp->ki_flag & P_CONTROLT) != 0 && kp->ki_tdev != (uint64_t)NODEV) {
+		kp->ki_kiflag |= KI_CTTY;
+		kp->ki_tsid = kp->ki_sid;
+	}
+	if (kp->ki_sid == kp->ki_pid)
+		kp->ki_kiflag |= KI_SLEADER;
+	(void)strlcpy(kp->ki_comm, np->comm, sizeof(kp->ki_comm));
+	(void)strlcpy(kp->ki_tdname, np->comm, sizeof(kp->ki_tdname));
+	if (kp->ki_stat == SSLEEP)
+		(void)strlcpy(kp->ki_wmesg, np->wmesg, sizeof(kp->ki_wmesg));
+	(void)strlcpy(kp->ki_login, np->login, sizeof(kp->ki_login));
+	(void)strlcpy(kp->ki_emul, np->emul, sizeof(kp->ki_emul));
+	(void)strlcpy(kp->ki_loginclass, "default", sizeof(kp->ki_loginclass));
+	kp->ki_start.tv_sec = (time_t)np->start_sec;
+	kp->ki_start.tv_usec = (suseconds_t)np->start_usec;
+	kp->ki_pri.pri_class = PRI_TIMESHARE;
+	kp->ki_pri.pri_level = (u_char)(PRI_MIN_TIMESHARE + 32 + np->nice +
+	    20);
+	kp->ki_pri.pri_native = kp->ki_pri.pri_user = kp->ki_pri.pri_level;
+	kp->ki_oncpu = kp->ki_stat == SRUN ? np->cpuid : NOCPU;
+	kp->ki_lastcpu = np->cpuid;
+	kp->ki_numthreads = np->nlwps;
+	kp->ki_size = (vm_size_t)np->vsize;
+	kp->ki_rssize = (segsz_t)np->rss;
+	kp->ki_tsize = (segsz_t)np->tsize;
+	kp->ki_dsize = (segsz_t)np->dsize;
+	kp->ki_ssize = (segsz_t)np->ssize;
+	kp->ki_runtime = (uint64_t)np->rtime_sec * 1000000 +
+	    (uint64_t)np->rtime_usec;
+	kp->ki_rusage.ru_utime.tv_sec = (time_t)np->utime_sec;
+	kp->ki_rusage.ru_utime.tv_usec = (suseconds_t)np->utime_usec;
+	kp->ki_rusage.ru_stime.tv_sec = (time_t)np->stime_sec;
+	kp->ki_rusage.ru_stime.tv_usec = (suseconds_t)np->stime_usec;
+	kp->ki_rusage.ru_maxrss = (long)np->maxrss;
+	kp->ki_rusage.ru_minflt = (long)np->minflt;
+	kp->ki_rusage.ru_majflt = (long)np->majflt;
+	kp->ki_rusage.ru_nswap = (long)np->nswap;
+	kp->ki_rusage.ru_inblock = (long)np->inblock;
+	kp->ki_rusage.ru_oublock = (long)np->oublock;
+	kp->ki_rusage.ru_msgsnd = (long)np->msgsnd;
+	kp->ki_rusage.ru_msgrcv = (long)np->msgrcv;
+	kp->ki_rusage.ru_nsignals = (long)np->nsignals;
+	kp->ki_rusage.ru_nvcsw = (long)np->nvcsw;
+	kp->ki_rusage.ru_nivcsw = (long)np->nivcsw;
+	kp->ki_pctcpu = (fixpt_t)((uint64_t)np->pctcpu * MKFB_FSCALE /
+	    (uint64_t)(fscale > 0 ? fscale : MKFB_FSCALE));
+	kp->ki_swtime = np->swtime;
+	kp->ki_slptime = np->slptime;
+	kp->ki_estcpu = (u_int)np->estcpu;
+	/* Both systems' sigset_t are four 32-bit words. */
+	memcpy(&kp->ki_siglist, np->siglist, sizeof(np->siglist));
+	memcpy(&kp->ki_sigmask, np->sigmask, sizeof(np->sigmask));
+	memcpy(&kp->ki_sigignore, np->sigignore, sizeof(np->sigignore));
+	memcpy(&kp->ki_sigcatch, np->sigcatch, sizeof(np->sigcatch));
+}
+
+struct kinfo_proc *
+mkfb_kinfo_procs(int op, int arg, size_t *countp)
+{
+	struct mkfb_bsd_proc *np;
+	struct kinfo_proc *kp;
+	size_t n, i, k;
+	int fscale;
+
+	if (mkfb_bsd_procs((op & ~KERN_PROC_INC_THREAD) == KERN_PROC_PID ?
+	    arg : 0, &np, &n) == -1)
+		return (NULL);
+	if ((kp = calloc(n + 1, sizeof(*kp))) == NULL) {
+		free(np);
+		return (NULL);
+	}
+	fscale = mkfb_bsd_fscale();
+	for (i = k = 0; i < n; i++) {
+		fill_bsd(&np[i], &kp[k], fscale);
+		if (want(&kp[k], op, arg))
+			k++;
+	}
+	free(np);
+	*countp = k;
+	return (kp);
+}
+
+char **
+mkfb_proc_strings(pid_t pid, int what, int nchr)
+{
+	char *buf, *s, **v;
+	size_t len, total, k, n, need;
+
+	if ((buf = mkfb_bsd_procargs((int)pid, what == KERN_PROC_ENV,
+	    &len)) == NULL)
+		return (NULL);
+	n = total = 0;
+	for (s = buf; s < buf + len && *s != '\0'; s += need, n++) {
+		need = strlen(s) + 1;
+		if (nchr > 0 && total + need > (size_t)nchr)
+			break;
+		total += need;
+	}
+	if (n == 0 || (v = malloc((n + 1) * sizeof(*v) + total)) == NULL) {
+		free(buf);
+		return (NULL);
+	}
+	s = (char *)(v + n + 1);
+	memcpy(s, buf, total);
+	free(buf);
+	for (k = 0; k < n; k++) {
+		v[k] = s;
+		s += strlen(s) + 1;
+	}
+	v[n] = NULL;
+	return (v);
+}
+
+static int
+pathname(pid_t pid, void *oldp, size_t *oldlenp)
+{
+	char buf[PATH_MAX];
+	size_t n;
+
+	if (mkfb_bsd_pathname((int)pid, buf, sizeof(buf)) == -1)
+		return (-1);
+	n = strlen(buf) + 1;
+	if (oldp == NULL) {
+		*oldlenp = n;
+		return (0);
+	}
+	if (*oldlenp < n) {
+		errno = ENOMEM;
+		return (-1);
+	}
+	memcpy(oldp, buf, n);
+	*oldlenp = n;
+	return (0);
+}
+
+#endif /* __NetBSD__ || __OpenBSD__ */
+
 /*
  * The sysctl kern.proc: name is { CTL_KERN, KERN_PROC, op[, arg] }.
  */

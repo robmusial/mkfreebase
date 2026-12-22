@@ -26,12 +26,12 @@
  */
 
 /*
- * FreeBSD's getpwent_r(3) on macOS, on getpwent(3): the entry is
- * copied into the caller's buffer.  As on FreeBSD, the end of the
- * database gives 0 with *result set to NULL, and a buffer too small
- * for the entry gives ERANGE.
+ * FreeBSD's getpwent_r(3) on macOS and OpenBSD, on getpwent(3): the
+ * entry is copied into the caller's buffer.  As on FreeBSD, the end of
+ * the database gives 0 with *result set to NULL, and a buffer too
+ * small for the entry gives ERANGE.
  */
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__OpenBSD__)
 
 #include <sys/types.h>
 #include <errno.h>
@@ -85,4 +85,4 @@ getpwent_r(struct passwd *pwd, char *buf, size_t len, struct passwd **result)
 	return (0);
 }
 
-#endif /* __APPLE__ */
+#endif /* __APPLE__ || __OpenBSD__ */

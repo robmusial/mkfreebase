@@ -31,6 +31,7 @@
  * here, and the functions are FreeBSD's own (lib/libutil), compiled
  * into libmkfb.
  */
+#include <stdint.h>	/* for FreeBSD's cross-build <libutil.h> */
 #include_next <libutil.h>
 
 #ifndef _MKFB_LIBUTIL_H_
@@ -43,12 +44,23 @@
 /*
  * openpty(3), forkpty(3) and login_tty(3), which FreeBSD declares
  * here: the GNU C library in <pty.h> and <utmp.h>, macOS in <util.h>.
+ * NetBSD's and OpenBSD's <util.h> declare other functions of FreeBSD's
+ * libutil differently (pidfile_read(3)); the three are declared here,
+ * as those systems have them in libutil.
  */
 #ifdef __linux__
 #include <pty.h>
 #include <utmp.h>
 #elif defined(__APPLE__)
 #include <util.h>
+#elif defined(__NetBSD__) || defined(__OpenBSD__)
+struct termios;
+struct winsize;
+__BEGIN_DECLS
+int	openpty(int *, int *, char *, struct termios *, struct winsize *);
+pid_t	forkpty(int *, char *, struct termios *, struct winsize *);
+int	login_tty(int);
+__END_DECLS
 #endif
 
 int	humanize_number(char *, size_t, int64_t, const char *, int, int);
@@ -87,6 +99,10 @@ void	trimdomain(char *, size_t);
 #define	HN_IEC_PREFIXES		0x10
 #define	HN_GETSCALE		0x10
 #define	HN_AUTOSCALE		0x20
+#endif
+/* NetBSD's <util.h> has the others, with FreeBSD's values. */
+#ifndef HN_IEC_PREFIXES
+#define	HN_IEC_PREFIXES		0x10
 #endif
 
 #endif /* !_MKFB_LIBUTIL_H_ */

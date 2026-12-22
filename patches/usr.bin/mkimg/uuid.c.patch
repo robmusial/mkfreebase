@@ -1,0 +1,29 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: usr.bin/mkimg/uuid.c
+Same license as the file it changes.
+
+mkimg generates version 1 UUIDs with its own code on FreeBSD and Linux
+and with libuuid on macOS; on any other system it declares the
+generator and never defines it, so the link fails (NetBSD, OpenBSD).
+The FreeBSD and Linux code uses only gettimeofday(2) and random(3):
+use it everywhere except macOS.
+
+--- a/usr.bin/mkimg/uuid.c
++++ b/usr.bin/mkimg/uuid.c
+@@ -47,7 +47,7 @@
+ }
+ #endif	/* __APPLE__ */
+ 
+-#if defined(__linux__) || defined(__FreeBSD__)
++#if !defined(__APPLE__)
+ #include <sys/time.h>
+ #include <stdlib.h>
+ 
+@@ -82,7 +82,7 @@
+ 		uuid->node[i] = (uint8_t)random();
+ 	uuid->node[0] |= 0x01;
+ }
+-#endif	/* __linux__ */
++#endif	/* !__APPLE__ */
+ 
+ void
+ mkimg_uuid(mkimg_uuid_t *uuid)

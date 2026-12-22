@@ -75,6 +75,23 @@
 #undef	HAVE_RPC_TYPES_H
 #endif
 
+/*
+ * LibreSSL (OpenBSD's) has EVP_CIPHER_CTX_get_iv(3) and
+ * EVP_CIPHER_CTX_set_iv(3), OpenSSL 3's names for which FreeBSD's
+ * configuration chose EVP_CIPHER_CTX_get_updated_iv(3); OpenSSH uses
+ * either.
+ */
+#if __has_include(<openssl/opensslv.h>)
+#include <openssl/opensslv.h>
+#endif
+#ifdef LIBRESSL_VERSION_NUMBER
+#undef	HAVE_EVP_CIPHER_CTX_GET_UPDATED_IV
+#undef	HAVE_EVP_CIPHER_CTX_IV
+#undef	HAVE_EVP_CIPHER_CTX_IV_NOCONST
+#define	HAVE_EVP_CIPHER_CTX_GET_IV 1
+#define	HAVE_EVP_CIPHER_CTX_SET_IV 1
+#endif
+
 /* sshd's pid file, below the install root (MKFB_ROOT, mkfb.post.mk). */
 #undef	_PATH_SSH_PIDDIR
 #define	_PATH_SSH_PIDDIR MKFB_ROOT "/var/run"
@@ -110,5 +127,26 @@
  */
 #include <dirent.h>
 #endif /* __linux__ */
+
+/*
+ * NetBSD still has arc4random_stir(3), which FreeBSD removed; without
+ * this, openbsd-compat.h defines a macro of that name before NetBSD's
+ * <stdlib.h> declares the function.  NetBSD has no setresuid(2) or
+ * setresgid(2); libmkfb has them (compat/setresuid.c), so OpenSSH
+ * finds them as configured for FreeBSD.
+ */
+#ifdef __NetBSD__
+#define	HAVE_ARC4RANDOM_STIR 1
+#endif
+
+/*
+ * OpenBSD has getexecpath(3), for which openbsd-compat.h would define
+ * a macro before <unistd.h> declares the function.  Its
+ * getrrsetbyname(3) is hidden (compat/include/openbsd/netdb.h), and
+ * OpenSSH's own on ldns is used, as on FreeBSD.
+ */
+#ifdef __OpenBSD__
+#define	HAVE_GETEXECPATH 1
+#endif
 
 #endif /* !__FreeBSD__ */

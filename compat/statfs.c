@@ -422,3 +422,455 @@ mkfb_getfh(const char *path, fhandle_t *fhp)
 }
 
 #endif /* __linux__ */
+
+/*
+ * The same on NetBSD, which has statvfs(2) and getvfsstat(2) with the
+ * mount point, the mounted device and the file system type, but no
+ * struct statfs (see compat/include/netbsd/sys/mount.h).
+ */
+#ifdef __NetBSD__
+
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/statvfs.h>
+#include <sys/sysctl.h>
+
+#include <errno.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/mount.h>
+
+#undef statfs
+#undef fstatfs
+#undef getfsstat
+#undef getmntinfo
+#undef fhstat
+#undef getfh
+
+/*
+ * NetBSD's mount flags (sys/fstypes.h), which the compatibility
+ * headers replace with FreeBSD's MNT_ values, and FreeBSD's for each.
+ */
+static const struct {
+	unsigned long	nb;
+	uint64_t	fb;
+} flagmap[] = {
+	{ 0x00000001, MNT_RDONLY },
+	{ 0x00000002, MNT_SYNCHRONOUS },
+	{ 0x00000004, MNT_NOEXEC },
+	{ 0x00000008, MNT_NOSUID },
+	{ 0x00000020, MNT_UNION },
+	{ 0x00000040, MNT_ASYNC },
+	{ 0x00000080, MNT_EXRDONLY },
+	{ 0x00000100, MNT_EXPORTED },
+	{ 0x00000800, MNT_ACLS },
+	{ 0x00001000, MNT_LOCAL },
+	{ 0x00002000, MNT_QUOTA },
+	{ 0x00004000, MNT_ROOTFS },
+	{ 0x00100000, MNT_IGNORE },
+	{ 0x00200000, MNT_NFS4ACLS },
+	{ 0x04000000, MNT_NOATIME },
+	{ 0x10000000, MNT_AUTOMOUNTED },
+	{ 0x80000000, MNT_SOFTDEP },
+};
+
+static void
+fill(struct statfs *sf, const struct statvfs *sv)
+{
+	size_t i;
+
+	memset(sf, 0, sizeof(*sf));
+	sf->f_version = STATFS_VERSION;
+	for (i = 0; i < sizeof(flagmap) / sizeof(flagmap[0]); i++)
+		if (sv->f_flag & flagmap[i].nb)
+			sf->f_flags |= flagmap[i].fb;
+	sf->f_bsize = sv->f_frsize ? sv->f_frsize : sv->f_bsize;
+	sf->f_iosize = sv->f_iosize ? sv->f_iosize : sv->f_bsize;
+	sf->f_blocks = sv->f_blocks;
+	sf->f_bfree = sv->f_bfree;
+	sf->f_bavail = (int64_t)sv->f_bavail;
+	sf->f_files = sv->f_files;
+	sf->f_ffree = (int64_t)sv->f_ffree;
+	sf->f_syncwrites = sv->f_syncwrites;
+	sf->f_asyncwrites = sv->f_asyncwrites;
+	sf->f_syncreads = sv->f_syncreads;
+	sf->f_asyncreads = sv->f_asyncreads;
+	sf->f_namemax = (uint32_t)sv->f_namemax;
+	sf->f_owner = sv->f_owner;
+	memcpy(&sf->f_fsid, &sv->f_fsidx, sizeof(sf->f_fsid) <
+	    sizeof(sv->f_fsidx) ? sizeof(sf->f_fsid) : sizeof(sv->f_fsidx));
+	(void)strlcpy(sf->f_fstypename, sv->f_fstypename,
+	    sizeof(sf->f_fstypename));
+	(void)strlcpy(sf->f_mntfromname, sv->f_mntfromname,
+	    sizeof(sf->f_mntfromname));
+	(void)strlcpy(sf->f_mntonname, sv->f_mntonname,
+	    sizeof(sf->f_mntonname));
+}
+
+int
+mkfb_statfs(const char *path, struct statfs *buf)
+{
+	struct statvfs sv;
+
+	if (statvfs(path, &sv) == -1)
+		return (-1);
+	fill(buf, &sv);
+	return (0);
+}
+
+int
+mkfb_fstatfs(int fd, struct statfs *buf)
+{
+	struct statvfs sv;
+
+	if (fstatvfs(fd, &sv) == -1)
+		return (-1);
+	fill(buf, &sv);
+	return (0);
+}
+
+int
+mkfb_getfsstat(struct statfs *buf, long bufsize, int mode)
+{
+	struct statvfs *sv;
+	int i, n;
+
+	n = getvfsstat(NULL, 0, ST_NOWAIT);
+	if (n == -1 || buf == NULL)
+		return (n);
+	if ((sv = calloc(n + 1, sizeof(*sv))) == NULL)
+		return (-1);
+	n = getvfsstat(sv, (n + 1) * sizeof(*sv),
+	    mode == MNT_WAIT ? ST_WAIT : ST_NOWAIT);
+	for (i = 0; i < n && i < bufsize / (long)sizeof(*buf); i++)
+		fill(&buf[i], &sv[i]);
+	free(sv);
+	return (n == -1 ? -1 : i);
+}
+
+int
+mkfb_getmntinfo(struct statfs **mntbufp, int mode)
+{
+	static struct statfs *mntbuf;
+	static long bufsize;
+	int n;
+
+	for (;;) {
+		if ((n = mkfb_getfsstat(NULL, 0, mode)) == -1)
+			return (0);
+		if (bufsize < (long)((n + 1) * sizeof(*mntbuf))) {
+			free(mntbuf);
+			bufsize = (n + 1) * sizeof(*mntbuf);
+			if ((mntbuf = malloc(bufsize)) == NULL) {
+				bufsize = 0;
+				return (0);
+			}
+		}
+		if ((n = mkfb_getfsstat(mntbuf, bufsize, mode)) == -1)
+			return (0);
+		if (n * (long)sizeof(*mntbuf) < bufsize)
+			break;
+	}
+	*mntbufp = mntbuf;
+	return (n);
+}
+
+/* File systems whose data is not on this machine. */
+static const char *const remote[] = {
+	"nfs", "smbfs", "coda", "puffs", NULL
+};
+
+/*
+ * The file system types the kernel knows (vfs.generic.fstypes, a list
+ * separated by spaces), as FreeBSD's sysctl vfs.conflist lists them,
+ * with the number of mounts of each type as its reference count.
+ */
+int
+mkfb_vfsconflist(struct xvfsconf *vfc, size_t *lenp)
+{
+	static const int mib[] = { CTL_VFS, VFS_GENERIC, 3 /* fstypes */ };
+	struct statfs *mnt;
+	char *list, *name, *last;
+	size_t len, n = 0, max;
+	int i, nmnt;
+
+	if (sysctl(mib, 3, NULL, &len, NULL, 0) == -1 ||
+	    (list = malloc(len + 1)) == NULL)
+		return (-1);
+	if (sysctl(mib, 3, list, &len, NULL, 0) == -1) {
+		free(list);
+		return (-1);
+	}
+	list[len] = '\0';
+	nmnt = vfc != NULL ? mkfb_getmntinfo(&mnt, MNT_NOWAIT) : 0;
+	max = vfc == NULL ? SIZE_MAX : *lenp / sizeof(*vfc);
+	for (name = strtok_r(list, " ", &last); name != NULL;
+	    name = strtok_r(NULL, " ", &last)) {
+		if (vfc != NULL) {
+			if (n == max)
+				break;
+			memset(&vfc[n], 0, sizeof(vfc[n]));
+			(void)strlcpy(vfc[n].vfc_name, name,
+			    sizeof(vfc[n].vfc_name));
+			vfc[n].vfc_typenum = (int)n + 1;
+			for (i = 0; remote[i] != NULL; i++)
+				if (strcmp(name, remote[i]) == 0)
+					vfc[n].vfc_flags |= VFCF_NETWORK;
+			for (i = 0; i < nmnt; i++)
+				if (strcmp(mnt[i].f_fstypename, name) == 0)
+					vfc[n].vfc_refcount++;
+		}
+		n++;
+	}
+	free(list);
+	*lenp = n * sizeof(*vfc);
+	return (0);
+}
+
+int
+getvfsbyname(const char *name, struct xvfsconf *vfc)
+{
+	struct xvfsconf *list;
+	size_t len, i;
+
+	if (mkfb_vfsconflist(NULL, &len) == -1 ||
+	    (list = malloc(len + sizeof(*list))) == NULL)
+		return (-1);
+	if (mkfb_vfsconflist(list, &len) == -1) {
+		free(list);
+		return (-1);
+	}
+	for (i = 0; i < len / sizeof(*list); i++)
+		if (strcmp(list[i].vfc_name, name) == 0) {
+			*vfc = list[i];
+			free(list);
+			return (0);
+		}
+	free(list);
+	errno = ENOENT;
+	return (-1);
+}
+
+int
+mkfb_fhstat(const struct fhandle *fhp, struct stat *sb)
+{
+	(void)fhp;
+	(void)sb;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+int
+mkfb_getfh(const char *path, fhandle_t *fhp)
+{
+	(void)path;
+	(void)fhp;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+#endif /* __NetBSD__ */
+
+/*
+ * The same on OpenBSD, whose struct statfs has FreeBSD's name and
+ * another layout (see compat/include/openbsd/sys/mount.h).  The host's
+ * statfs(2), getfsstat(2) and vfs.generic.conf are read by
+ * compat/openbsd_native.c, with OpenBSD's own headers.
+ */
+#ifdef __OpenBSD__
+
+#include <sys/types.h>
+#include <sys/stat.h>
+
+#include <errno.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/mount.h>
+
+#include "bsd_native.h"
+
+#undef statfs
+#undef fstatfs
+#undef getfsstat
+#undef getmntinfo
+#undef fhstat
+#undef getfh
+
+static void
+fill(struct statfs *sf, const struct mkfb_bsd_fs *f)
+{
+	memset(sf, 0, sizeof(*sf));
+	sf->f_version = STATFS_VERSION;
+	sf->f_flags = f->flags;
+	sf->f_bsize = f->bsize;
+	sf->f_iosize = f->iosize;
+	sf->f_blocks = f->blocks;
+	sf->f_bfree = f->bfree;
+	sf->f_bavail = f->bavail;
+	sf->f_files = f->files;
+	sf->f_ffree = f->ffree;
+	sf->f_syncwrites = f->syncwrites;
+	sf->f_asyncwrites = f->asyncwrites;
+	sf->f_syncreads = f->syncreads;
+	sf->f_asyncreads = f->asyncreads;
+	sf->f_namemax = f->namemax;
+	sf->f_owner = f->owner;
+	memcpy(&sf->f_fsid, f->fsid, sizeof(sf->f_fsid));
+	(void)strlcpy(sf->f_fstypename, f->fstypename,
+	    sizeof(sf->f_fstypename));
+	(void)strlcpy(sf->f_mntfromname, f->mntfromname,
+	    sizeof(sf->f_mntfromname));
+	(void)strlcpy(sf->f_mntonname, f->mntonname,
+	    sizeof(sf->f_mntonname));
+}
+
+int
+mkfb_statfs(const char *path, struct statfs *buf)
+{
+	struct mkfb_bsd_fs f;
+
+	if (mkfb_bsd_statfs(path, -1, &f) == -1)
+		return (-1);
+	fill(buf, &f);
+	return (0);
+}
+
+int
+mkfb_fstatfs(int fd, struct statfs *buf)
+{
+	struct mkfb_bsd_fs f;
+
+	if (mkfb_bsd_statfs(NULL, fd, &f) == -1)
+		return (-1);
+	fill(buf, &f);
+	return (0);
+}
+
+int
+mkfb_getfsstat(struct statfs *buf, long bufsize, int mode)
+{
+	struct mkfb_bsd_fs *f;
+	int i, n;
+
+	n = mkfb_bsd_getfsstat(NULL, 0, 0);
+	if (n == -1 || buf == NULL)
+		return (n);
+	if ((f = calloc((size_t)n + 1, sizeof(*f))) == NULL)
+		return (-1);
+	n = mkfb_bsd_getfsstat(f, n + 1, mode == MNT_WAIT);
+	for (i = 0; i < n && i < bufsize / (long)sizeof(*buf); i++)
+		fill(&buf[i], &f[i]);
+	free(f);
+	return (n == -1 ? -1 : i);
+}
+
+int
+mkfb_getmntinfo(struct statfs **mntbufp, int mode)
+{
+	static struct statfs *mntbuf;
+	static long bufsize;
+	int n;
+
+	for (;;) {
+		if ((n = mkfb_getfsstat(NULL, 0, mode)) == -1)
+			return (0);
+		if (bufsize < (long)((n + 1) * sizeof(*mntbuf))) {
+			free(mntbuf);
+			bufsize = (n + 1) * sizeof(*mntbuf);
+			if ((mntbuf = malloc(bufsize)) == NULL) {
+				bufsize = 0;
+				return (0);
+			}
+		}
+		if ((n = mkfb_getfsstat(mntbuf, bufsize, mode)) == -1)
+			return (0);
+		if (n * (long)sizeof(*mntbuf) < bufsize)
+			break;
+	}
+	*mntbufp = mntbuf;
+	return (n);
+}
+
+/*
+ * The file system types the kernel knows, as FreeBSD's sysctl
+ * vfs.conflist lists them.
+ */
+int
+mkfb_vfsconflist(struct xvfsconf *vfc, size_t *lenp)
+{
+	char name[MFSNAMELEN];
+	size_t n = 0, max;
+	int i, r, refcount, network;
+
+	max = vfc == NULL ? SIZE_MAX : *lenp / sizeof(*vfc);
+	for (i = 0; n < max; i++) {
+		refcount = network = 0;
+		if ((r = mkfb_bsd_vfsconf(i, name, sizeof(name), &refcount,
+		    &network)) == -1)
+			return (-1);
+		if (r == 0)
+			break;
+		if (name[0] == '\0')
+			continue;
+		if (vfc != NULL) {
+			memset(&vfc[n], 0, sizeof(vfc[n]));
+			(void)strlcpy(vfc[n].vfc_name, name,
+			    sizeof(vfc[n].vfc_name));
+			vfc[n].vfc_typenum = i;
+			vfc[n].vfc_refcount = refcount;
+			if (network)
+				vfc[n].vfc_flags |= VFCF_NETWORK;
+		}
+		n++;
+	}
+	*lenp = n * sizeof(*vfc);
+	return (0);
+}
+
+int
+getvfsbyname(const char *name, struct xvfsconf *vfc)
+{
+	struct xvfsconf *list;
+	size_t len, i;
+
+	if (mkfb_vfsconflist(NULL, &len) == -1 ||
+	    (list = malloc(len + sizeof(*list))) == NULL)
+		return (-1);
+	if (mkfb_vfsconflist(list, &len) == -1) {
+		free(list);
+		return (-1);
+	}
+	for (i = 0; i < len / sizeof(*list); i++)
+		if (strcmp(list[i].vfc_name, name) == 0) {
+			*vfc = list[i];
+			free(list);
+			return (0);
+		}
+	free(list);
+	errno = ENOENT;
+	return (-1);
+}
+
+int
+mkfb_fhstat(const struct fhandle *fhp, struct stat *sb)
+{
+	(void)fhp;
+	(void)sb;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+int
+mkfb_getfh(const char *path, fhandle_t *fhp)
+{
+	(void)path;
+	(void)fhp;
+	errno = EOPNOTSUPP;
+	return (-1);
+}
+
+#endif /* __OpenBSD__ */

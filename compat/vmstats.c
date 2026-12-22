@@ -53,6 +53,11 @@
 #include <string.h>
 #include <unistd.h>
 
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+#include <sys/user.h>
+
+#include "bsd_native.h"
+#endif
 #ifdef __APPLE__
 #include <mach/mach.h>
 #include <mach/mach_host.h>
@@ -329,7 +334,13 @@ vmcounts(struct vmcounts *c)
 	return (0);
 }
 
-/* The process started last: macOS's process IDs wrap around. */
+#endif /* __APPLE__ */
+
+#if defined(__APPLE__) || defined(__NetBSD__) || defined(__OpenBSD__)
+/*
+ * The process started last: macOS's process IDs wrap around, and
+ * NetBSD's and OpenBSD's are random.
+ */
 static int
 lastpid(void)
 {
@@ -350,7 +361,9 @@ lastpid(void)
 	free(kp);
 	return (pid);
 }
+#endif
 
+#ifdef __APPLE__
 int
 mkfb_swapinfo(u_int *total, u_int *used, int *ndev)
 {
@@ -368,6 +381,58 @@ mkfb_swapinfo(u_int *total, u_int *used, int *ndev)
 	return (0);
 }
 #endif /* __APPLE__ */
+
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+static int
+cptimes(long *times, int ncpu, int total)
+{
+	return (mkfb_bsd_cptime(times, ncpu, total));
+}
+
+static int
+vmcounts(struct vmcounts *c)
+{
+	struct mkfb_bsd_vm v;
+
+	if (mkfb_bsd_vm(&v) == -1)
+		return (-1);
+	memset(c, 0, sizeof(*c));
+	c->active = (u_int)v.active;
+	c->inactive = (u_int)v.inactive;
+	c->wire = (u_int)v.wired;
+	c->free = (u_int)v.free;
+	c->swapin = v.pgswapin;
+	c->swapout = v.pgswapout;
+	return (0);
+}
+
+static int
+loadavg(struct loadavg *la)
+{
+	uint32_t ld[3];
+	long fscale;
+
+	if (mkfb_bsd_loadavg(ld, &fscale) == -1)
+		return (-1);
+	la->ldavg[0] = ld[0];
+	la->ldavg[1] = ld[1];
+	la->ldavg[2] = ld[2];
+	la->fscale = fscale;
+	return (0);
+}
+
+int
+mkfb_swapinfo(u_int *total, u_int *used, int *ndev)
+{
+	uint64_t t, u;
+
+	if (mkfb_bsd_swap(&t, &u, ndev) == -1)
+		return (-1);
+	*total = (u_int)t;
+	*used = (u_int)u;
+	return (0);
+}
+#endif /* __NetBSD__ || __OpenBSD__ */
 
 /*
  * mkfb_sysctl_vmname: answer the names above.  Returns 1 with the
@@ -438,7 +503,7 @@ mkfb_sysctl_vmname(const char *name, void *oldp, size_t *oldlenp, int *rv)
 				return (0);
 			*rv = answer(&ui, sizeof(ui), oldp, oldlenp);
 		}
-#ifdef __linux__
+#if defined(__linux__) || defined(__NetBSD__) || defined(__OpenBSD__)
 	} else if (strcmp(name, "vm.loadavg") == 0) {
 		struct loadavg la;
 

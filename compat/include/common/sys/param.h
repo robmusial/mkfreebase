@@ -34,6 +34,14 @@
 #ifndef _MKFB_SYS_PARAM_H_
 #define	_MKFB_SYS_PARAM_H_
 
+/*
+ * FreeBSD's <sys/param.h> includes <sys/limits.h> outside the kernel,
+ * so the programs find CHAR_MAX and the rest without <limits.h>.
+ */
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+#include <limits.h>
+#endif
+
 /* The kernel's fixed-point scale (load averages, ps(1)'s %cpu). */
 #ifndef FSHIFT
 #define	FSHIFT		11

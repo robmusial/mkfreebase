@@ -1,0 +1,25 @@
+mkfreebase patch for FreeBSD 15.2-RELEASE: bin/date/date.c
+Same license as the file it changes.
+
+strftime_ns(), which expands date's %N, learns the length of the
+format it builds from asprintf(3)'s %n conversion.  OpenBSD's printf(3)
+family aborts the program on %n, so every %N killed date there.  The
+length is computed from the result instead: the new format is the
+prefix and the digits, which %n counted, followed by the suffix.
+
+--- a/bin/date/date.c
++++ b/bin/date/date.c
+@@ -450,10 +450,11 @@
+ 			 * the suffix (i.e., the part of the old format
+ 			 * from the next token to the end).
+ 			 */
+-			asprintf(&newformat, "%.*s%.*ld%.*d%n%s", prefixlen,
+-			    prefix, width, number, zeroes, 0, &len, suffix);
++			asprintf(&newformat, "%.*s%.*ld%.*d%s", prefixlen,
++			    prefix, width, number, zeroes, 0, suffix);
+ 			if (newformat == NULL)
+ 				err(1, "asprintf");
++			len = (int)(strlen(newformat) - strlen(suffix));
+ 			free(oldformat);
+ 			tok = newformat + len - 1;
+ 			seen_percent = false;

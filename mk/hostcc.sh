@@ -41,5 +41,6 @@ done
 
 case $(uname -s) in
 Darwin)	exec "$@" -L"$MKFB_STAGE/usr/lib" -lmkfb -legacy -lresolv -liconv ;;
-*)	exec "$@" -L"$MKFB_STAGE/usr/lib" -lmkfb -legacy -lresolv -pthread ;;
+Linux)	exec "$@" -L"$MKFB_STAGE/usr/lib" -lmkfb -legacy -lresolv -pthread ;;
+*)	exec "$@" -L"$MKFB_STAGE/usr/lib" -lmkfb -legacy -lmkfb -pthread ;;
 esac

@@ -46,6 +46,14 @@ int	strverscmp(const char *, const char *);
 void	*memrchr(const void *, int, size_t);
 #endif
 
+/* FreeBSD declares strmode(3) here, NetBSD in <unistd.h>. */
+#ifdef __NetBSD__
+#include <sys/types.h>
+__BEGIN_DECLS
+void	strmode(mode_t, char *);
+__END_DECLS
+#endif
+
 /*
  * strerror(3) and strerror_r(3) with FreeBSD's messages
  * (compat/strerror.c); strerror_r(3) is the POSIX one, returning int,

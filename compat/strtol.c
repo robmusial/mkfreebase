@@ -26,12 +26,13 @@
  */
 
 /*
- * FreeBSD's strtol(3) family on the GNU C library: errno is EINVAL
- * when no number was converted (lib/libc/stdlib/strtol.c, "noconv"),
- * which glibc reports only through the end pointer.  macOS's functions
- * set EINVAL as FreeBSD's do.
+ * FreeBSD's strtol(3) family on the GNU C library, NetBSD and OpenBSD:
+ * errno is EINVAL when no number was converted
+ * (lib/libc/stdlib/strtol.c, "noconv"), which their functions report
+ * only through the end pointer.  macOS's functions set EINVAL as
+ * FreeBSD's do.
  */
-#ifdef __linux__
+#if defined(__linux__) || defined(__NetBSD__) || defined(__OpenBSD__)
 
 #include <errno.h>
 #include <inttypes.h>
@@ -66,4 +67,4 @@ MKFB_STRTO(strtoull, unsigned long long)
 MKFB_STRTO(strtoimax, intmax_t)
 MKFB_STRTO(strtoumax, uintmax_t)
 
-#endif /* __linux__ */
+#endif /* __linux__ || __NetBSD__ || __OpenBSD__ */

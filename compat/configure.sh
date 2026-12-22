@@ -47,7 +47,7 @@ log=$out.log
 # C translation unit; libs are linked after it.
 check()
 {
-	local name=$1 type=$2 code=$3 libs=${4:-} flags
+	local name="$1" type="$2" code="$3" libs="${4:-}" flags
 	printf '%s\n' "$code" > "$tmp/t.c"
 	if [ "$type" = link ]; then
 		flags="-o $tmp/t"

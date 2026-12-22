@@ -26,47 +26,7 @@
  */
 
 /*
- * mkfreebase: FreeBSD's cpuset_getaffinity(2) on macOS, which has no
- * CPU affinity: every process may run on every CPU that is online.
+ * mkfreebase: FreeBSD's <sys/cpuset.h> on macOS
+ * (compat/include/common/sys/mkfb_cpuset.h).
  */
-#ifndef _MKFB_SYS_CPUSET_H_
-#define	_MKFB_SYS_CPUSET_H_
-
-#include <sys/types.h>
-#include <strings.h>
-
-#define	CPU_SETSIZE	256
-#define	_MKFB_CPU_BITS	(sizeof(unsigned long) * 8)
-
-typedef struct {
-	unsigned long	__bits[CPU_SETSIZE / (sizeof(unsigned long) * 8)];
-} cpuset_t;
-typedef int		cpulevel_t;
-typedef int		cpuwhich_t;
-typedef int		cpusetid_t;
-
-#define	CPU_ZERO(p)	bzero((p), sizeof(*(p)))
-#define	CPU_SET(n, p)	((p)->__bits[(n) / _MKFB_CPU_BITS] |=		\
-			    1UL << ((n) % _MKFB_CPU_BITS))
-#define	CPU_CLR(n, p)	((p)->__bits[(n) / _MKFB_CPU_BITS] &=		\
-			    ~(1UL << ((n) % _MKFB_CPU_BITS)))
-#define	CPU_ISSET(n, p)	(((p)->__bits[(n) / _MKFB_CPU_BITS] &		\
-			    (1UL << ((n) % _MKFB_CPU_BITS))) != 0)
-#define	CPU_COUNT(p)	mkfb_cpu_count(p)
-
-#define	CPU_LEVEL_ROOT		1
-#define	CPU_LEVEL_CPUSET	2
-#define	CPU_LEVEL_WHICH		3
-
-#define	CPU_WHICH_TID		1
-#define	CPU_WHICH_PID		2
-
-#define	CPU_WHICH_CPUSET	3
-
-int	cpuset(cpusetid_t *);
-int	cpuset_getaffinity(cpulevel_t, cpuwhich_t, id_t, size_t, cpuset_t *);
-int	cpuset_setaffinity(cpulevel_t, cpuwhich_t, id_t, size_t,
-	    const cpuset_t *);
-int	mkfb_cpu_count(const cpuset_t *);
-
-#endif /* !_MKFB_SYS_CPUSET_H_ */
+#include <sys/mkfb_cpuset.h>

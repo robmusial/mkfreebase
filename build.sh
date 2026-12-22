@@ -126,13 +126,19 @@ x86_64-linux-gnu	linux-amd64	Linux	amd64	amd64
 aarch64-linux-gnu	linux-arm64	Linux	arm64	aarch64
 aarch64-apple-darwin	darwin-arm64,macos-arm64	Darwin	arm64	aarch64
 x86_64-apple-darwin	darwin-amd64,macos-amd64	Darwin	amd64	amd64
+x86_64-unknown-freebsd	freebsd-amd64	FreeBSD	amd64	amd64
+aarch64-unknown-freebsd	freebsd-arm64	FreeBSD	arm64	aarch64
+x86_64-unknown-netbsd	netbsd-amd64	NetBSD	amd64	amd64
+aarch64-unknown-netbsd	netbsd-arm64	NetBSD	arm64	aarch64
+x86_64-unknown-openbsd	openbsd-amd64	OpenBSD	amd64	amd64
+aarch64-unknown-openbsd	openbsd-arm64	OpenBSD	arm64	aarch64
 TARGETS
 }
 
 # find_target name: print the table line for a triple or an alias.
 find_target()
 {
-	local name=$1
+	local name="$1"
 	targets | awk -F '\t' -v n="$name" '
 	    { split($2, a, ","); for (i in a) if (a[i] == n) { print; exit } }
 	    $1 == n { print; exit }'
@@ -143,6 +149,8 @@ host_target()
 	local os m
 	os=$(uname -s)
 	m=$(uname -m)
+	# NetBSD's uname -m is the port (evbarm), -p the CPU (aarch64).
+	[ "$m" != evbarm ] || m=$(uname -p)
 	case $m in
 	x86_64|amd64)	m=amd64 ;;
 	aarch64|arm64)	m=arm64 ;;
@@ -353,7 +361,7 @@ write_wrapper()
 # mk dir [args]: run the wrapper in a directory of FreeBSD's tree.
 mk()
 {
-	local d=$1
+	local d="$1"
 	shift
 	(cd "$src/$d" && run "$wrapper" "$@") || die "$d: $* failed"
 }
@@ -361,7 +369,7 @@ mk()
 # 1. tools: bmake from FreeBSD's contrib/bmake, then FreeBSD's install.
 bootstrap_bmake()
 {
-	local bsrc=$src/contrib/bmake bdir=$tooldir/bmake-build args want have
+	local bsrc="$src/contrib/bmake" bdir="$tooldir/bmake-build" args want have
 	want=$(sh -c '. "$0/VERSION"; echo $_MAKE_VERSION' "$bsrc")
 	args="--with-default-sys-path=$top/mk:$src/share/mk"
 	args="$args --with-machine=$machine --with-machine_arch=$machine_arch"
@@ -441,7 +449,7 @@ host_build()
 # them, and the headers they needed, up to date.
 cross_helpers()
 {
-	local d=$1 hw=$objdir/tools/bin/bmake-helpers
+	local d="$1" hw="$objdir/tools/bin/bmake-helpers"
 	[ -n "$cross" ] || return 0
 	grep -q '^build-tools:' "$src/$d/Makefile" 2>/dev/null || return 0
 	if [ ! -x "$hw" ]; then
@@ -619,9 +627,9 @@ op_stage_base()
 	done
 	# FreeBSD's BSM audit headers (include/Makefile installs sys/bsm
 	# as /usr/include/bsm), for FreeBSD's libbsm (OpenSSH's sshd).
-	# macOS has them; on Linux compat/include/linux/bsm/audit.h
-	# stands in for audit.h.
-	if [ "$tos" = Linux ]; then
+	# macOS has them; on Linux, NetBSD and OpenBSD
+	# compat/include/common/bsm/mkfb_audit.h stands in for audit.h.
+	if [ "$tos" = Linux ] || [ "$tos" = NetBSD ] || [ "$tos" = OpenBSD ]; then
 		for f in "$src"/sys/bsm/*.h; do
 			case ${f##*/} in
 			audit.h)	continue ;;
@@ -691,6 +699,11 @@ op_stage_base()
 			need_libs="$need_libs lib${l%:*}"
 		fi
 	done
+	# FreeBSD's libcrypt on OpenBSD, whose crypt(3) has bcrypt only:
+	# FreeBSD's programs get DES and the other formats FreeBSD has.
+	if [ "$tos" = OpenBSD ] && [ ! -f "$stage/usr/lib/libcrypt.a" ]; then
+		need_libs="$need_libs libcrypt"
+	fi
 	note "stage: the compatibility library (libmkfb)"
 	# compat/ is outside the FreeBSD tree, so FreeBSD's share/mk does
 	# not give it an object directory of its own; name one.
@@ -721,7 +734,7 @@ op_stage_base()
 # .PATH (usr.bin/tftp builds libexec/tftpd's sources).
 patch_source()
 {
-	local d=$1 f=$2 p
+	local d="$1" f="$2" p
 	if [ -f "$src/$d/$f" ]; then
 		echo "$src/$d/$f"
 		return 0
@@ -740,7 +753,7 @@ patch_source()
 
 apply_patches()
 {
-	local d=$1 p f obj orig rp hdr= hdirs= s
+	local d="$1" p f obj orig rp hdr= hdirs= s
 	[ -d "$top/patches/$d" ] || return 0
 	# A directory that builds its subdirectories (usr.sbin/cron,
 	# usr.sbin/lpr) has their patches in patches/dir/subdir.
@@ -832,7 +845,7 @@ op_check_patches()
 # own build leaves it out without the option.
 group_dirs()
 {
-	local f=$top/groups/$1 d opt
+	local f="$top/groups/$1" d opt
 	[ -f "$f" ] || die "unknown group: $1 (see list-groups)"
 	sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f" |
 	while read -r d opt; do
@@ -866,7 +879,7 @@ static_libs()
 # Fails when a directory did not build.
 op_build()
 {
-	local g=$1 d libs progs logdir
+	local g="$1" d libs progs logdir
 	op_tools
 	logdir=$objdir/logs/$g
 	run mkdir -p "$logdir"
@@ -931,7 +944,7 @@ op_build()
 
 op_install()
 {
-	local g=$1 d dest results
+	local g="$1" d dest results
 	dest=$destdir$root
 	[ "$root" != / ] || [ -n "$destdir" ] || [ "$(id -u)" = 0 ] ||
 	    die "installing to / needs root"
@@ -998,7 +1011,7 @@ op_install()
 # left alone.
 script_shells()
 {
-	local dest=$1 f l sh
+	local dest="$1" f l sh
 	[ "$root" != / ] && [ -x "$dest/bin/sh" ] || return 0
 	[ -z "$dryrun" ] || return 0
 	sh=${root%/}/bin/sh
@@ -1028,7 +1041,7 @@ script_shells()
 # (a staging directory for packagers) op_install installs them all.
 install_configs()
 {
-	local g=$1 dest=$2 results=$3 cstage d f
+	local g="$1" dest="$2" results="$3" cstage d f
 	cstage=$objdir/confstage/$g
 	run rm -rf "$cstage"
 	# The directories of FreeBSD's "make distribution", which some
@@ -1058,7 +1071,7 @@ install_configs()
 # considered.
 op_tests()
 {
-	local g=$1 d testroot logdir results log perl
+	local g="$1" d testroot logdir results log perl
 	op_tools
 	# The interpreter of FreeBSD's Perl tests (pax's): FreeBSD's
 	# share/mk names the ports' /usr/local/bin/perl; the host's.
@@ -1134,7 +1147,7 @@ op_tests()
 # test case failed.
 op_test()
 {
-	local g=$1 testroot logdir d golden rv=0
+	local g="$1" testroot logdir d golden rv=0
 	if [ -n "$cross" ]; then
 		echo "build.sh: the tests of a cross build run on $target" >&2
 		return 1
@@ -1184,7 +1197,7 @@ op_test()
 # notice a program does not need is harmless, missing one is not.
 op_notices()
 {
-	local g=$1 d dirs
+	local g="$1" d dirs
 	[ -f "$objdir/logs/$g/results" ] ||
 	    die "group $g is not built (build.sh build=$g)"
 	dirs="$makeobj/compat"
@@ -1225,7 +1238,7 @@ release_version()
 # each target host; the manifest is the union.
 op_manifest()
 {
-	local g=$1 d dirs m
+	local g="$1" d dirs m
 	[ -f "$objdir/logs/$g/tests-results" ] ||
 	    die "group $g and its tests are not built (build.sh build=$g tests=$g)"
 	dirs="tools/build lib/libmd usr.bin/xinstall lib/libnetbsd"

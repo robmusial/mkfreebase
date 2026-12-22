@@ -66,6 +66,85 @@ char	*fdevname_r(int, char *, int);
 
 
 /*
+ * The mkstemp(3) family of the GNU C library and OpenBSD fails with
+ * EINVAL unless the template ends in six X's; FreeBSD's takes any
+ * number, none included, as mktemp(1) relies on.  libmkfb has
+ * FreeBSD's functions (lib/libc/stdio/mktemp.c) under these names,
+ * with mkostempsat(3), which the host lacks.
+ */
+#if defined(__linux__) || defined(__OpenBSD__)
+__BEGIN_DECLS
+char	*mkfb_mkdtemp(char *);
+int	mkfb_mkostemp(char *, int);
+int	mkfb_mkostemps(char *, int, int);
+int	mkfb_mkostempsat(int, char *, int, int);
+int	mkfb_mkstemp(char *);
+int	mkfb_mkstemps(char *, int);
+char	*mkfb_mktemp(char *);
+__END_DECLS
+
+#undef	mkdtemp
+#undef	mkostemp
+#undef	mkostemps
+#undef	mkstemp
+#undef	mkstemps
+#undef	mktemp
+#define	mkdtemp		mkfb_mkdtemp
+#define	mkostemp	mkfb_mkostemp
+#define	mkostemps	mkfb_mkostemps
+#define	mkostempsat	mkfb_mkostempsat
+#define	mkstemp		mkfb_mkstemp
+#define	mkstemps	mkfb_mkstemps
+#define	mktemp		mkfb_mktemp
+#endif
+
+/*
+ * realpath(3) on OpenBSD is FreeBSD's, which leaves the path that
+ * failed in the caller's buffer (compat/mkfb_realpath.c); musl's is in
+ * compat/include/linux/stdlib.h.
+ */
+#if defined(__OpenBSD__) && !defined(__cplusplus)
+__BEGIN_DECLS
+char	*mkfb_realpath(const char * __restrict, char * __restrict);
+__END_DECLS
+#undef	realpath
+#define	realpath	mkfb_realpath
+#endif
+
+/*
+ * FreeBSD's strtol(3) family sets errno to EINVAL when the string has
+ * no number; the GNU C library's, NetBSD's and OpenBSD's leave errno
+ * alone.  FreeBSD's programs test errno after the call (stdbuf's
+ * library, for one, and every "errno = 0; strtol(); if (errno != 0)"),
+ * so the functions are wrapped (compat/strtol.c).  C only: the C++
+ * headers name the functions themselves.
+ */
+#if (defined(__linux__) || defined(__NetBSD__) || defined(__OpenBSD__)) && \
+    !defined(__cplusplus)
+__BEGIN_DECLS
+long	mkfb_strtol(const char *, char **, int);
+long long
+	mkfb_strtoll(const char *, char **, int);
+unsigned long
+	mkfb_strtoul(const char *, char **, int);
+unsigned long long
+	mkfb_strtoull(const char *, char **, int);
+__END_DECLS
+#undef	strtol
+#undef	strtoll
+#undef	strtoq
+#undef	strtoul
+#undef	strtoull
+#undef	strtouq
+#define	strtol		mkfb_strtol
+#define	strtoll		mkfb_strtoll
+#define	strtoq		mkfb_strtoll
+#define	strtoul		mkfb_strtoul
+#define	strtoull	mkfb_strtoull
+#define	strtouq		mkfb_strtoull
+#endif
+
+/*
  * FreeBSD's qsort(3) on every host (compat/qsort.c).  qsort is not
  * stable: elements that compare equal come out in an order that
  * depends on the algorithm, and programs print that order (rcorder(8)

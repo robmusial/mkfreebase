@@ -177,7 +177,7 @@ keep()
 # gets, with home as its home and temporary directory.
 runenv()
 {
-	local h=$1
+	local h="$1"
 	shift
 	env -i HOME="$h" TMPDIR="$h" PATH="$tpath" TZ=UTC \
 	    USER="$(id -un)" LOGNAME="$(id -un)" SHELL="$fsh" \
@@ -188,11 +188,18 @@ runenv()
 	    "$@"
 }
 
+# is_script file: whether file begins with "#!".  dd(1), as OpenBSD's
+# head(1) has no -c.
+is_script()
+{
+	[ "$(dd if="$1" bs=2 count=1 2> /dev/null)" = '#!' ]
+}
+
 # list_atf program: print "case<TAB>requirements" for each test case.
 list_atf()
 {
-	local prog=$1
-	if head -c 2 "$prog" | grep -q '#!'; then
+	local prog="$1"
+	if is_script "$prog"; then
 		runenv "$work" "$atfsh" "$prog" -l
 	else
 		runenv "$work" "$prog" -l
@@ -207,7 +214,7 @@ list_atf()
 # run_atf dir program: run every test case of an ATF test program.
 run_atf()
 {
-	local d=$1 p=$2 prog srcdir id req w res reason t p2 missing
+	local d="$1" p="$2" prog srcdir id req w res reason t p2 missing
 	srcdir=$testroot/usr/tests/$d
 	prog=$srcdir/$p
 	list_atf "$prog" > "$work/cases" 2> "$work/list.err" || true
@@ -243,7 +250,7 @@ run_atf()
 		w=$work/run
 		scrub "$w"
 		mkdir -p "$w"
-		if head -c 2 "$prog" | grep -q '#!'; then
+		if is_script "$prog"; then
 			(cd "$w" && runenv "$w" "$tmo" -s KILL "$t" \
 			    "$fsh" -c "$reap" "$w/.status" "$atfsh" \
 			    "$prog" -r "$w/.result" -s "$srcdir" $atfvars "$id" \
@@ -259,7 +266,9 @@ run_atf()
 			reason=${res#*: }
 			[ "$reason" = "$res" ] && reason=
 			res=${res%%:*}
-			res=${res%%(*}
+			# The parenthesis is escaped: OpenBSD's sh (ksh)
+			# rejects an unescaped one inside ${...}.
+			res=${res%%\(*}
 		else
 			res=broken
 			reason="no result; $(tail -1 "$w/.stderr" | cut -c1-200)"
@@ -270,7 +279,7 @@ run_atf()
 		result "$d" "$p" "$id" "$res" "$(echo "$reason" | tr '\t\n' '  ')"
 		keep "$w" "$d" "$p" "$id" "$res"
 		# Cleanup, as Kyua runs it after each case.
-		if head -c 2 "$prog" | grep -q '#!'; then
+		if is_script "$prog"; then
 			(cd "$w" && runenv "$w" "$tmo" -s KILL 60 "$atfsh" \
 			    "$prog" -s "$srcdir" "$id:cleanup" \
 			    > /dev/null 2>&1 < /dev/null)
@@ -291,7 +300,7 @@ script()
 # run_tap dir program
 run_tap()
 {
-	local d=$1 p=$2 srcdir w n ok
+	local d="$1" p="$2" srcdir w n ok
 	srcdir=$testroot/usr/tests/$d
 	w=$work/run
 	scrub "$w"
@@ -337,7 +346,7 @@ run_tap()
 # run_plain dir program
 run_plain()
 {
-	local d=$1 p=$2 srcdir w s
+	local d="$1" p="$2" srcdir w s
 	srcdir=$testroot/usr/tests/$d
 	w=$work/run
 	scrub "$w"
@@ -361,7 +370,7 @@ run_plain()
 # subshells, so the recursion keeps its own $d.
 run_dir()
 {
-	local d=$1 k
+	local d="$1" k
 	k=$testroot/usr/tests/$d/Kyuafile
 	if [ ! -f "$k" ]; then
 		result "$d" "-" "-" broken "no Kyuafile"

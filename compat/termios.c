@@ -26,10 +26,11 @@
  */
 
 /*
- * tcgetattr(3) and tcsetattr(3) on Linux with FreeBSD's two hardware
- * flow control flags (see compat/include/linux/termios.h).
+ * tcgetattr(3) and tcsetattr(3) on Linux, NetBSD and OpenBSD with
+ * FreeBSD's two hardware flow control flags (see the <termios.h> of
+ * each in compat/include).
  */
-#ifdef __linux__
+#if defined(__linux__) || defined(__NetBSD__) || defined(__OpenBSD__)
 
 #include <termios.h>
 
@@ -59,7 +60,7 @@ mkfb_tcsetattr(int fd, int action, const struct termios *t)
 	return (tcsetattr(fd, action, &lt));
 }
 
-#endif /* __linux__ */
+#endif /* __linux__ || __NetBSD__ || __OpenBSD__ */
 
 /* FreeBSD's tcsetsid(3), as lib/libc/gen/termios.c has it. */
 #include <mkfb_config.h>

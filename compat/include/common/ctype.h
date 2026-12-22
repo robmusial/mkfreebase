@@ -40,4 +40,20 @@
 #define	isnumber(c)	isdigit(c)
 #endif
 
+/* FreeBSD's digittoint(3): the value of a hexadecimal digit, else 0. */
+#if (defined(__NetBSD__) || defined(__OpenBSD__)) && !defined(digittoint)
+static __inline int
+digittoint(int c)
+{
+
+	if (c >= '0' && c <= '9')
+		return (c - '0');
+	if (c >= 'a' && c <= 'f')
+		return (c - 'a' + 10);
+	if (c >= 'A' && c <= 'F')
+		return (c - 'A' + 10);
+	return (0);
+}
+#endif
+
 #endif /* !_MKFB_CTYPE_H_ */

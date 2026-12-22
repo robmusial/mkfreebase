@@ -41,9 +41,9 @@
 
 /*
  * FreeBSD's load averages (the vm.loadavg sysctl), which macOS has in
- * <sys/sysctl.h>.
+ * <sys/sysctl.h>, and NetBSD and OpenBSD in <sys/resource.h>.
  */
-#ifndef __APPLE__
+#if !defined(__APPLE__) && !defined(__NetBSD__) && !defined(__OpenBSD__)
 struct loadavg {
 	uint32_t	ldavg[3];
 	long		fscale;

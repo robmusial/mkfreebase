@@ -49,6 +49,8 @@ __END_DECLS
 #include <sys/types.h>
 #include <mkfb_config.h>
 
+__BEGIN_DECLS
+
 #ifndef MKFB_HAVE_LPATHCONF
 long	lpathconf(const char *, int);
 #endif
@@ -56,8 +58,9 @@ long	lpathconf(const char *, int);
 int	getosreldate(void);
 #endif
 /*
- * FreeBSD's setproctitle(3), which neither host has: a no-op
- * (compat/setproctitle.c).  fetch(1) shows its progress in the title.
+ * FreeBSD's setproctitle(3), which Linux and macOS lack: a no-op
+ * there (compat/setproctitle.c); NetBSD and OpenBSD have it.  fetch(1)
+ * shows its progress in the title.
  */
 void	setproctitle(const char *, ...);
 int	crypt_set_format(const char *);
@@ -104,5 +107,7 @@ int	undelete(const char *);
 #endif
 /* funlinkat(2), which pidfile(3) calls (compat/funlinkat.c). */
 int	funlinkat(int, const char *, int, int);
+
+__END_DECLS
 
 #endif /* !_MKFB_UNISTD_H_ */

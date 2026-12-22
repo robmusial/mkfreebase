@@ -27,7 +27,7 @@
 
 /*
  * FreeBSD's acl(3) functions that the host lacks (see
- * compat/include/linux/sys/acl.h and compat/include/darwin/sys/acl.h).
+ * compat/include/common/sys/mkfb_acl.h and compat/include/darwin/sys/acl.h).
  */
 #include <sys/types.h>
 
@@ -44,7 +44,7 @@ acl_is_trivial_np(const acl_t acl, int *trivial)
 	return (0);
 }
 
-#ifdef __linux__
+#if defined(__linux__) || defined(__OpenBSD__)
 static void *
 notsup(void)
 {
@@ -138,4 +138,4 @@ acl_to_text_np(acl_t acl, ssize_t *len, int flags)
 	(void)flags;
 	return (notsup());
 }
-#endif /* __linux__ */
+#endif /* __linux__ || __OpenBSD__ */

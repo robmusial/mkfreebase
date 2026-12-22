@@ -25,16 +25,5 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * mkfreebase: FreeBSD's <bsm/audit.h>, for programs built with
- * USE_BSM_AUDIT.  Linux has no BSM audit; compat/audit.c gives the
- * calls FreeBSD's kernel gives without "options AUDIT".
- */
-#ifndef _MKFB_BSM_AUDIT_H_
-#define	_MKFB_BSM_AUDIT_H_
-
-#include <sys/types.h>
-
-#include "../../../../upstream/freebsd/sys/bsm/audit.h"
-
-#endif /* !_MKFB_BSM_AUDIT_H_ */
+/* mkfreebase: FreeBSD's <bsm/audit.h> (compat/include/common/bsm). */
+#include <bsm/mkfb_audit.h>

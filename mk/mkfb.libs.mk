@@ -39,6 +39,10 @@
 # Host libraries.
 _MKFB_HOSTLIBS=	bz2 crypt crypto lzma m magic ncursesw pam pthread \
 		termcapw tinfow z zstd
+# FreeBSD's own libraries that the other hosts emulate or do without.
+.if ${.MAKE.OS} == "FreeBSD"
+_MKFB_HOSTLIBS+=	bsdxml geom ipsec jail kvm util
+.endif
 # libedit: the host's, unless build.sh built FreeBSD's into the stage
 # because the host has none.
 .if !exists(${MKFB_STAGE}/usr/lib/libedit.a)
@@ -62,6 +66,18 @@ LDADD_termcapw=	-lncurses
 LDADD_tinfow=	-lncurses
 LDADD_ncursesw=	-lncurses
 LDADD_crypt=
+.elif ${.MAKE.OS} == "NetBSD"
+# NetBSD's own curses and terminfo libraries, not ncurses.
+LDADD_termcapw=	-lterminfo
+LDADD_tinfow=	-lterminfo
+LDADD_ncursesw=	-lcurses -lterminfo
+.elif ${.MAKE.OS} == "OpenBSD"
+# OpenBSD's curses is ncurses.  Its crypt(3), in the C library, has
+# bcrypt only; FreeBSD's libcrypt is in the stage (build.sh).
+LDADD_termcapw=	-lcurses
+LDADD_tinfow=	-lcurses
+LDADD_ncursesw=	-lcurses
+LDADD_crypt=	-lcrypt -lmd
 .endif
 # FreeBSD's libedit in the stage is static and needs the terminal
 # library that FreeBSD's libedit links with.
@@ -118,27 +134,20 @@ LDADD_archive=	-larchive ${LDADD_z} ${LDADD_bz2} ${LDADD_lzma} ${LDADD_zstd}
 LDADD_archive+=	-lcrypto
 .endif
 LDADD_archive+=	-lmd
+# On FreeBSD it is built with FreeBSD's own configuration, which reads
+# XAR archives with the host's libbsdxml.
+.if ${.MAKE.OS} == "FreeBSD"
+LDADD_archive+=	${LDADD_bsdxml}
 .endif
+.endif
+.if ${.MAKE.OS} != "FreeBSD"
 DPADD_bsdxml=
 LDADD_bsdxml=
+.endif
 # FreeBSD's libldns (host, drill) is static and uses OpenSSL.
 .if exists(${MKFB_STAGE}/usr/lib/libprivateldns.a)
 LDADD_ldns=	-lprivateldns -lssl -lcrypto
 .endif
-# FreeBSD's libgeom reads the configuration of the kernel's GEOM layer,
-# which the hosts do not have; it is not built.  fstyp, built without
-# ZFS, names it and calls none of it.  A program that calls it fails to
-# link.
-DPADD_geom=
-LDADD_geom=
-# libkvm and libjail: the part of each that programs use off FreeBSD
-# is in libmkfb (compat/kvm.c, compat/kinfo_proc.c, compat/jail.c),
-# which every program links.  libkvm reads processes from the host
-# (/proc on Linux, sysctl on macOS); there are no jails.
-DPADD_kvm=
-LDADD_kvm=
-DPADD_jail=
-LDADD_jail=
 # FreeBSD's libssh (OpenSSH) is static: the programs link the libraries
 # it uses, and on Linux libresolv, which has __b64_ntop and __b64_pton.
 .if exists(${MKFB_STAGE}/usr/lib/libprivatessh.a)
@@ -154,10 +163,31 @@ LDADD_ssh+=	-lresolv
 .if defined(WITHOUT_PAM)
 LDADD_pam=
 .endif
+# On FreeBSD, the host's own libgeom, libkvm, libjail, libutil and
+# libipsec are linked, as FreeBSD's defaults (src.libnames.mk) have it.
+.if ${.MAKE.OS} != "FreeBSD"
+# FreeBSD's libgeom reads the configuration of the kernel's GEOM layer,
+# which the hosts do not have; it is not built.  fstyp, built without
+# ZFS, names it and calls none of it.  A program that calls it fails to
+# link.
+DPADD_geom=
+LDADD_geom=
+# libkvm and libjail: the part of each that programs use off FreeBSD
+# is in libmkfb (compat/kvm.c, compat/kinfo_proc.c, compat/jail.c),
+# which every program links.  libkvm reads processes from the host
+# (/proc on Linux, sysctl on macOS); there are no jails.
+DPADD_kvm=
+LDADD_kvm=
+DPADD_jail=
+LDADD_jail=
 # FreeBSD's libipsec is not built (nc is built without IPsec).
 DPADD_ipsec=
 LDADD_ipsec=
-_MKFB_COMPATLIBS=	util casper cap_dns cap_fileargs cap_grp cap_net \
+_MKFB_COMPATLIBS=	util casper
+.else
+_MKFB_COMPATLIBS=	casper
+.endif
+_MKFB_COMPATLIBS+=	cap_dns cap_fileargs cap_grp cap_net \
 			cap_netdb cap_pwd cap_sysctl cap_syslog
 .for _l in ${_MKFB_COMPATLIBS}
 DPADD_${_l}=

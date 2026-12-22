@@ -26,9 +26,10 @@
  */
 
 /*
- * FreeBSD's sysctl(3) on Linux (see compat/include/linux/sys/sysctl.h).
+ * FreeBSD's sysctl(3) on Linux, NetBSD and OpenBSD (see
+ * compat/include/common/sys/mkfb_sysctl.h).
  */
-#ifdef __linux__
+#if defined(__linux__) || defined(__NetBSD__) || defined(__OpenBSD__)
 
 #include <sys/types.h>
 #include <sys/utsname.h>
@@ -41,6 +42,10 @@
 
 #include <sys/mount.h>
 #include <sys/sysctl.h>
+
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+#include "bsd_native.h"
+#endif
 
 #undef sysctl
 #undef sysctlbyname
@@ -140,12 +145,27 @@ mkfb_sysctl(const int *name, u_int namelen, void *oldp, size_t *oldlenp,
 		/* FreeBSD's on amd64: hz 1000, stathz 127, profhz 8128. */
 		struct clockinfo ci = { 1000, 1000, 0, 127, 8128 };
 
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+		(void)mkfb_bsd_clockrate(&ci.hz, &ci.tick, &ci.stathz,
+		    &ci.profhz);
+#endif
 		return (answer(oldp, oldlenp, &ci, sizeof(ci)));
 	}
 	case CTL_KERN << 8 | KERN_BOOTTIME: {
 		struct timespec rt, up;
 		struct timeval tv;
 
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+		int64_t sec;
+		int32_t usec;
+
+		if (mkfb_bsd_boottime(&sec, &usec) == -1)
+			return (-1);
+		tv.tv_sec = (time_t)sec;
+		tv.tv_usec = (suseconds_t)usec;
+		(void)rt;
+		(void)up;
+#else
 		/* The real time less the time since boot. */
 		if (clock_gettime(CLOCK_REALTIME, &rt) == -1 ||
 		    clock_gettime(CLOCK_BOOTTIME, &up) == -1)
@@ -158,6 +178,7 @@ mkfb_sysctl(const int *name, u_int namelen, void *oldp, size_t *oldlenp,
 		}
 		tv.tv_sec = rt.tv_sec;
 		tv.tv_usec = rt.tv_nsec / 1000;
+#endif
 		return (answer(oldp, oldlenp, &tv, sizeof(tv)));
 	}
 	case CTL_USER << 8 | USER_CS_PATH: {
@@ -234,4 +255,4 @@ mkfb_sysctlbyname(const char *sname, void *oldp, size_t *oldlenp,
 	return (mkfb_sysctl(mib, (u_int)len, oldp, oldlenp, newp, newlen));
 }
 
-#endif /* __linux__ */
+#endif /* __linux__ || __NetBSD__ || __OpenBSD__ */

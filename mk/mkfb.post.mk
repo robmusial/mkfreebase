@@ -34,6 +34,12 @@
 _MKFB_OS=	linux
 .elif ${.MAKE.OS} == "Darwin"
 _MKFB_OS=	darwin
+.elif ${.MAKE.OS} == "FreeBSD"
+_MKFB_OS=	freebsd
+.elif ${.MAKE.OS} == "NetBSD"
+_MKFB_OS=	netbsd
+.elif ${.MAKE.OS} == "OpenBSD"
+_MKFB_OS=	openbsd
 .else
 .error Unsupported system: ${.MAKE.OS}
 .endif
@@ -66,9 +72,13 @@ _MKFB_RELDIR=	${.CURDIR:S,^${MKFB_TOP}/,,}
 # leave unset.  Prepending to CFLAGS with := would expand CFLAGS here,
 # and with it share/mk's per-target parts (-MD for the dependency
 # files, per-file warning flags) while .TARGET is still empty.
-.if exists(${MKFB_TOP}/compat/override/${_MKFB_RELDIR})
+# On FreeBSD the configuration headers are right as they are; only
+# the overrides that put files below the install root apply there.
+_MKFB_ROOT_OVERRIDES=	usr.bin/stdbuf
+.if exists(${MKFB_TOP}/compat/override/${_MKFB_RELDIR}) && \
+    (${_MKFB_OS} != "freebsd" || ${_MKFB_ROOT_OVERRIDES:M${_MKFB_RELDIR}} != "")
 STATIC_CFLAGS+=	-I${MKFB_TOP}/compat/override/${_MKFB_RELDIR}
-.elif defined(_LIBARCHIVEDIR)
+.elif defined(_LIBARCHIVEDIR) && ${_MKFB_OS} != "freebsd"
 # The programs and tests that include lib/libarchive/Makefile.inc
 # (tar, cpio, unzip, bsdcat) read libarchive's configuration header
 # as the library does.
@@ -103,18 +113,25 @@ CFLAGS+=	-iquote ${_d}
 # fstyp: its Makefile puts FreeBSD's kernel tree ahead of the host's
 # headers, for the structures of the file systems it recognizes; the
 # compatibility headers give those (compat/include/common/fs and
-# others) instead.
+# others) instead.  On FreeBSD the kernel tree is the host's own, and
+# fstyp is built as FreeBSD builds it.
 .if ${_MKFB_RELDIR} == "usr.sbin/fstyp"
+.if ${_MKFB_OS} != "freebsd"
 .for _s in ${SRCS}
 CFLAGS.${_s}:=	${CFLAGS.${_s}:N-I${SRCTOP}/sys}
 .endfor
+.else
+MKFB_ALLOW_SYS=
+.endif
 .endif
 
-# FreeBSD's libbsm: OpenBSM's configure tests glibc's names for the
-# members of struct ipc_perm (contrib/openbsm/config/config.h has
-# FreeBSD's answers).
+# FreeBSD's libbsm: OpenBSM's configure tests glibc's and NetBSD's
+# names for the members of struct ipc_perm (contrib/openbsm/config/
+# config.h has FreeBSD's answers, which are OpenBSD's too).
 .if ${_MKFB_RELDIR} == "lib/libbsm" && ${.MAKE.OS} == "Linux"
 CFLAGS+=	-DHAVE_IPC_PERM___KEY -DHAVE_IPC_PERM___SEQ
+.elif ${_MKFB_RELDIR} == "lib/libbsm" && ${.MAKE.OS} == "NetBSD"
+CFLAGS+=	-DHAVE_IPC_PERM__KEY -DHAVE_IPC_PERM__SEQ
 .endif
 
 # OpenSSH's own files (pathnames.h) are below the install root: its
@@ -141,9 +158,16 @@ CFLAGS+=	-D_PATH_PRIVSEP_CHROOT_DIR='"${MKFB_ROOT}/var/empty"'
 # So is a shared library (mk/bsd.lib.mk): it is loaded into the host's
 # programs, where only the host's C library is, not libmkfb's
 # functions that the compatibility headers rename calls to.
+# On FreeBSD only the install root's headers (compat/include/root) are
+# added: the host has everything the others emulate.
 .if ${_MKFB_RELDIR} != "tools/build" && !defined(_MKFB_SHARED)
+.if ${_MKFB_OS} == "freebsd"
+CFLAGS+=	-I${MKFB_TOP}/compat/include/root
+.else
 CFLAGS+=	-I${MKFB_TOP}/compat/include/${_MKFB_OS} \
+		-I${MKFB_TOP}/compat/include/root \
 		-I${MKFB_TOP}/compat/include/common
+.endif
 .endif
 CFLAGS+=	-I${MKFB_STAGE}/usr/include
 .if ${_MKFB_OS} == "linux"
@@ -164,18 +188,41 @@ STATIC_CFLAGS+=	-U__WINT_TYPE__ -D__WINT_TYPE__=int \
 		-U__WINT_MIN__ '-D__WINT_MIN__=(-__INT_MAX__-1)' \
 		-D__DEFINED_wint_t \
 		-include ${MKFB_TOP}/compat/override/compat/wint.h
-.else
+.elif ${_MKFB_OS} == "darwin"
 CFLAGS+=	-I${_MKFB_CB}/mac -D_DARWIN_C_SOURCE=1
 # FreeBSD has the IPv6 API of RFC 3542 (IPV6_RECVPKTINFO for inetd,
 # IPV6_RTHDR for telnet); macOS declares it only when asked.
 CFLAGS+=	-D__APPLE_USE_RFC_3542
+.elif ${_MKFB_OS} == "netbsd"
+# NetBSD's <term.h> declares X/Open's tparm(3) with ten arguments
+# unless TPARM_VARARGS is defined; ncurses', which FreeBSD's programs
+# are written for, is variadic.
+CFLAGS+=	-D_NETBSD_SOURCE=1 -DTPARM_VARARGS
+.elif ${_MKFB_OS} == "openbsd"
+CFLAGS+=	-D_BSD_SOURCE=1
+.endif
+# FreeBSD's cross-build headers are for the hosts that are not FreeBSD
+# (tools/build/mk/Makefile.boot).  FreeBSD has them for Linux and macOS
+# only; for the other systems the project's (compat/cross-build/<os>)
+# come after the common ones, so that they can adjust the host's
+# headers that those include next.  A system's "first" directory comes
+# before the common ones, for a header of theirs that must not be read
+# there (compat/cross-build/openbsd/first/sys/limits.h).
+.if ${_MKFB_OS} != "freebsd"
+.if exists(${MKFB_TOP}/compat/cross-build/${_MKFB_OS}/first)
+CFLAGS+=	-I${MKFB_TOP}/compat/cross-build/${_MKFB_OS}/first
 .endif
 CFLAGS+=	-I${_MKFB_CB}/common
+.if exists(${MKFB_TOP}/compat/cross-build/${_MKFB_OS})
+CFLAGS+=	-I${MKFB_TOP}/compat/cross-build/${_MKFB_OS}
+.endif
+.endif
 # FreeBSD's bootstrap defines HAVE_NBTOOL_CONFIG_H for everything; only
 # the sources taken from NetBSD read it (mtree, libnetbsd, makefs), so
 # it is defined for those directories only (decided 2026-12-19).
+# On FreeBSD, where these sources are at home, it is not defined.
 _MKFB_NBTOOL_DIRS=	lib/libnetbsd usr.sbin/makefs usr.sbin/nmtree tools/build
-.if ${_MKFB_NBTOOL_DIRS:M${_MKFB_RELDIR}} != ""
+.if ${_MKFB_NBTOOL_DIRS:M${_MKFB_RELDIR}} != "" && ${_MKFB_OS} != "freebsd"
 CFLAGS+=	-DHAVE_NBTOOL_CONFIG_H=1
 .endif
 
@@ -203,7 +250,7 @@ CFLAGS+=	-Wno-error=incompatible-pointer-types
 .if ${_MKFB_RELDIR} == "lib/libregex" || ${LIBADD:U:Mregex} != ""
 CFLAGS+=	-DMKFB_LIBREGEX
 .endif
-.if ${_MKFB_RELDIR} == "lib/libregex"
+.if ${_MKFB_RELDIR} == "lib/libregex" && ${_MKFB_OS} != "freebsd"
 CFLAGS.regcomp.c+=	-include ${MKFB_TOP}/compat/override/compat/runelocale.h
 .endif
 
@@ -228,16 +275,27 @@ CFLAGS+=	-UDEFAULT_DIFF_PROGRAM \
 
 # perror(1) takes a FreeBSD error number, not the host's
 # (compat/override/compat/perror_errnum.h).
-.if ${_MKFB_RELDIR} == "usr.bin/perror"
+.if ${_MKFB_RELDIR} == "usr.bin/perror" && ${_MKFB_OS} != "freebsd"
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/perror_errnum.h
 .endif
 
 # calendar(1) opens its working directory with O_DIRECTORY | O_PATH,
-# to read calendar files from it with openat(2).  macOS has no O_PATH;
-# its O_SEARCH opens a directory for the same use.  Not defined for
-# every program: others test O_PATH and use it on regular files.
-.if ${_MKFB_RELDIR} == "usr.bin/calendar" && ${.MAKE.OS} == "Darwin"
+# to read calendar files from it with openat(2).  macOS, NetBSD and
+# OpenBSD have no O_PATH; their O_SEARCH (on OpenBSD,
+# compat/include/openbsd/fcntl.h's) opens a directory for the same
+# use.  Not defined for every program: others test O_PATH and use it
+# on regular files.
+.if ${_MKFB_RELDIR} == "usr.bin/calendar" && \
+    (${.MAKE.OS} == "Darwin" || ${.MAKE.OS} == "NetBSD" || \
+    ${.MAKE.OS} == "OpenBSD")
 CFLAGS+=	-DO_PATH=O_SEARCH
+.endif
+
+# diff.c calls pledge(2) on OpenBSD with the promise "tmppath", which
+# OpenBSD has since removed, so the call fails; diff runs without it,
+# as on FreeBSD (compat/include/openbsd/unistd.h).
+.if ${_MKFB_RELDIR} == "usr.bin/diff" && ${.MAKE.OS} == "OpenBSD"
+CFLAGS+=	-DMKFB_NO_PLEDGE
 .endif
 
 # bspatch calls cap_enter(2) itself and exits when it fails, which it
@@ -253,8 +311,10 @@ CFLAGS+=	-DWITHOUT_CAPSICUM
 # without IPsec (groups/nettools).
 # libblocklist is NetBSD's portable blocklist library; its config.h
 # includes the portability header port.h only on FreeBSD, which has
-# no vsyslog_r(3) either.  Linux's socket addresses have no sa_len.
-.if ${_MKFB_RELDIR} == "lib/libblocklist"
+# no vsyslog_r(3) either; NetBSD and OpenBSD have it.  Linux's socket
+# addresses have no sa_len.
+.if ${_MKFB_RELDIR} == "lib/libblocklist" && \
+    (${_MKFB_OS} == "linux" || ${_MKFB_OS} == "darwin")
 CFLAGS+=	-include ${SRCTOP}/contrib/blocklist/port/port.h
 .if ${_MKFB_OS} == "linux"
 CFLAGS+=	-UHAVE_STRUCT_SOCKADDR_SA_LEN
@@ -357,15 +417,20 @@ CFLAGS+=	-USRA
 _MKFB_LDADD_SSL=	-lssl -lcrypto
 .endif
 
-# libfetch on Linux: FreeBSD's fpos_t is an integer and glibc's a
-# structure (compat/override/compat/fpos_off.h); and Linux has no
-# SO_NOSIGPIPE.  The option is set with its result ignored, so a value
-# that Linux refuses leaves the socket as it is: a connection that the
-# server closes during a write raises SIGPIPE, where on FreeBSD the
-# write fails with EPIPE.
+# libfetch on Linux and NetBSD: FreeBSD's fpos_t is an integer and
+# glibc's and NetBSD's a structure (compat/override/compat/fpos_off.h);
+# NetBSD's funopen(3) takes the seek function with off_t.  Linux and
+# OpenBSD have no SO_NOSIGPIPE.  The option is set with its result ignored, so a
+# value that Linux refuses leaves the socket as it is: a connection
+# that the server closes during a write raises SIGPIPE, where on
+# FreeBSD the write fails with EPIPE.
 .if ${_MKFB_RELDIR} == "lib/libfetch" && ${_MKFB_OS} == "linux"
 CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/fpos_off.h \
 		-DSO_NOSIGPIPE=-1
+.elif ${_MKFB_RELDIR} == "lib/libfetch" && ${_MKFB_OS} == "netbsd"
+CFLAGS+=	-include ${MKFB_TOP}/compat/override/compat/fpos_off.h
+.elif ${_MKFB_RELDIR} == "lib/libfetch" && ${_MKFB_OS} == "openbsd"
+CFLAGS+=	-DSO_NOSIGPIPE=-1
 .endif
 
 # getaddrinfo's table of FreeBSD's address families
@@ -412,28 +477,50 @@ CWARNFLAGS+=	-Wno-system-headers
 CWARNFLAGS.clang+=-Wno-typedef-redefinition
 CFLAGS.gcc+=	-Wno-unused-result
 
+# libegacy calls functions that NetBSD and OpenBSD lack and libmkfb
+# has (secure_getenv(3)); libmkfb is named again after it.
+_MKFB_LIBS=	-lmkfb -legacy
+.if ${_MKFB_OS} == "netbsd" || ${_MKFB_OS} == "openbsd"
+_MKFB_LIBS+=	-lmkfb
+.endif
 .if defined(PROG) || defined(PROG_CXX) || defined(PROGS) || defined(PROGS_CXX)
 LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
-LDADD+=		-lmkfb -legacy ${MKFB_LDADD}
+LDADD+=		${_MKFB_LIBS} ${MKFB_LDADD}
 .if ${_MKFB_OS} == "linux"
 LDADD+=		-lresolv -pthread
-.else
+.elif ${_MKFB_OS} == "darwin"
 # macOS keeps iconv(3), which FreeBSD's C library has, in libiconv
 # (calendar).
 LDADD+=		-lresolv -liconv
+.elif ${_MKFB_OS} == "freebsd"
+# On the other hosts libmkfb has the part of libutil that FreeBSD's
+# static libraries in the stage call (libxo's humanize_number(3)); on
+# FreeBSD it is the host's libutil.
+LDADD+=		-lutil
+.elif ${_MKFB_OS} == "netbsd" || ${_MKFB_OS} == "openbsd"
+# NetBSD's and OpenBSD's libutil have openpty(3) and the other
+# functions that FreeBSD's libutil.h declares from them.
+LDADD+=		-lutil -pthread
+.endif
+# OpenBSD's base system has no iconv(3); the libiconv package has it
+# below /usr/local (compat/include/openbsd/iconv.h).  Only the
+# programs that call it (csh, vi, calendar, fstyp) depend on the
+# library.
+.if ${_MKFB_OS} == "openbsd" && exists(/usr/local/include/iconv.h)
+LDADD+=		-L/usr/local/lib -Wl,--as-needed -liconv -Wl,--no-as-needed
 .endif
 DPADD+=		${MKFB_STAGE}/usr/lib/libmkfb.a ${MKFB_STAGE}/usr/lib/libegacy.a
 # Helper programs that a directory builds and runs during its build
 # (sh's mknodes and mksyntax) are linked by sys.mk's .c rule, which
 # takes LDLIBS; they see the same headers, so they need the same
 # libraries.
-LDLIBS+=	-lmkfb -legacy
+LDLIBS+=	${_MKFB_LIBS}
 .elif !defined(LIB) && !defined(SHLIB_NAME) && \
     ${_MKFB_RELDIR} != "tools/build" && !defined(_MKFB_SHARED)
 # The same for a directory without a program that builds a helper
 # (vi's catalog runs dump to collect its messages).
 LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
-LDLIBS+=	-lmkfb -legacy
+LDLIBS+=	${_MKFB_LIBS}
 .endif
 
 # csh builds gethost with ${HOST_CC} and no libraries.
@@ -451,7 +538,10 @@ CC:=		sh ${MKFB_TOP}/mk/hostcc.sh ${CC}
 # libraries a program has.
 .if ${_MKFB_RELDIR} == "lib/libmagic"
 LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
-LDADD+=		-lmkfb -legacy
+LDADD+=		${_MKFB_LIBS}
+# mkmagic is compiled with ${CFLAGS} alone, without the override's
+# directory in ${STATIC_CFLAGS}; it reads the same config.h.
+CFLAGS:=	-I${MKFB_TOP}/compat/override/lib/libmagic ${CFLAGS}
 .endif
 
 # tftp's read_init() has the name of a function in libedit's read.c.

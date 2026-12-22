@@ -30,8 +30,8 @@
  * inetd(8) uses to register its RPC services with rpcbind(8):
  * getnetconfigent(3), freenetconfigent(3), rpcb_set(3) and
  * rpcb_unset(3) (compat/rpcb.c).  glibc has no RPC library, and macOS
- * has only the older portmapper interface.  Included by rpc/rpc.h of
- * each host.
+ * and OpenBSD have only the older portmapper interface.  Included by
+ * rpc/rpc.h of each host.
  */
 #ifndef _MKFB_RPC_RPCB_H_
 #define	_MKFB_RPC_RPCB_H_

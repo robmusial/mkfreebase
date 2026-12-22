@@ -684,6 +684,122 @@ Set on 2026-12-19:
   - **which(1) is a test tool:** the tests of tar, cpio, unzip and
     bsdcat find their program with it, and AlmaLinux's minimal
     image has none.
+- **BSD host choices** (2026-12-22, roadmap step 29):
+  - **The BSD test hosts are virtual machines,** as containers cannot
+    run another kernel: FreeBSD 15.2, NetBSD 11.1 and OpenBSD 8.0 on
+    amd64 under QEMU on the x86_64 workstation, and the same three on
+    arm64 under KVM on the aarch64 Fedora host, one at a time.
+  - **On FreeBSD nothing is emulated.** libmkfb has only `paths.h`
+    (below the install root) and stdbuf's helper; the programs link
+    the host's own libraries (libutil, libkvm, libjail, libgeom,
+    libipsec, libbsdxml), and the configuration overrides are not
+    applied, except those that put files below the install root.
+    FreeBSD is the control for the other hosts.
+  - **NetBSD and OpenBSD follow the Linux model:** FreeBSD's
+    `<sys/sysctl.h>`, `<sys/proc.h>`, `struct statfs` and
+    `<sys/cpuset.h>` are libmkfb's (the headers moved from
+    `compat/include/linux` to `compat/include/common`, with a wrapper
+    in each system's directory). The host's own process table,
+    counters and file systems are read by one file per system,
+    compiled with the host's headers alone (`-DMKFB_NATIVE`:
+    `compat/netbsd_native.c`, `compat/openbsd_native.c`), which
+    returns plain structures (`compat/bsd_native.h`), so that the
+    host's and FreeBSD's definitions of the same names never meet.
+  - **Host names that clash with FreeBSD's are renamed around
+    `#include_next`:** a host declaration with FreeBSD's name and
+    another type (closefrom, cgetent and the cget family, shquote on
+    NetBSD; fflagstostr, strtofflags, cgetmatch, struct statfs,
+    struct clockinfo and struct xucred on OpenBSD) is read under
+    another name, and FreeBSD's is declared.
+  - **FreeBSD's cross-build headers are used for every host but
+    FreeBSD;** the project's own for NetBSD and OpenBSD are in
+    `compat/cross-build/<os>`, after FreeBSD's common ones, and a
+    `first` directory before them holds a header that must not be
+    read there (OpenBSD's clang rejects the `#include_next(<...>)`
+    form of FreeBSD's `sys/limits.h`). `compat/include/root` holds
+    the headers that apply on FreeBSD too (`paths.h`).
+  - **libmkfb is named twice when linking on NetBSD and OpenBSD**
+    (`-lmkfb -legacy -lmkfb`): libegacy calls functions that libmkfb
+    supplies there (secure_getenv(3)).
+  - **`O_RESOLVE_BENEATH` and `AT_RESOLVE_BENEATH` are emulated on
+    NetBSD and OpenBSD** (`compat/beneath_bsd.c`): the path is
+    walked a component at a time from the directory descriptor, and
+    an absolute path, a `..` above the start or an absolute symbolic
+    link fails with EACCES, as on FreeBSD. It is not atomic against
+    a concurrent rename, which FreeBSD's kernel is.
+  - **`SEEK_DATA` and `SEEK_HOLE` are emulated on NetBSD and
+    OpenBSD** (`compat/seekhole.c`): a file is all data, with the one
+    hole at its end, which is what FreeBSD reports on a file system
+    without holes.
+  - **OpenBSD's utmp files are read through FreeBSD's utmpx(3)**
+    (`compat/utmpx_openbsd.c`): OpenBSD has no utmpx; the active
+    sessions, the log and the last logins are translated from
+    `/var/run/utmp`, `/var/log/wtmp` and `/var/log/lastlog` as they
+    are read. pututxline(3) writes the records of time (date(1)); a
+    session is OpenBSD's login(3) to record.
+  - **The BIND 8 message parser is FreeBSD's on OpenBSD:**
+    OpenBSD's `<arpa/nameser.h>` is BIND 4's; FreeBSD's is read after
+    it, and libmkfb has FreeBSD's `ns_parse.c`, `ns_name.c` and
+    `ns_netint.c` (dma(8) looks up mail exchangers with them).
+  - **iconv(3) on OpenBSD is the host's libiconv package:** OpenBSD's
+    base system has none, and FreeBSD's C library's (Citrus) is too
+    large to carry. Only the programs that call it (csh, vi, calendar,
+    fstyp) depend on the library (`--as-needed`). It is a host
+    requirement there, as PAM's headers are an option on Linux.
+  - **LibreSSL is OpenBSD's OpenSSL:** ldns is built without DANE
+    and Ed448, which LibreSSL lacks, as ldns's configure would build
+    it; OpenSSH uses LibreSSL's names for the cipher IV functions.
+  - **FreeBSD's `strtol(3)` family is matched on NetBSD and
+    OpenBSD,** as on Linux (`compat/strtol.c`): EINVAL when the
+    string has no number.
+  - **setresuid(2) and setresgid(2) on NetBSD** are libmkfb's, on
+    setreuid(2) and setregid(2): a saved ID other than the new
+    effective one fails with EPERM (`compat/setresuid.c`).
+  - **mkimg has a patch** (`patches/usr.bin/mkimg/uuid.c.patch`): its
+    UUID generator was defined for FreeBSD and Linux and declared
+    everywhere, so the link failed on the other BSDs; the portable
+    generator is used everywhere but macOS.
+  - **date and hexdump have a patch each for OpenBSD:** OpenBSD's
+    printf(3) aborts the program on `%n` and has no `%C`. date(1)
+    measured a format's length with `%n` in asprintf(3)
+    (`patches/bin/date/date.c.patch`, which computes it with
+    strlen(3)); hexdump(1), and so od(1), printed wide characters
+    with `%C` (`patches/usr.bin/hexdump/conv.c.patch`, which uses the
+    equivalent `%lc`). Both changes behave the same on every host.
+  - **FreeBSD's mkstemp(3) family is libmkfb's on OpenBSD,** as on
+    Linux: OpenBSD's fails with EINVAL unless the template ends in
+    six X's, and mktemp(1) relies on FreeBSD's accepting any number.
+  - **FreeBSD's libcrypt is built for OpenBSD:** OpenBSD's crypt(3)
+    has bcrypt only, and enigma(1) asks for DES. The stage gets
+    FreeBSD's `lib/libcrypt` with its DES and Blowfish code, as it
+    gets libedit or libzstd where the host has none, and the programs
+    that use crypt(3) link it.
+  - **OpenSSH builds its own getrrsetbyname(3) on OpenBSD,** on ldns,
+    as on FreeBSD; OpenBSD's own, and its structures, are read under
+    other names (`compat/include/openbsd/netdb.h`).
+  - **diff does not call pledge(2) on OpenBSD:** FreeBSD's diff.c
+    calls it there with the promise `tmppath`, which OpenBSD has
+    removed, so the call fails. diff runs without it, as on FreeBSD
+    (`MKFB_NO_PLEDGE`, `compat/include/openbsd/unistd.h`). bc's calls
+    are kept up to date by bc's author and stay.
+  - **vfork(2) keeps its name on NetBSD:** NetBSD's `<unistd.h>`
+    renames vfork to `__vfork14` in its declaration, so a program's
+    `#define vfork fork` (tcsh's) would declare fork under the
+    renamed symbol; libmkfb's `<unistd.h>` hides the macro while the
+    host's header is read.
+  - **Left as the host's:** `read(2)` of a directory returns its raw
+    entries on NetBSD (FreeBSD's kernel fails with EISDIR), so
+    `cat dir` prints them; NetBSD's base has ftpd, which FreeBSD 15
+    removed, so tcpdchk finds the program its test expects to be
+    missing; OpenBSD's malloc(3) cannot report a block's size, so
+    malloc_usable_size(3) answers 0, which dma, its one caller, treats
+    as an empty buffer; `O_SEARCH` is `O_RDONLY` on OpenBSD and
+    `O_DIRECT` does nothing there; OpenBSD's base has ftpd too, for
+    tcpdchk; OpenBSD's localtime(3) reads no `TZ` file outside
+    `/usr/share/zoneinfo`, so zdump(8) shows UTC for a zone that
+    zic(8) wrote elsewhere; OpenBSD has no PAM, so the programs built
+    with it (login, su, passwd, lock, cron, atrun) are left out, as
+    on a Linux host without PAM's headers.
 - **LLM-assisted commits stay marked.** Every commit made with LLM
   assistance carries a `Co-Authored-By` trailer naming the model.
   See "FreeBSD and LLM-assisted work".

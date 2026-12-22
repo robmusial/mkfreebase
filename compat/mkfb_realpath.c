@@ -27,15 +27,17 @@
 
 /*
  * realpath(3) of FreeBSD's lib/libc/stdlib/realpath.c, unchanged, on
- * musl (compat/include/linux/stdlib.h).  When it fails, FreeBSD's
- * leaves the path that caused the failure in the caller's buffer, as
- * the GNU C library's does, and readlink -f prints it for a symbolic
- * link to a missing file; musl's leaves the buffer as it was.
- * <limits.h> defines __GLIBC__ on the GNU C library.
+ * musl (compat/include/linux/stdlib.h) and OpenBSD
+ * (compat/include/common/stdlib.h).  When it fails, FreeBSD's leaves
+ * the path that caused the failure in the caller's buffer, as the GNU
+ * C library's and NetBSD's do, and readlink -f prints it for a
+ * symbolic link to a missing file; musl's and OpenBSD's leave the
+ * buffer as it was.  <limits.h> defines __GLIBC__ on the GNU C
+ * library.
  */
 #include <limits.h>
 
-#if defined(__linux__) && !defined(__GLIBC__)
+#if (defined(__linux__) && !defined(__GLIBC__)) || defined(__OpenBSD__)
 #include <sys/cdefs.h>
 
 /* <libsys.h> and <ssp/ssp.h> are FreeBSD's own; neither is needed. */
