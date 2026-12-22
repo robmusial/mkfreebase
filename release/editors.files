@@ -59,6 +59,7 @@ contrib/ncurses/progs/*
 contrib/netbsd-tests/lib/libc/regex/*
 contrib/netbsd-tests/lib/libc/regex/data/*
 contrib/netbsd-tests/lib/libc/regex/data/att/*
+contrib/netbsd-tests/lib/libcrypt/*
 contrib/netbsd-tests/usr.bin/awk/*
 contrib/netbsd-tests/usr.bin/cmp/*
 contrib/netbsd-tests/usr.bin/grep/*
@@ -95,6 +96,7 @@ etc/group
 etc/master.passwd
 etc/mtree/
 include/*
+include/arpa/*
 krb5/include/gssrpc/*
 lib/*
 lib/atf/*
@@ -113,6 +115,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/nameser/*
 lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
@@ -121,6 +124,7 @@ lib/libc/string/*
 lib/libc/uuid/*
 lib/libcapsicum/*
 lib/libcasper/
+lib/libcrypt/
 lib/libedit/
 lib/libjail/*
 lib/libkvm/*
@@ -138,6 +142,7 @@ libexec/*
 libexec/atf/*
 libexec/atf/atf-check/
 libexec/atf/atf-sh/
+secure/lib/libcrypt/*
 share/*
 share/mk/
 share/termcap/

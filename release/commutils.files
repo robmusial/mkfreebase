@@ -48,6 +48,7 @@ contrib/mtree/*
 contrib/netbsd-tests/lib/libc/regex/*
 contrib/netbsd-tests/lib/libc/regex/data/*
 contrib/netbsd-tests/lib/libc/regex/data/att/*
+contrib/netbsd-tests/lib/libcrypt/*
 contrib/netbsd-tests/usr.bin/awk/*
 contrib/netbsd-tests/usr.bin/cmp/*
 contrib/netbsd-tests/usr.bin/grep/*
@@ -78,6 +79,7 @@ etc/mail/*
 etc/master.passwd
 etc/mtree/
 include/*
+include/arpa/*
 include/protocols/*
 krb5/include/gssrpc/*
 lib/*
@@ -97,6 +99,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/nameser/*
 lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
@@ -105,6 +108,7 @@ lib/libc/string/*
 lib/libc/uuid/*
 lib/libcapsicum/*
 lib/libcasper/
+lib/libcrypt/
 lib/libedit/
 lib/libjail/*
 lib/libkvm/*
@@ -127,6 +131,7 @@ libexec/dma/dma-mbox-create/
 libexec/dma/dmagent/
 libexec/dma/dmagent/*
 libexec/talkd/
+secure/lib/libcrypt/*
 share/mk/
 sys/*
 sys/amd64/include/*

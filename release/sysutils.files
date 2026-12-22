@@ -49,6 +49,7 @@ contrib/mtree/*
 contrib/netbsd-tests/lib/libc/regex/*
 contrib/netbsd-tests/lib/libc/regex/data/*
 contrib/netbsd-tests/lib/libc/regex/data/att/*
+contrib/netbsd-tests/lib/libcrypt/*
 contrib/netbsd-tests/sbin/newfs_msdos/*
 contrib/netbsd-tests/usr.bin/awk/*
 contrib/netbsd-tests/usr.bin/cmp/*
@@ -84,6 +85,7 @@ etc/group
 etc/master.passwd
 etc/mtree/
 include/*
+include/arpa/*
 include/protocols/*
 krb5/include/gssrpc/*
 lib/*
@@ -104,6 +106,7 @@ lib/libc/gen/*
 lib/libc/gen/errlst.c
 lib/libc/include/*
 lib/libc/locale/*
+lib/libc/nameser/*
 lib/libc/net/*
 lib/libc/regex/*
 lib/libc/stdio/*
@@ -112,6 +115,7 @@ lib/libc/string/*
 lib/libc/uuid/*
 lib/libcapsicum/*
 lib/libcasper/
+lib/libcrypt/
 lib/libedit/
 lib/libjail/*
 lib/libkvm/*
@@ -146,6 +150,7 @@ sbin/newfs/
 sbin/newfs_msdos/
 sbin/restore/
 sbin/tunefs/
+secure/lib/libcrypt/*
 share/mk/
 stand/libsa/zfs/*
 sys/*
@@ -172,6 +177,9 @@ sys/geom/*
 sys/geom/eli/*
 sys/kern/*
 sys/libkern/*
+sys/net/*
+sys/netinet/*
+sys/netinet6/*
 sys/opencrypto/*
 sys/rpc/*
 sys/sys/*

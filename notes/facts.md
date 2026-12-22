@@ -411,6 +411,10 @@ host or read in its sources:
   from them, miss its sources.
 - **glibc's strtol(3) stores no end pointer for a base that is not
   valid;** NetBSD's stores the start of the string.
+- **OpenBSD's file times move with the clock tick** (10 ms at 100
+  Hz): two files made one after the other often have the same
+  modification time, in 8 of 20 runs of ls's `t_flag` case, which
+  expects the second to be newer. NetBSD's and FreeBSD's are finer.
 
 ## Confirmed from the NetBSD 11.1 sources (2026-12-19)
 

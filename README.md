@@ -45,7 +45,7 @@ options, on every system it is installed on. That behaviour is
 FreeBSD's. A package's version is the FreeBSD release it comes from.
 
 Status: early development. The programs are built and released in
-groups; the current releases, all at revision `_5` of FreeBSD 15.2
+groups; the current releases, all at revision `_6` of FreeBSD 15.2
 (the suffix is mkfreebase's own revision), are:
 
 | Group | Programs |
@@ -115,7 +115,7 @@ Everything is installed below one directory, by default
 
 ## Getting the sources
 
-A release tarball (`mkfreebase-<group>-15.2_5.tar.xz`) holds the
+A release tarball (`mkfreebase-<group>-15.2_6.tar.xz`) holds the
 FreeBSD sources its group needs, so nothing else has to be fetched.
 Releases are on the repository's GitHub Releases page, each with a
 `CHECKSUM.SHA512-*` file and detached GnuPG signatures (`.asc`) made
@@ -123,9 +123,9 @@ with the release signing key in `release/signing-key.asc`,
 fingerprint `7774 71B0 0DFA FC82 DEE7  BA65 4F37 E16C E9DA D4D1`:
 
     gpg --import release/signing-key.asc
-    gpg --verify mkfreebase-coreutils-15.2_5.tar.xz.asc \
-        mkfreebase-coreutils-15.2_5.tar.xz
-    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_5
+    gpg --verify mkfreebase-coreutils-15.2_6.tar.xz.asc \
+        mkfreebase-coreutils-15.2_6.tar.xz
+    sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_6
 
 (On macOS: `shasum -a 512 -c`.)
 
