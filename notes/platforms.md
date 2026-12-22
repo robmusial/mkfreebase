@@ -98,6 +98,73 @@ because its path is too long for them, ran and passed, and the
 second of limits' two CPU time cases failed
 (`notes/procutils-review.md`).
 
+## BSD hosts (2026-12-22)
+
+Built and tested in the same way as above on FreeBSD 15.2, NetBSD
+11.1 and OpenBSD 8.0, each on amd64 and on arm64, in virtual
+machines (`notes/build-design.md`, "Test hosts"). Every directory of
+every group built and installed on all six, except on OpenBSD the
+programs that need PAM, which OpenBSD does not have
+(`notes/decisions.md`, "BSD host choices"); OpenBSD therefore has
+two recorded cases fewer. "Recorded cases" is the sum of the
+groups' `test` results, testtools included.
+
+| Group | FreeBSD amd64 | FreeBSD arm64 | NetBSD amd64 | NetBSD arm64 | OpenBSD amd64 | OpenBSD arm64 |
+|---|---|---|---|---|---|---|
+| Recorded cases | 270 of 270 | 269 of 270 | 268 of 270 | 267 of 270 | 266 of 268 | 266 of 268 |
+| coreutils | 1393 of 1513 | 1385 of 1513 | 1365 of 1513 | 1366 of 1513 | 1367 of 1513 | 1367 of 1513 |
+| findutils | 26 of 27 | 26 of 27 | 25 of 27 | 23 of 27 | 24 of 27 | 24 of 27 |
+| textutils | 417 of 420 | 417 of 420 | 414 of 420 | 414 of 420 | 416 of 420 | 416 of 420 |
+| archivers | 193 of 194 | 193 of 194 | 193 of 194 | 193 of 194 | 199 of 199 | 199 of 199 |
+| miscutils | 224 of 226 | 224 of 226 | 211 of 226 | 211 of 226 | 213 of 226 | 213 of 226 |
+| devtools | 20 of 87 | 20 of 87 | 19 of 87 | 19 of 87 | 19 of 87 | 19 of 87 |
+| sysutils | 426 of 493 | 426 of 493 | 426 of 493 | 426 of 493 | 425 of 511 | 425 of 511 |
+| commutils | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |
+| procutils | 53 of 55 | 53 of 55 | 48 of 55 | 48 of 55 | 47 of 55 | 47 of 55 |
+| testtools | 939 of 946 | 931 of 946 | 926 of 946 | 926 of 946 | 926 of 946 | 926 of 946 |
+
+The recorded cases that fail are host differences:
+
+- enigma's, on FreeBSD's and NetBSD's arm64, FreeBSD's own enigma
+  included: its key schedule depends on signed integer overflow,
+  and the case was recorded on amd64 (`notes/facts.md`, "Confirmed
+  on 2026-12-22"). OpenBSD's compiler gives the amd64 result.
+- `cat dir` on NetBSD, whose read(2) of a directory returns its
+  entries.
+- tcpdchk's on NetBSD and OpenBSD, whose base systems have ftpd,
+  which FreeBSD 15 removed.
+- zic's on OpenBSD, whose localtime(3) reads no zone file outside
+  `/usr/share/zoneinfo`, so zdump(8) shows UTC.
+
+Of FreeBSD's tests, makefs's (it mounts its images, and needs root)
+and sh's five cases that expect the host's programs first in `PATH`
+fail on FreeBSD too. FreeBSD arm64's coreutils and testtools counts
+are 8 lower than amd64's because that round ran with SIGINT and
+SIGQUIT ignored; the sh cases it failed pass when run in the
+foreground. The rest of the failures on NetBSD and OpenBSD are host
+differences of the kinds seen on Linux:
+
+- the tests' FreeBSD paths (`/usr/bin/xo`, `/COPYRIGHT`,
+  `/libexec/ld-elf.so.1`, the host's `/bin/echo`);
+- the locales the host has: OpenBSD has no collation and no ISO 8859
+  locales, and NetBSD's UTF-8 locales put `\f` and `\v` among the
+  blanks (awk's `space` case);
+- sh running a script without `#!` with the host's `/bin/sh`, which
+  on OpenBSD rejects the NUL byte of shellproc7;
+- getcwd(3) limited to `PATH_MAX` (sh's cd2);
+- cp's sparse-file cases: libmkfb's `SEEK_HOLE` reports a file
+  without holes.
+
+Not yet examined one by one: pkill's, renice's, limits', lockf's and
+xargs's cases, which depend on the host's process handling, and
+tail's `broken_pipe` case on OpenBSD, where tail dies of SIGPIPE
+instead of reporting the write error.
+
+macOS on aarch64 was built and tested again from commit 6b2790f:
+every group built (ssh without OpenSSL's headers builds nothing),
+every recorded case passed, and FreeBSD's tests passed as at
+revision 5, but for one case each of sysutils and procutils.
+
 ## Per host
 
 - **Fedora on aarch64** builds as on x86_64. glibc's `<signal.h>`

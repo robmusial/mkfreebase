@@ -66,7 +66,8 @@ groups; the current releases, all at revision `_5` of FreeBSD 15.2
 Some programs need a library's headers on the host and are left out
 without them, as FreeBSD's build options leave them out: OpenSSH, dma,
 host and drill need OpenSSL's (absent on a stock macOS); lock, cron,
-at, su, login and passwd need PAM's (pam-devel on Fedora).
+at, su, login and passwd need PAM's (pam-devel on Fedora; OpenBSD has
+no PAM). On OpenBSD, the libiconv package is needed.
 
 They build from FreeBSD 15.2 on the systems listed under "Scope"
 and pass FreeBSD's own tests except for cases that depend on
@@ -104,8 +105,9 @@ for the steps.
 The first targets were Fedora Linux on x86_64 and macOS on Apple
 Silicon (aarch64). The groups are now also built and tested on
 Fedora on aarch64, Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (for Red
-Hat Enterprise Linux 10) and Alpine Linux 3.25 with musl, and cross
-built from x86_64 Linux for aarch64 Linux.
+Hat Enterprise Linux 10) and Alpine Linux 3.25 with musl, on
+FreeBSD 15.2, NetBSD 11.1 and OpenBSD 8.0 on amd64 and arm64, and
+cross built from x86_64 Linux for aarch64 Linux.
 
 Everything is installed below one directory, by default
 `$HOME/.local/mkfb`, in FreeBSD's own layout (`bin`, `sbin`,

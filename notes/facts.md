@@ -339,7 +339,14 @@ From the builds on the BSD hosts (roadmap step 29):
   it started (POSIX), so tests run under nohup(1) or as an `&` job of
   a non-interactive shell fail 8 of FreeBSD's sh cases (trap1,
   trap13, trap14, wait4, wait5, locale2, bg12, redirection_error8).
-- **NetBSD 11.1:** `read(2)` of a directory returns its raw entries;
+- **NetBSD 11.1:** the ctype(3) functions fault on a negative argument
+  other than EOF (FreeBSD's return 0); iconv_open(3) fails with
+  EINVAL for the empty name that FreeBSD's takes as the locale's
+  codeset; open(2) with `O_NOFOLLOW` fails on a symbolic link with
+  EFTYPE (FreeBSD: EMLINK; OpenBSD: ELOOP); its UTF-8 locales put
+  `\f` and `\v` in the blank class; its arm64 image mounts the root
+  with `noatime`, under which even an explicit access time is not
+  stored. `read(2)` of a directory returns its raw entries;
   the base system has ftpd; there is no setresuid(2) or
   setresgid(2); `<unistd.h>` declares vfork(2) with `__RENAME` to
   `__vfork14`, so a program's `#define vfork fork` renames fork in
@@ -351,7 +358,8 @@ From the builds on the BSD hosts (roadmap step 29):
   (BSD Authentication); crypt(3) has bcrypt only; the mkstemp(3)
   family fails with EINVAL unless the template ends in six X's;
   printf(3) aborts the program on `%n` and has no `%C`; localtime(3)
-  ignores a `TZ` file outside `/usr/share/zoneinfo`; pledge(2) no
+  ignores a `TZ` file outside `/usr/share/zoneinfo`; realpath(3)
+  leaves the buffer unset when it fails; pledge(2) no
   longer has the promise `tmppath`; `<arpa/nameser.h>` is BIND 4's;
   malloc(3) cannot report the size of a block. Its grep has no `\|`
   in basic expressions; its sh (ksh) rejects an unescaped `(` inside

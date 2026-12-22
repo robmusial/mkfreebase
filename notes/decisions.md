@@ -782,6 +782,22 @@ Set on 2026-12-19:
     removed, so the call fails. diff runs without it, as on FreeBSD
     (`MKFB_NO_PLEDGE`, `compat/include/openbsd/unistd.h`). bc's calls
     are kept up to date by bc's author and stay.
+  - **NetBSD's ctype(3) behaves as FreeBSD's:** NetBSD's functions
+    fault on a negative argument other than EOF, on purpose, and
+    FreeBSD's programs pass plain chars (awk crashed on a byte above
+    0x7f). `compat/include/netbsd/ctype.h` returns false for a
+    negative value, and toupper(3) and tolower(3) return it
+    unchanged, as FreeBSD's do.
+  - **iconv_open(3) takes FreeBSD's empty name on NetBSD** for the
+    codeset of the current locale (fstyp(8) passes it;
+    `compat/iconv_netbsd.c`).
+  - **open(2) with `O_NOFOLLOW` fails with FreeBSD's EMLINK on a
+    symbolic link** on NetBSD (EFTYPE there) and OpenBSD (ELOOP), as
+    already on Linux and macOS (`compat/beneath_bsd.c`); cmp(1) -h
+    relies on it.
+  - **realpath(3) on OpenBSD is FreeBSD's,** as on musl: OpenBSD's
+    leaves the buffer unset when it fails, and readlink -f prints
+    nothing for a link to a missing file (`compat/mkfb_realpath.c`).
   - **vfork(2) keeps its name on NetBSD:** NetBSD's `<unistd.h>`
     renames vfork to `__vfork14` in its declaration, so a program's
     `#define vfork fork` (tcsh's) would declare fork under the

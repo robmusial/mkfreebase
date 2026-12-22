@@ -5,11 +5,16 @@ Each step ends with a condition that says when it is done.
 `notes/decisions.md` records the decisions and the open questions,
 `notes/facts.md` the facts the steps confirm.
 
-## Current state (2026-12-21)
+## Current state (2026-12-22)
 
 - Done: Phases 0 to 6 (steps 1 to 22), and of Phase 9 the cross
-  builds (step 28) and Linux with musl and other distributions
-  (part of step 29). Phase 7, the ports, and Phase 8 come next.
+  builds (step 28), Linux with musl and other distributions, and
+  FreeBSD, NetBSD and OpenBSD as hosts (part of step 29). Phase 7,
+  the ports, and Phase 8 come next.
+- Phase 9 (2026-12-22): every group builds and installs on FreeBSD
+  15.2, NetBSD 11.1 and OpenBSD 8.0, on amd64 and on arm64 (on
+  OpenBSD without the PAM programs), and the recorded cases pass but
+  for host differences (`notes/platforms.md`, "BSD hosts").
 - Phase 9 (2026-12-21): every group builds and installs, and every
   case recorded on FreeBSD passes, on Fedora on x86_64 and on
   aarch64, Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (for Red Hat
@@ -336,8 +341,9 @@ Not before the two first targets work.
     the first packager), the other BSDs.
     Linux is done (2026-12-21): Fedora on aarch64, Debian, Ubuntu's
     LTS release, AlmaLinux for Red Hat Enterprise Linux, and Alpine
-    with musl (`notes/platforms.md`). FreeBSD itself, Android and
-    the other BSDs remain.
+    with musl (`notes/platforms.md`). The BSDs are done
+    (2026-12-22): FreeBSD 15.2, NetBSD 11.1 and OpenBSD 8.0 on amd64
+    and arm64 (`notes/platforms.md`, "BSD hosts"). Android remains.
 30. **Windows** through mingw-w64, after the others are stable.
 
 ## Phase 10: maybe
