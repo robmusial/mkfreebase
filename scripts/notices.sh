@@ -33,8 +33,9 @@
 # installed with the programs.
 #
 # The sources are those in the compiler's dependency files (.depend.*)
-# of the group's directories, of the compatibility library and of
-# FreeBSD's libegacy, without the tests.  For each source file the
+# of the group's directories and of the directories below them (the
+# programs of usr.sbin/lpr and usr.sbin/cron), of the compatibility
+# library and of FreeBSD's libegacy, without the tests.  For each source file the
 # first comment that holds a copyright notice is its notice; equal
 # notices are printed once, followed by the files they cover.
 #
@@ -63,6 +64,8 @@ tmp=$tmpdir/n
 mo=${MKFB_MAKEOBJ:-/nonexistent}
 for o in "$@"; do
 	[ -d "$o" ] || continue
+	find "$o" -name tests -prune -o -type d -print
+done | sort -u | while read -r o; do
 	case $o in
 	"$mo$src"/*/*)	d=${o#"$mo$src"/}; d=$src/${d#*/}/ ;;
 	*)		d= ;;

@@ -27,10 +27,13 @@
 
 /*
  * mkfreebase: FreeBSD's disk ioctl(2) requests that NetBSD lacks, with
- * FreeBSD's numbers, which NetBSD's drivers refuse as a FreeBSD
- * device without the feature does: the firmware's geometry
- * (newfs_msdos(8) then takes a default) and DIOCGDELETE (fsck_ffs(8)
- * then does not trim).  NetBSD has DIOCGSECTORSIZE and DIOCGMEDIASIZE.
+ * numbers that NetBSD's drivers refuse, as a FreeBSD device without
+ * the feature does: the firmware's geometry (newfs_msdos(8) then takes
+ * a default) and DIOCGDELETE (fsck_ffs(8) then does not trim).  They
+ * are FreeBSD's numbers except for DIOCGFWHEADS: FreeBSD's 131 is
+ * NetBSD's DIOCMWEDGES, which succeeds on a disk opened for writing
+ * and looks for wedges on it; 250 is no request of NetBSD's.  NetBSD
+ * has DIOCGSECTORSIZE and DIOCGMEDIASIZE.
  */
 #include_next <sys/disk.h>
 
@@ -45,7 +48,7 @@
 #define	DIOCGFWSECTORS	_IOR('d', 130, u_int)
 #endif
 #ifndef DIOCGFWHEADS
-#define	DIOCGFWHEADS	_IOR('d', 131, u_int)
+#define	DIOCGFWHEADS	_IOR('d', 250, u_int)
 #endif
 #ifndef DIOCGDELETE
 #define	DIOCGDELETE	_IOW('d', 136, off_t[2])

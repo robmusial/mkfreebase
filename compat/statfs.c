@@ -285,19 +285,27 @@ mkfb_getfsstat(struct statfs *buf, long bufsize, int mode)
 	struct statvfs sv;
 	struct mnt *m;
 	long max;
-	int i, n;
+	int i, n, serrno;
 
 	(void)mode;
+	/*
+	 * A mount that this user may not read (EACCES) is listed without
+	 * its numbers; the call succeeds and leaves errno alone, as
+	 * FreeBSD's does: df(1) reports stat(2)'s error after it.
+	 */
+	serrno = errno;
 	if ((n = read_mounts(&m)) == -1)
 		return (-1);
 	if (buf == NULL) {
 		free(m);
+		errno = serrno;
 		return (n);
 	}
 	max = bufsize / (long)sizeof(*buf);
 	for (i = 0; i < n && i < max; i++)
 		fill(&buf[i], &m[i], statvfs(m[i].on, &sv) == 0 ? &sv : NULL);
 	free(m);
+	errno = serrno;
 	return (i);
 }
 
@@ -441,6 +449,8 @@ mkfb_getfh(const char *path, fhandle_t *fhp)
 #include <string.h>
 
 #include <sys/mount.h>
+
+#include "bsd_native.h"
 
 #undef statfs
 #undef fstatfs
@@ -590,20 +600,14 @@ static const char *const remote[] = {
 int
 mkfb_vfsconflist(struct xvfsconf *vfc, size_t *lenp)
 {
-	static const int mib[] = { CTL_VFS, VFS_GENERIC, 3 /* fstypes */ };
 	struct statfs *mnt;
 	char *list, *name, *last;
-	size_t len, n = 0, max;
+	size_t n = 0, max;
 	int i, nmnt;
 
-	if (sysctl(mib, 3, NULL, &len, NULL, 0) == -1 ||
-	    (list = malloc(len + 1)) == NULL)
+	/* Read by compat/netbsd_native.c, with NetBSD's own sysctl(3). */
+	if ((list = mkfb_bsd_fstypes()) == NULL)
 		return (-1);
-	if (sysctl(mib, 3, list, &len, NULL, 0) == -1) {
-		free(list);
-		return (-1);
-	}
-	list[len] = '\0';
 	nmnt = vfc != NULL ? mkfb_getmntinfo(&mnt, MNT_NOWAIT) : 0;
 	max = vfc == NULL ? SIZE_MAX : *lenp / sizeof(*vfc);
 	for (name = strtok_r(list, " ", &last); name != NULL;

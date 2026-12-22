@@ -1200,9 +1200,16 @@ op_notices()
 	local g="$1" d dirs
 	[ -f "$objdir/logs/$g/results" ] ||
 	    die "group $g is not built (build.sh build=$g)"
+	# With FreeBSD's libraries that are staged where the host has
+	# none (stage_compat): the programs are linked with them.
+	# A directory that was not built has no object directory, and
+	# none is made for it here (MK_AUTO_OBJ): notices.sh then finds
+	# no dependency files.
 	dirs="$makeobj/compat"
-	for d in tools/build lib/libmd lib/libnetbsd $(group_dirs "$g"); do
-		dirs="$dirs $("$wrapper" -C "$src/$d" -V .OBJDIR)"
+	for d in tools/build lib/libmd lib/libnetbsd lib/libedit lib/libbz2 \
+	    lib/liblzma lib/libzstd lib/libcrypt $(group_dirs "$g"); do
+		dirs="$dirs $("$wrapper" -C "$src/$d" MK_AUTO_OBJ=no \
+		    -V .OBJDIR)"
 	done
 	# shellcheck disable=SC2086
 	MKFB_MAKEOBJ=$makeobj sh "$top/scripts/notices.sh" "$top" "$src" \
@@ -1249,6 +1256,7 @@ op_manifest()
 		dirs="$dirs $d"
 	done
 	dirs="$dirs lib/libedit lib/libbz2 lib/liblzma lib/libzstd"
+	dirs="$dirs lib/libcrypt"
 	dirs="$dirs lib/atf/libatf-c lib/atf/libatf-c++"
 	dirs="$dirs libexec/atf/atf-check libexec/atf/atf-sh bin/tests"
 	dirs="$dirs usr.bin/tests"

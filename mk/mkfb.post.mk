@@ -99,8 +99,13 @@ CFLAGS+=	-D_MKFB_STDOUT_FBF_REF
 # .CURDIR comes before the other directories on .PATH, as it does for
 # an unpatched file: w(1) has an extern.h of its own and ps(1)'s
 # directory on its .PATH.
+# mkimg(1) has an endian.h of its own, which it includes with quotes;
+# with -I it would be the <endian.h> of the host's headers as well
+# (glibc's <sys/types.h> includes one).
 .if exists(${MKFB_TOP}/patches/${RELDIR})
+.if ${_MKFB_RELDIR} != "usr.bin/mkimg"
 CFLAGS+=	-I${.CURDIR}
+.endif
 CFLAGS+=	-iquote ${.OBJDIR}
 CFLAGS+=	-iquote ${.CURDIR}
 .for _d in ${.PATH:M/*:N${.CURDIR}:N${.OBJDIR}}
@@ -367,9 +372,12 @@ PERM_PATH=	${MKFB_ROOT}/var/at
 
 # The lpr programs include common_source's pathnames.h, which is
 # patched (patches/usr.sbin/lpr/common_source); its patched copy is in
-# common_source's object directory, which comes first.
+# common_source's object directory, which comes first: in
+# STATIC_CFLAGS, as the overrides above, and not by expanding CFLAGS
+# here, which loses share/mk's -MD and with it the dependency files
+# that the notices and the release manifest are made from.
 .if ${_MKFB_RELDIR:Musr.sbin/lpr/*} && ${_MKFB_RELDIR} != "usr.sbin/lpr/common_source"
-CFLAGS:=	-I${.OBJDIR:H}/common_source ${CFLAGS}
+STATIC_CFLAGS:=	-I${.OBJDIR:H}/common_source ${STATIC_CFLAGS}
 .endif
 # printjob.c has a static function named sendfile, which conflicts
 # with the sendfile(2) that macOS's <sys/socket.h> declares; the
@@ -539,9 +547,11 @@ CC:=		sh ${MKFB_TOP}/mk/hostcc.sh ${CC}
 .if ${_MKFB_RELDIR} == "lib/libmagic"
 LDFLAGS+=	-L${MKFB_STAGE}/usr/lib
 LDADD+=		${_MKFB_LIBS}
-# mkmagic is compiled with ${CFLAGS} alone, without the override's
-# directory in ${STATIC_CFLAGS}; it reads the same config.h.
-CFLAGS:=	-I${MKFB_TOP}/compat/override/lib/libmagic ${CFLAGS}
+# mkmagic is compiled by ${HOST_CC} with ${CFLAGS} alone, without the
+# override's directory in ${STATIC_CFLAGS}; it reads the same
+# config.h.  The directory is given to the compiler's name: expanding
+# CFLAGS here would lose share/mk's -MD (see the overrides above).
+HOST_CC+=	-I${MKFB_TOP}/compat/override/lib/libmagic
 .endif
 
 # tftp's read_init() has the name of a function in libedit's read.c.

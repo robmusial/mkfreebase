@@ -27,10 +27,21 @@
 
 /*
  * FreeBSD's setresuid(2) and setresgid(2) on NetBSD, which has neither.
- * setreuid(2) sets the real and effective IDs, and sets the saved ID
- * to the new effective one whenever the real ID is set; the saved ID
- * asked for must be that, or be left alone (-1), and the call fails
- * with EPERM otherwise.  OpenSSH, the caller, sets all three to one ID.
+ *
+ * With all three IDs the same, which is how the programs here give up
+ * a privilege for good (OpenSSH, traceroute6(8), bsdlabel(8)),
+ * setuid(2) does it: it sets the real, the effective and the saved ID,
+ * for the superuser and for a process whose real ID is the one asked
+ * for.  setreuid(2) alone would not do: it sets the saved ID, to the
+ * new effective one, only when it changes the real ID, so that a
+ * set-user-ID program that drops to its real ID would keep the saved
+ * one, and could take the privilege back.
+ *
+ * The other cases go to setreuid(2) when its rule gives what was asked
+ * for: a saved ID equal to the new effective ID when the real ID
+ * changes, and a saved ID left alone (-1) when it does not.  NetBSD
+ * has no call for anything else, and none to read the saved ID; the
+ * call then fails with EPERM and changes nothing.
  */
 #ifdef __NetBSD__
 
@@ -45,10 +56,19 @@ int	setresgid(gid_t, gid_t, gid_t);
 int
 setresuid(uid_t ruid, uid_t euid, uid_t suid)
 {
-	uid_t neweuid;
+	const uid_t none = (uid_t)-1;
+	int changes;
 
-	neweuid = euid != (uid_t)-1 ? euid : geteuid();
-	if (suid != (uid_t)-1 && (suid != neweuid || ruid == (uid_t)-1)) {
+	if (ruid != none && ruid == euid && euid == suid) {
+		if (setuid(ruid) == 0)
+			return (0);
+		if (errno != EPERM)
+			return (-1);
+		/* Not the real ID: setreuid(2) changes it, below. */
+	}
+	changes = ruid != none && ruid != getuid();
+	if (suid == none ? changes :
+	    (!changes || suid != (euid != none ? euid : geteuid()))) {
 		errno = EPERM;
 		return (-1);
 	}
@@ -58,10 +78,19 @@ setresuid(uid_t ruid, uid_t euid, uid_t suid)
 int
 setresgid(gid_t rgid, gid_t egid, gid_t sgid)
 {
-	gid_t newegid;
+	const gid_t none = (gid_t)-1;
+	int changes;
 
-	newegid = egid != (gid_t)-1 ? egid : getegid();
-	if (sgid != (gid_t)-1 && (sgid != newegid || rgid == (gid_t)-1)) {
+	if (rgid != none && rgid == egid && egid == sgid) {
+		if (setgid(rgid) == 0)
+			return (0);
+		if (errno != EPERM)
+			return (-1);
+		/* Not the real ID: setregid(2) changes it, below. */
+	}
+	changes = rgid != none && rgid != getgid();
+	if (sgid == none ? changes :
+	    (!changes || sgid != (egid != none ? egid : getegid()))) {
 		errno = EPERM;
 		return (-1);
 	}

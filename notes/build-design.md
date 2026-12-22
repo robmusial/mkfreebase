@@ -474,8 +474,12 @@ The install also writes the group's notices file
 `usr/share/doc/mkfreebase/<group>/NOTICES`. It is made from the
 compiler's dependency files of the build being installed: every
 source file and header compiled into the group's programs, the
-compatibility library and libegacy, without the tests. For each the
-first comment with a copyright notice is its notice; equal notices
+compatibility library and libegacy, without the tests. The
+libraries that the build stages on a host that lacks them (libedit,
+libbz2, liblzma, libzstd, libcrypt) are read too, and so are the
+object directories below a program's (`usr.sbin/lpr`,
+`usr.sbin/cron`). For each the first comment with a copyright
+notice is its notice; equal notices
 are printed once with their files, after the acknowledgements that
 licenses with an advertising clause require and the texts of
 mkfreebase's `LICENSE` and FreeBSD's `COPYRIGHT`. The GPL's text is
@@ -519,12 +523,13 @@ under a wrapper that writes its exit status and then sends SIGTERM to
 timeout(1), which passes it to all its descendants. On macOS, which
 has no subreaper, processes whose parent has exited escape timeout(1);
 `scripts/tests.sh` ends those that still use the case's directory, with
-lsof(8), before it removes the directory. The cases run below
-`$TMPDIR`, or `/var/tmp` when it is not set: `/tmp` is tmpfs on Fedora,
-where reading a hole through a shared mapping allocates it, and
-FreeBSD's cmp maps the files it compares, which filled in the sparse
-files of cp's tests. Cases that require root or missing programs are
-skipped. Kyua itself (C++, Lua and SQLite) is not built.
+lsof(8), before it removes the directory; on NetBSD and OpenBSD, which
+have no subreaper either, it finds them with fstat(1). The cases run
+below `$TMPDIR`, or `/var/tmp` when it is not set: `/tmp` is tmpfs on
+Fedora, where reading a hole through a shared mapping allocates it,
+and FreeBSD's cmp maps the files it compares, which filled in the
+sparse files of cp's tests. Cases that require root or missing
+programs are skipped. Kyua itself (C++, Lua and SQLite) is not built.
 
 FreeBSD's tests leave gaps: many programs have none, and none copies
 between two file systems. The project's own cases fill them

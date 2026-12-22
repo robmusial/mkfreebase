@@ -132,8 +132,15 @@ mkfb_sysctl(const int *name, u_int namelen, void *oldp, size_t *oldlenp,
 		s = u.nodename;
 		break;
 	case CTL_HW << 8 | HW_MACHINE:
-	case CTL_HW << 8 | HW_MACHINE_ARCH:
 		s = u.machine;
+		break;
+	case CTL_HW << 8 | HW_MACHINE_ARCH:
+#if defined(__NetBSD__) || defined(__OpenBSD__)
+		/* Not always the machine: NetBSD's evbarm is aarch64. */
+		s = mkfb_bsd_machine_arch();
+#else
+		s = u.machine;
+#endif
 		break;
 	case CTL_KERN << 8 | KERN_ARGMAX:
 		ival = (int)sysconf(_SC_ARG_MAX);

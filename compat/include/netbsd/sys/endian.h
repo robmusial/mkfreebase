@@ -33,9 +33,15 @@
  * same names (mkimg(1), libarchive's cpio reader).  While NetBSD's
  * <sys/types.h> is read, NetBSD's functions are given other names;
  * an explicit #include <sys/endian.h> makes the FreeBSD names refer
- * to them again.
+ * to them again.  When NetBSD's header was read by name before
+ * <sys/types.h> (its guard, _SYS_ENDIAN_H_, is set), the functions
+ * have their own names, and nothing is renamed.
  */
-#ifdef _MKFB_NETBSD_SYS_TYPES_IN
+#if defined(_MKFB_NETBSD_SYS_TYPES_IN) && defined(_SYS_ENDIAN_H_)
+
+#include_next <sys/endian.h>
+
+#elif defined(_MKFB_NETBSD_SYS_TYPES_IN)
 
 #define	be16enc	__mkfb_netbsd_be16enc
 #define	be32enc	__mkfb_netbsd_be32enc

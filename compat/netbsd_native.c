@@ -56,6 +56,13 @@
 
 #define	COPY(d, s)	(void)strlcpy((d), (s), sizeof(d))
 
+/*
+ * The kernel reports nice values above its own NZERO, 20.  The macro
+ * cannot be used for it: compat/include/common/limits.h gives the
+ * programs FreeBSD's, which is 0.
+ */
+#define	HOST_NZERO	20
+
 static void
 fill(const struct kinfo_proc2 *p, struct mkfb_bsd_proc *np)
 {
@@ -112,7 +119,7 @@ fill(const struct kinfo_proc2 *p, struct mkfb_bsd_proc *np)
 		    MKFB_BSD_RUN : MKFB_BSD_SLEEP;
 		break;
 	}
-	np->nice = p->p_nice - NZERO;
+	np->nice = p->p_nice - HOST_NZERO;
 	np->jobc = p->p_jobc;
 	np->cpuid = (int)p->p_cpuid;
 	np->nlwps = (int)p->p_nlwps;
@@ -122,7 +129,9 @@ fill(const struct kinfo_proc2 *p, struct mkfb_bsd_proc *np)
 	COPY(np->emul, p->p_ename);
 	np->start_sec = (int64_t)p->p_ustart_sec;
 	np->start_usec = (int32_t)p->p_ustart_usec;
-	np->vsize = (uint64_t)p->p_vm_vsize * (uint64_t)getpagesize();
+	/* A count of pages in 32 bits; not to be extended with a sign. */
+	np->vsize = (uint64_t)(uint32_t)p->p_vm_vsize *
+	    (uint64_t)getpagesize();
 	np->rss = (uint64_t)p->p_vm_rssize;
 	np->tsize = (uint64_t)p->p_vm_tsize;
 	np->dsize = (uint64_t)p->p_vm_dsize;
@@ -169,8 +178,10 @@ mkfb_bsd_procs(int pid, struct mkfb_bsd_proc **pp, size_t *countp)
 		mib[3] = pid;
 	}
 	for (tries = 0; tries < 8; tries++) {
-		if (sysctl(mib, 6, NULL, &len, NULL, 0) == -1)
+		if (sysctl(mib, 6, NULL, &len, NULL, 0) == -1) {
+			free(kp);
 			return (-1);
+		}
 		len += len / 8 + sizeof(*kp);
 		free(kp);
 		if ((kp = malloc(len)) == NULL)
@@ -182,6 +193,12 @@ mkfb_bsd_procs(int pid, struct mkfb_bsd_proc **pp, size_t *countp)
 			free(kp);
 			return (-1);
 		}
+	}
+	if (tries == 8) {
+		/* The table grew each time; the buffer is not filled. */
+		free(kp);
+		errno = ENOMEM;
+		return (-1);
 	}
 	n = len / sizeof(*kp);
 	if ((np = calloc(n + 1, sizeof(*np))) == NULL) {
@@ -215,6 +232,35 @@ mkfb_bsd_procargs(int pid, int env, size_t *lenp)
 	buf[len] = '\0';
 	*lenp = len;
 	return (buf);
+}
+
+/*
+ * The names of the file system types, separated by spaces.  The node
+ * is made when the kernel starts and has no fixed number, so it is
+ * found by name.
+ */
+char *
+mkfb_bsd_fstypes(void)
+{
+	char *list;
+	size_t len;
+
+	if (sysctlbyname("vfs.generic.fstypes", NULL, &len, NULL, 0) == -1 ||
+	    (list = malloc(len + 1)) == NULL)
+		return (NULL);
+	if (sysctlbyname("vfs.generic.fstypes", list, &len, NULL, 0) == -1) {
+		free(list);
+		return (NULL);
+	}
+	list[len] = '\0';
+	return (list);
+}
+
+/* The processor architecture, uname(1)'s -p: the host's own name. */
+const char *
+mkfb_bsd_machine_arch(void)
+{
+	return (MACHINE_ARCH);
 }
 
 int

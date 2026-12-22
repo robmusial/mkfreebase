@@ -41,6 +41,7 @@
 #ifdef __OpenBSD__
 
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 
 #include <errno.h>
@@ -54,24 +55,8 @@
 
 static FILE	*utfp;
 static int	 utdb = UTXDB_ACTIVE;
-static const char *utfile;
 static uid_t	 utuid;
 static struct utmpx utx;
-
-static const char *
-dbpath(void)
-{
-	if (utfile != NULL)
-		return (utfile);
-	switch (utdb) {
-	case UTXDB_LOG:
-		return (_PATH_WTMP);
-	case UTXDB_LASTLOGIN:
-		return (_PATH_LASTLOG);
-	default:
-		return (_PATH_UTMP);
-	}
-}
 
 /* Copy a field that need not end with a NUL. */
 static void
@@ -105,9 +90,9 @@ nextlast(void)
 	struct lastlog ll;
 	struct passwd *pw;
 
+	/* The entries are read in order; utuid is the next one's user. */
 	for (;;) {
-		if (fseeko(utfp, (off_t)utuid * sizeof(ll), SEEK_SET) == -1 ||
-		    fread(&ll, sizeof(ll), 1, utfp) != 1)
+		if (fread(&ll, sizeof(ll), 1, utfp) != 1)
 			return (NULL);
 		utuid++;
 		if (ll.ll_time == 0 || (pw = getpwuid(utuid - 1)) == NULL)
@@ -115,9 +100,9 @@ nextlast(void)
 		memset(&utx, 0, sizeof(utx));
 		utx.ut_type = USER_PROCESS;
 		utx.ut_tv.tv_sec = ll.ll_time;
-		copy(utx.ut_user, sizeof(utx.ut_user), pw->pw_name,
+		copy(utx.ut_user, sizeof(utx.ut_user) - 1, pw->pw_name,
 		    strlen(pw->pw_name));
-		copy(utx.ut_line, sizeof(utx.ut_line), ll.ll_line,
+		copy(utx.ut_line, sizeof(utx.ut_line) - 1, ll.ll_line,
 		    sizeof(ll.ll_line));
 		copy(utx.ut_host, sizeof(utx.ut_host) - 1, ll.ll_host,
 		    sizeof(ll.ll_host));
@@ -132,9 +117,9 @@ getutxent(void)
 	short type;
 
 	if (utfp == NULL) {
-		if ((utfp = fopen(dbpath(), "re")) == NULL)
+		setutxent();
+		if (utfp == NULL)
 			return (NULL);
-		utuid = 0;
 	}
 	if (utdb == UTXDB_LASTLOGIN)
 		return (nextlast());
@@ -164,13 +149,13 @@ getutxent(void)
 		utx.ut_type = type;
 		utx.ut_tv.tv_sec = u.ut_time;
 		if (type == USER_PROCESS || type == DEAD_PROCESS) {
-			copy(utx.ut_line, sizeof(utx.ut_line), u.ut_line,
+			copy(utx.ut_line, sizeof(utx.ut_line) - 1, u.ut_line,
 			    sizeof(u.ut_line));
 			copy(utx.ut_id, sizeof(utx.ut_id), u.ut_line,
 			    sizeof(u.ut_line));
 		}
 		if (type == USER_PROCESS) {
-			copy(utx.ut_user, sizeof(utx.ut_user), u.ut_name,
+			copy(utx.ut_user, sizeof(utx.ut_user) - 1, u.ut_name,
 			    sizeof(u.ut_name));
 			copy(utx.ut_host, sizeof(utx.ut_host) - 1, u.ut_host,
 			    sizeof(u.ut_host));
@@ -241,16 +226,21 @@ getutxuser(const char *user)
 }
 
 /*
- * The records of time go to the log in OpenBSD's form.  Sessions are
- * OpenBSD's login(3) and logout(3)'s to record; they are refused.
+ * The records of time go to the log in OpenBSD's form: the clock's
+ * carry the name "date", as those of OpenBSD's date(1) do.  A record
+ * that could not be written whole is taken out again, as logwtmp(3)
+ * does.  Sessions are OpenBSD's login(3) and logout(3)'s to record;
+ * they are refused.
  */
 struct utmpx *
 pututxline(const struct utmpx *ut)
 {
 	static struct utmpx copyut;
+	struct stat sb;
 	struct utmp u;
 	const char *line, *name;
-	int fd;
+	ssize_t n;
+	int fd, serrno;
 
 	line = name = "";
 	switch (ut->ut_type) {
@@ -264,9 +254,11 @@ pututxline(const struct utmpx *ut)
 		break;
 	case OLD_TIME:
 		line = "|";
+		name = "date";
 		break;
 	case NEW_TIME:
 		line = "{";
+		name = "date";
 		break;
 	default:
 		errno = EPERM;
@@ -278,8 +270,18 @@ pututxline(const struct utmpx *ut)
 	u.ut_time = ut->ut_tv.tv_sec;
 	if ((fd = open(_PATH_WTMP, O_WRONLY | O_APPEND | O_CLOEXEC)) == -1)
 		return (NULL);
-	if (write(fd, &u, sizeof(u)) != (ssize_t)sizeof(u)) {
+	if (fstat(fd, &sb) == -1) {
+		serrno = errno;
 		(void)close(fd);
+		errno = serrno;
+		return (NULL);
+	}
+	n = write(fd, &u, sizeof(u));
+	if (n != (ssize_t)sizeof(u)) {
+		serrno = n == -1 ? errno : EIO;
+		(void)ftruncate(fd, sb.st_size);
+		(void)close(fd);
+		errno = serrno;
 		return (NULL);
 	}
 	(void)close(fd);
@@ -287,12 +289,11 @@ pututxline(const struct utmpx *ut)
 	return (&copyut);
 }
 
+/* As FreeBSD's: back to the sessions now active. */
 void
 setutxent(void)
 {
-	if (utfp != NULL)
-		rewind(utfp);
-	utuid = 0;
+	(void)setutxdb(UTXDB_ACTIVE, NULL);
 }
 
 void
@@ -304,27 +305,41 @@ endutxent(void)
 	}
 }
 
-/* As FreeBSD's, the file is opened here, and an error is open(2)'s. */
+/*
+ * As FreeBSD's (lib/libc/gen/getutxent.c): the file is opened here,
+ * and an error is fopen(3)'s.  The buffer holds whole entries, so that
+ * none is read in part while the file is written.
+ */
 int
 setutxdb(int db, const char *file)
 {
-	int fd;
+	size_t size;
 
+	size = sizeof(struct utmp);
 	switch (db) {
 	case UTXDB_ACTIVE:
-	case UTXDB_LOG:
+		if (file == NULL)
+			file = _PATH_UTMP;
+		break;
 	case UTXDB_LASTLOGIN:
+		if (file == NULL)
+			file = _PATH_LASTLOG;
+		size = sizeof(struct lastlog);
+		break;
+	case UTXDB_LOG:
+		if (file == NULL)
+			file = _PATH_WTMP;
 		break;
 	default:
 		errno = EINVAL;
 		return (-1);
 	}
 	endutxent();
-	utdb = db;
-	utfile = file;
-	if ((fd = open(dbpath(), O_RDONLY | O_CLOEXEC)) == -1)
+	if ((utfp = fopen(file, "re")) == NULL)
 		return (-1);
-	(void)close(fd);
+	(void)setvbuf(utfp, NULL, _IOFBF, BUFSIZ / size * size);
+	utdb = db;
+	utuid = 0;
 	return (0);
 }
 

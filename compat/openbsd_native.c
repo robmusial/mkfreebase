@@ -50,14 +50,22 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "bsd_native.h"
 
 #define	COPY(d, s)	(void)strlcpy((d), (s), sizeof(d))
 
+/*
+ * The kernel reports nice values above its own NZERO, 20.  The macro
+ * cannot be used for it: compat/include/common/limits.h gives the
+ * programs FreeBSD's, which is 0.
+ */
+#define	HOST_NZERO	20
+
 static void
-fill(const struct kinfo_proc *p, struct mkfb_bsd_proc *np)
+fill(const struct kinfo_proc *p, struct mkfb_bsd_proc *np, time_t now)
 {
 	int i;
 
@@ -114,7 +122,7 @@ fill(const struct kinfo_proc *p, struct mkfb_bsd_proc *np)
 			np->state = MKFB_BSD_SLEEP;
 			break;
 		}
-	np->nice = p->p_nice - NZERO;
+	np->nice = p->p_nice - HOST_NZERO;
 	np->jobc = p->p_jobc;
 	np->cpuid = (int)p->p_cpuid;
 	np->nlwps = 1;
@@ -148,7 +156,13 @@ fill(const struct kinfo_proc *p, struct mkfb_bsd_proc *np)
 	np->maxrss = p->p_uru_maxrss;
 	np->pctcpu = p->p_pctcpu;
 	np->slptime = p->p_slptime;
-	np->swtime = p->p_swtime;
+	/*
+	 * OpenBSD no longer counts the time in core, which FreeBSD's
+	 * ps(1) and top(1) need above 0 to show a share of the
+	 * processor: the age of the process, as on Linux and macOS.
+	 */
+	np->swtime = now > (time_t)p->p_ustart_sec ?
+	    (uint32_t)(now - (time_t)p->p_ustart_sec) : 1;
 	np->estcpu = p->p_estcpu;
 	/* OpenBSD's signal sets are 32 bits, FreeBSD's first word. */
 	np->siglist[0] = (uint32_t)p->p_siglist;
@@ -160,11 +174,16 @@ fill(const struct kinfo_proc *p, struct mkfb_bsd_proc *np)
 int
 mkfb_bsd_procs(int pid, struct mkfb_bsd_proc **pp, size_t *countp)
 {
-	int mib[6] = { CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0,
+	/*
+	 * KERN_PROC_ALL leaves the kernel's own threads out, which
+	 * FreeBSD lists as processes; KERN_PROC_KTHREAD has them too.
+	 */
+	int mib[6] = { CTL_KERN, KERN_PROC, KERN_PROC_KTHREAD, 0,
 	    sizeof(struct kinfo_proc), 0 };
 	struct kinfo_proc *kp = NULL;
 	struct mkfb_bsd_proc *np;
 	size_t len, n, i;
+	time_t now;
 	int tries;
 
 	if (pid > 0) {
@@ -172,8 +191,10 @@ mkfb_bsd_procs(int pid, struct mkfb_bsd_proc **pp, size_t *countp)
 		mib[3] = pid;
 	}
 	for (tries = 0; tries < 8; tries++) {
-		if (sysctl(mib, 6, NULL, &len, NULL, 0) == -1)
+		if (sysctl(mib, 6, NULL, &len, NULL, 0) == -1) {
+			free(kp);
 			return (-1);
+		}
 		len += len / 8 + sizeof(*kp);
 		free(kp);
 		if ((kp = malloc(len)) == NULL)
@@ -186,13 +207,20 @@ mkfb_bsd_procs(int pid, struct mkfb_bsd_proc **pp, size_t *countp)
 			return (-1);
 		}
 	}
+	if (tries == 8) {
+		/* The table grew each time; the buffer is not filled. */
+		free(kp);
+		errno = ENOMEM;
+		return (-1);
+	}
 	n = len / sizeof(*kp);
 	if ((np = calloc(n + 1, sizeof(*np))) == NULL) {
 		free(kp);
 		return (-1);
 	}
+	now = time(NULL);
 	for (i = 0; i < n; i++)
-		fill(&kp[i], &np[i]);
+		fill(&kp[i], &np[i], now);
 	free(kp);
 	*pp = np;
 	*countp = n;
@@ -241,6 +269,13 @@ mkfb_bsd_procargs(int pid, int env, size_t *lenp)
 	free(vec);
 	*lenp = total;
 	return (buf);
+}
+
+/* The processor architecture, uname(1)'s -p: the host's own name. */
+const char *
+mkfb_bsd_machine_arch(void)
+{
+	return (MACHINE_ARCH);
 }
 
 /* OpenBSD does not record the path of a process's executable. */

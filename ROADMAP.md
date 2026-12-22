@@ -14,7 +14,11 @@ Each step ends with a condition that says when it is done.
 - Phase 9 (2026-12-22): every group builds and installs on FreeBSD
   15.2, NetBSD 11.1 and OpenBSD 8.0, on amd64 and on arm64 (on
   OpenBSD without the PAM programs), and the recorded cases pass but
-  for host differences (`notes/platforms.md`, "BSD hosts").
+  for host differences (`notes/platforms.md`, "BSD hosts"). An
+  audit of that work found errors in the compatibility library
+  (among them setresuid(2) on NetBSD, which left the saved user ID
+  in place, and the process table on OpenBSD, which showed every
+  process as root's); they are corrected.
 - Phase 9 (2026-12-21): every group builds and installs, and every
   case recorded on FreeBSD passes, on Fedora on x86_64 and on
   aarch64, Debian 13, Ubuntu 26.04 LTS, AlmaLinux 10 (for Red Hat
@@ -343,7 +347,11 @@ Not before the two first targets work.
     LTS release, AlmaLinux for Red Hat Enterprise Linux, and Alpine
     with musl (`notes/platforms.md`). The BSDs are done
     (2026-12-22): FreeBSD 15.2, NetBSD 11.1 and OpenBSD 8.0 on amd64
-    and arm64 (`notes/platforms.md`, "BSD hosts"). Android remains.
+    and arm64 (`notes/platforms.md`, "BSD hosts"). The compatibility
+    code for the BSD hosts was then audited, and the errors found
+    are corrected (`notes/decisions.md`, "BSD host choices";
+    `notes/facts.md`, "From the audit of the BSD host port").
+    Android remains.
 30. **Windows** through mingw-w64, after the others are stable.
 
 ## Phase 10: maybe

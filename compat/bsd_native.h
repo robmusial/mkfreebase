@@ -97,6 +97,8 @@ int	mkfb_bsd_procs(int, struct mkfb_bsd_proc **, size_t *);
 char	*mkfb_bsd_procargs(int, int, size_t *);
 /* The path of a process's executable. */
 int	mkfb_bsd_pathname(int, char *, size_t);
+/* The processor architecture (hw.machine_arch). */
+const char *mkfb_bsd_machine_arch(void);
 /* The scheduler's fixed-point scale (kern.fscale). */
 int	mkfb_bsd_fscale(void);
 /* The time of the last boot. */
@@ -141,7 +143,12 @@ struct mkfb_bsd_fs {
 int	mkfb_bsd_statfs(const char *, int, struct mkfb_bsd_fs *);
 /* getfsstat(2): the count with a NULL buffer; wait as MNT_WAIT. */
 int	mkfb_bsd_getfsstat(struct mkfb_bsd_fs *, int, int);
-/* The file system types the kernel knows, by index from 0. */
+/* The file system types the kernel knows, by index from 0 (OpenBSD). */
 int	mkfb_bsd_vfsconf(int, char *, size_t, int *, int *);
+/*
+ * The same as one allocated string, the names separated by spaces
+ * (NetBSD's vfs.generic.fstypes).
+ */
+char	*mkfb_bsd_fstypes(void);
 
 #endif /* !_MKFB_BSD_NATIVE_H_ */

@@ -30,9 +30,10 @@
  * NetBSD and OpenBSD: the path must not leave the directory it starts
  * from.  compat/beneath_bsd.c does the lookup; the calls that take the
  * flags are renamed to it.  open(2) and openat(2) also fail with
- * FreeBSD's EMLINK for a symbolic link opened with O_NOFOLLOW.  Included by <fcntl.h>, <sys/stat.h> and
- * <unistd.h> in compat/include/netbsd and compat/include/openbsd.  The
- * flag values are bits that neither system uses.
+ * FreeBSD's EMLINK for a symbolic link opened with O_NOFOLLOW.
+ * Included by <fcntl.h>, <sys/stat.h> and <unistd.h> in
+ * compat/include/netbsd and compat/include/openbsd.  The flag values
+ * are bits that neither system uses.
  */
 #ifndef _MKFB_BENEATH_H_
 #define	_MKFB_BENEATH_H_

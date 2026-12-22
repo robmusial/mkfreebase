@@ -52,6 +52,8 @@ mkfb_##name(const char *nptr, char **endptr, int base)			\
 	char *end;							\
 	type v;								\
 									\
+	/* glibc stores no end for a base that is not valid. */	\
+	end = (char *)(uintptr_t)nptr;					\
 	v = name(nptr, &end, base);					\
 	if (end == nptr)						\
 		errno = EINVAL;						\

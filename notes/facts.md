@@ -366,6 +366,52 @@ From the builds on the BSD hosts (roadmap step 29):
   `${...}`; its clang rejects the `#include_next(<...>)` form.
   LibreSSL lacks DANE, Ed448 and `EVP_CIPHER_CTX_get_updated_iv()`.
 
+From the audit of the BSD host port (same day), each seen on the
+host or read in its sources:
+
+- **NetBSD's setreuid(2) sets the saved user ID only when the real
+  one changes** (`sys/kern/kern_prot.c`, `sys_setreuid`): with real
+  ID 1000 and effective and saved ID 0, `setreuid(1000, 1000)`
+  leaves the saved ID 0, and `seteuid(0)` then succeeds. setuid(2)
+  sets all three, for the superuser and for a process whose real ID
+  is the one asked for. setregid(2) and setgid(2) do the same.
+- **OpenBSD's `sigset_t` is one 32-bit word;** NetBSD's and
+  FreeBSD's are four. A structure of FreeBSD's that is compiled on
+  the host has the host's type in it (`struct kinfo_proc`'s signal
+  sets, in `<sys/user.h>`).
+- **`NZERO` is 20 on NetBSD (`<sys/syslimits.h>`) and OpenBSD
+  (`<sys/param.h>`),** and both kernels report a process's nice
+  value above it. The programs here see FreeBSD's `NZERO`, 0.
+- **OpenBSD's `KERN_PROC_ALL` leaves out the kernel's threads;**
+  `KERN_PROC_KTHREAD` has them too. Its kernel does not maintain
+  `p_swtime` (always 0).
+- **NetBSD's and OpenBSD's FFS store any file flag** inside the
+  settable masks, with or without a meaning: `chflags(2)` with
+  FreeBSD's `UF_NOUNLINK` succeeds, and the file can still be
+  removed.
+- **NetBSD's `vfs.generic.fstypes` has no fixed number** (it is
+  created when the kernel starts); number 3 below `vfs.generic` is
+  `usermount`. NetBSD's `DIOCMWEDGES` is `_IOR('d', 131, int)`,
+  FreeBSD's `DIOCGFWHEADS` with another type of the same size.
+- **NetBSD names a process after the file a symbolic link leads
+  to** (`sleep` for a link named `sleep.txt`), where FreeBSD and
+  OpenBSD keep the link's name; pgrep's and pkill's `-x` cases start
+  such a link. NetBSD has no `/var/empty`, which xargs's
+  `parallel1` case tests for. Its dynamic linker cannot map its
+  memory under the 32 MB address space limit of tail's
+  `longfile_r_enomem` case.
+- **fstat(1) on NetBSD and OpenBSD,** given directories, lists the
+  processes that have one open or as their working directory, with
+  the process ID in the third column.
+- **`CFLAGS:= ... ${CFLAGS}` in a make file read after `bsd.prog.mk`
+  loses `-MD`:** share/mk adds the dependency flags to `CFLAGS` under
+  a condition on `.TARGET`, which is empty when the assignment
+  expands it. The directory is then compiled without `.depend.*`
+  files, and the notices and the release manifest, which are made
+  from them, miss its sources.
+- **glibc's strtol(3) stores no end pointer for a base that is not
+  valid;** NetBSD's stores the start of the string.
+
 ## Confirmed from the NetBSD 11.1 sources (2026-12-19)
 
 Checked against `reference/netbsd/11.1/src`. Only what bears on the

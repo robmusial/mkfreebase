@@ -53,13 +53,21 @@ scandir_dirp(DIR *dirp, struct dirent ***namelist, select_fn *select,
 {
 	struct dirent *d, *p, **names, **n;
 	size_t arraysz, numitems, size;
+	int serrno;
 
 	numitems = 0;
 	arraysz = 32;
 	names = malloc(arraysz * sizeof(*names));
 	if (names == NULL)
 		return (-1);
-	while ((d = readdir(dirp)) != NULL) {
+	/* As FreeBSD's scandir(3): an error of readdir(3) is one here. */
+	for (;;) {
+		errno = 0;
+		if ((d = readdir(dirp)) == NULL) {
+			if (errno != 0)
+				goto fail;
+			break;
+		}
 		if (select != NULL && !(*select)(d))
 			continue;
 		if (numitems >= arraysz) {
@@ -82,9 +90,11 @@ scandir_dirp(DIR *dirp, struct dirent ***namelist, select_fn *select,
 	return ((int)numitems);
 
 fail:
+	serrno = errno;
 	while (numitems > 0)
 		free(names[--numitems]);
 	free(names);
+	errno = serrno;
 	return (-1);
 }
 

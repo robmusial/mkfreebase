@@ -29,12 +29,27 @@
  * mkfreebase: the file flags of FreeBSD's <sys/stat.h> that OpenBSD's
  * lacks, with FreeBSD's values, which OpenBSD does not use.  The flags
  * both have (UF_NODUMP, UF_IMMUTABLE, UF_APPEND, UF_OPAQUE,
- * SF_ARCHIVED, SF_IMMUTABLE, SF_APPEND) have the same values on both;
- * OpenBSD's chflags(2) refuses the others.  The time of creation and
- * S_IFWHT, below.  And
- * AT_RESOLVE_BENEATH (compat/beneath_bsd.c).
+ * SF_ARCHIVED, SF_IMMUTABLE, SF_APPEND) have the same values on both.
+ * OpenBSD's file systems store the others without acting on them, so
+ * libmkfb's chflags(2) family refuses them, and has FreeBSD's
+ * lchflags(2), which OpenBSD lacks (compat/chflagsat.c).  The time of
+ * creation and S_IFWHT, below.  And AT_RESOLVE_BENEATH
+ * (compat/beneath_bsd.c).
  */
+/*
+ * OpenBSD's header includes <sys/time.h>, whose wrapper here includes
+ * this file again, before OpenBSD's declarations are read.  The
+ * chflags(2) names, which OpenBSD declares with another type, are
+ * renamed only once the outermost #include_next has returned.
+ */
+#ifndef _MKFB_OPENBSD_SYS_STAT_IN
+#define	_MKFB_OPENBSD_SYS_STAT_IN
 #include_next <sys/stat.h>
+#undef	_MKFB_OPENBSD_SYS_STAT_IN
+#define	_MKFB_OPENBSD_SYS_STAT_READ
+#else
+#include_next <sys/stat.h>
+#endif
 
 #ifndef _MKFB_OPENBSD_SYS_STAT_H_
 #define	_MKFB_OPENBSD_SYS_STAT_H_
@@ -98,3 +113,27 @@
 #include <mkfb_beneath.h>
 
 #endif /* !_MKFB_OPENBSD_SYS_STAT_H_ */
+
+#if defined(_MKFB_OPENBSD_SYS_STAT_READ) && !defined(_MKFB_OPENBSD_CHFLAGS_)
+#define	_MKFB_OPENBSD_CHFLAGS_
+
+#include <sys/cdefs.h>
+
+/*
+ * FreeBSD's chflags(2) family, which fails for a flag that the host
+ * does not have (compat/chflagsat.c).
+ */
+__BEGIN_DECLS
+int	mkfb_chflags(const char *, unsigned long);
+int	mkfb_lchflags(const char *, unsigned long);
+int	mkfb_fchflags(int, unsigned long);
+int	mkfb_chflagsat(int, const char *, unsigned long, int);
+__END_DECLS
+#ifndef MKFB_CHFLAGS_IMPL
+#define	chflags		mkfb_chflags
+#define	lchflags	mkfb_lchflags
+#define	fchflags	mkfb_fchflags
+#define	chflagsat	mkfb_chflagsat
+#endif
+
+#endif /* _MKFB_OPENBSD_SYS_STAT_READ && !_MKFB_OPENBSD_CHFLAGS_ */

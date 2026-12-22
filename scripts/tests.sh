@@ -126,24 +126,34 @@ work=$(mktemp -d "$work/mkfb-tests.XXXXXX") || exit 1
 # FreeBSD's reaper keep them (uniq's "interactive" cases leave
 # "yes | uniq" running).  They still have the case's directory as
 # their working directory, so lsof(8) finds them before it goes.
-if [ "$(uname -s)" = Darwin ] && [ -x /usr/sbin/lsof ]; then
-	lsof=/usr/sbin/lsof
-else
-	lsof=
-fi
-# scrub dir: end what still runs in a case's directory (macOS), and
-# remove a directory that test cases left unreadable or with file
-# flags set (chflags(1) where the host has it).
+# NetBSD and OpenBSD are in the same position: they have no reaper,
+# and libmkfb finds a process's descendants by their parents.  Their
+# fstat(1) names the processes that have a given directory open.
+lsof= fstat=
+case $(uname -s) in
+Darwin)	[ ! -x /usr/sbin/lsof ] || lsof=/usr/sbin/lsof ;;
+NetBSD|OpenBSD)
+	[ ! -x /usr/bin/fstat ] || fstat=/usr/bin/fstat ;;
+esac
+# scrub dir: end what still runs in a case's directory (macOS, NetBSD
+# and OpenBSD), and remove a directory that test cases left unreadable
+# or with file flags set (chflags(1) where the host has it).
 scrub()
 {
 	local p
+	chflags -R 0 "$1" 2>/dev/null
+	chmod -R u+rwx "$1" 2>/dev/null
 	if [ -n "$lsof" ] && [ -d "$1" ]; then
 		for p in $("$lsof" -t +D "$1" 2>/dev/null); do
 			[ "$p" != $$ ] && kill -KILL "$p" 2>/dev/null
 		done
 	fi
-	chflags -R 0 "$1" 2>/dev/null
-	chmod -R u+rwx "$1" 2>/dev/null
+	if [ -n "$fstat" ] && [ -d "$1" ]; then
+		for p in $(find "$1" -type d -exec "$fstat" {} + 2>/dev/null |
+		    awk '$3 ~ /^[0-9]+$/ { print $3 }' | sort -u); do
+			[ "$p" != $$ ] && kill -KILL "$p" 2>/dev/null
+		done
+	fi
 	rm -rf "$1"
 }
 # A signal ends the run; without the exit the shell would go on with

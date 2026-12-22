@@ -43,6 +43,12 @@ mkfb_tcgetattr(int fd, struct termios *t)
 
 	if (tcgetattr(fd, t) == -1)
 		return (-1);
+	/*
+	 * The bit is this library's and can have reached the kernel
+	 * through a call that is not wrapped (openpty(3) in script(1));
+	 * it says nothing there.
+	 */
+	t->c_cflag &= ~(tcflag_t)MKFB_CRTS_IFLOW;
 	if (t->c_cflag & CCTS_OFLOW)
 		t->c_cflag |= MKFB_CRTS_IFLOW;
 	return (0);

@@ -27,12 +27,13 @@
 
 /*
  * mkfreebase: NetBSD's ctype(3) functions fault on a negative argument
- * other than EOF, on purpose, while FreeBSD's find such a value in no
- * class and toupper(3) and tolower(3) return it unchanged.  FreeBSD's
- * programs pass a plain char that can be negative (awk's
- * isspace((int) *s), for one), so the functions are wrapped to behave
- * as FreeBSD's do.  Inline functions, so that the argument is
- * evaluated once; C only, as <cctype> undefines the macros.
+ * other than EOF, on purpose, and read past their table for one above
+ * 255, while FreeBSD's find such a value in no class and toupper(3)
+ * and tolower(3) return it unchanged.  FreeBSD's programs pass a plain
+ * char that can be negative (awk's isspace((int) *s), for one), so the
+ * functions are wrapped to behave as FreeBSD's do.  Inline functions,
+ * so that the argument is evaluated once; C only, as <cctype>
+ * undefines the macros.
  */
 #include_next <ctype.h>
 
@@ -44,14 +45,14 @@ static __inline int							\
 mkfb_##name(int __c)							\
 {									\
 									\
-	return (__c < 0 ? 0 : name(__c));				\
+	return (__c < 0 || __c > 255 ? 0 : name(__c));				\
 }
 #define	_MKFB_CTYPE_TO(name)						\
 static __inline int							\
 mkfb_##name(int __c)							\
 {									\
 									\
-	return (__c < 0 ? __c : name(__c));				\
+	return (__c < 0 || __c > 255 ? __c : name(__c));				\
 }
 
 _MKFB_CTYPE_IS(isalnum)

@@ -908,6 +908,9 @@ pathname(pid_t pid, void *oldp, size_t *oldlenp)
 
 #include "bsd_native.h"
 
+#define	SIGCOPY(set, words)						\
+	memcpy(&(set), (words), MIN(sizeof(set), sizeof(words)))
+
 static void
 fill_bsd(const struct mkfb_bsd_proc *np, struct kinfo_proc *kp, int fscale)
 {
@@ -920,16 +923,24 @@ fill_bsd(const struct mkfb_bsd_proc *np, struct kinfo_proc *kp, int fscale)
 	kp->ki_ppid = np->ppid;
 	kp->ki_pgid = np->pgid;
 	kp->ki_sid = np->sid;
-	/* As FreeBSD: 0 without a controlling terminal. */
-	kp->ki_tpgid = np->tdev == UINT64_MAX ? 0 : np->tpgid;
+	/*
+	 * As FreeBSD: 0 without a controlling terminal, and NO_PID for
+	 * a terminal without a foreground process group.
+	 */
+	kp->ki_tpgid = np->tdev == UINT64_MAX ? 0 :
+	    np->tpgid == -1 ? 100000 : np->tpgid;
 	kp->ki_uid = np->uid;
 	kp->ki_ruid = np->ruid;
 	kp->ki_svuid = np->svuid;
 	kp->ki_rgid = np->rgid;
 	kp->ki_svgid = np->svgid;
-	for (i = 0; i < np->ngroups && i < KI_NGROUPS; i++)
-		kp->ki_groups[i] = np->groups[i];
-	kp->ki_ngroups = (short)i;
+	/* As FreeBSD: the effective group, then the supplementary ones. */
+	kp->ki_groups[0] = np->gid;
+	for (i = 0; i < np->ngroups && i + 1 < KI_NGROUPS; i++)
+		kp->ki_groups[i + 1] = np->groups[i];
+	if (i < np->ngroups)
+		kp->ki_cr_flags |= KI_CRF_GRP_OVERFLOW;
+	kp->ki_ngroups = (short)(i + 1);
 	kp->ki_jobc = (short)np->jobc;
 	kp->ki_flag = P_INMEM;
 	if (np->flags & MKFB_BSD_CTTY)
@@ -1015,11 +1026,14 @@ fill_bsd(const struct mkfb_bsd_proc *np, struct kinfo_proc *kp, int fscale)
 	kp->ki_swtime = np->swtime;
 	kp->ki_slptime = np->slptime;
 	kp->ki_estcpu = (u_int)np->estcpu;
-	/* Both systems' sigset_t are four 32-bit words. */
-	memcpy(&kp->ki_siglist, np->siglist, sizeof(np->siglist));
-	memcpy(&kp->ki_sigmask, np->sigmask, sizeof(np->sigmask));
-	memcpy(&kp->ki_sigignore, np->sigignore, sizeof(np->sigignore));
-	memcpy(&kp->ki_sigcatch, np->sigcatch, sizeof(np->sigcatch));
+	/*
+	 * The members are the host's sigset_t: four 32-bit words on
+	 * NetBSD, as on FreeBSD, and one on OpenBSD.
+	 */
+	SIGCOPY(kp->ki_siglist, np->siglist);
+	SIGCOPY(kp->ki_sigmask, np->sigmask);
+	SIGCOPY(kp->ki_sigignore, np->sigignore);
+	SIGCOPY(kp->ki_sigcatch, np->sigcatch);
 }
 
 struct kinfo_proc *
@@ -1057,8 +1071,9 @@ mkfb_proc_strings(pid_t pid, int what, int nchr)
 	if ((buf = mkfb_bsd_procargs((int)pid, what == KERN_PROC_ENV,
 	    &len)) == NULL)
 		return (NULL);
+	/* An argument can be empty; the length ends the strings. */
 	n = total = 0;
-	for (s = buf; s < buf + len && *s != '\0'; s += need, n++) {
+	for (s = buf; s < buf + len; s += need, n++) {
 		need = strlen(s) + 1;
 		if (nchr > 0 && total + need > (size_t)nchr)
 			break;

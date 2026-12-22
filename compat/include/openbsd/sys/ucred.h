@@ -28,9 +28,14 @@
 /*
  * mkfreebase: FreeBSD's struct xucred (compat/include/common/sys).
  * OpenBSD's <sys/ucred.h> has a struct xucred of another layout, which
- * is renamed out of the way.
+ * is renamed out of the way.  compat/openbsd_native.c (MKFB_NATIVE)
+ * sees OpenBSD's own: struct statfs holds it, in its export_args.
  */
+#ifdef MKFB_NATIVE
+#include_next <sys/ucred.h>
+#else
 #define	xucred	__mkfb_openbsd_xucred
 #include_next <sys/ucred.h>
 #undef	xucred
 #include <sys/mkfb_ucred.h>
+#endif

@@ -244,8 +244,10 @@ reap_kill(struct procctl_reaper_kill *rk)
 	if (rk->rk_flags & REAPER_KILL_SUBTREE)
 		root = rk->rk_subtree;
 	if (descendants(root, (rk->rk_flags & REAPER_KILL_CHILDREN) != 0,
-	    &l, &nchildren) == -1)
+	    &l, &nchildren) == -1) {
+		free(l.pids);
 		return (-1);
+	}
 	rk->rk_killed = 0;
 	rk->rk_fpid = -1;
 	for (i = 0; i < l.n; i++) {
@@ -275,8 +277,10 @@ reap_status(struct procctl_reaper_status *rs)
 	u_int nchildren;
 
 	memset(rs, 0, sizeof(*rs));
-	if (descendants(getpid(), 0, &l, &nchildren) == -1)
+	if (descendants(getpid(), 0, &l, &nchildren) == -1) {
+		free(l.pids);
 		return (-1);
+	}
 	rs->rs_flags = REAPER_STATUS_OWNED;
 	rs->rs_children = nchildren;
 	rs->rs_descendants = (u_int)l.n;

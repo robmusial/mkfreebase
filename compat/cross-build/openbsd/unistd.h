@@ -32,7 +32,7 @@
  * OpenBSD's returns int; its declaration is renamed here, so that the
  * two do not conflict.  A call of the void function still reaches
  * OpenBSD's closefrom, whose return value it ignores.  It also adds
- * FreeBSD's eaccess(2) and lchflags(2), which OpenBSD lacks.
+ * FreeBSD's eaccess(2), which OpenBSD lacks.
  */
 #define	closefrom	__mkfb_openbsd_closefrom
 #include_next <unistd.h>
@@ -53,14 +53,6 @@ static __inline int
 eaccess(const char *path, int mode)
 {
 	return (faccessat(AT_FDCWD, path, mode, AT_EACCESS));
-}
-
-/* FreeBSD's lchflags(2), as OpenBSD's chflagsat(2) of the link. */
-static __inline int
-lchflags(const char *path, unsigned long flags)
-{
-	return (chflagsat(AT_FDCWD, path, (unsigned int)flags,
-	    AT_SYMLINK_NOFOLLOW));
 }
 
 #endif /* !_MKFB_CB_OPENBSD_UNISTD_H_ */

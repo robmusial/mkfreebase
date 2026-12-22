@@ -147,7 +147,7 @@ for d in "$@"; do
 	o=$(cd "$src/$d" && "$wrapper" -V .OBJDIR 2>/dev/null) || o=
 	[ -n "$o" ] && ls "$o"/.depend.* > /dev/null 2>&1 && continue
 	case $d in
-	lib/libedit|lib/libbz2|lib/liblzma|lib/libzstd)
+	lib/libedit|lib/libbz2|lib/liblzma|lib/libzstd|lib/libcrypt)
 		# Staged only where the host lacks the library; the
 		# manifest of a release joins those of every host.
 		echo "release-files.sh: $d: not built on this host" >&2 ;;

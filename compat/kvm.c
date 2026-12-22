@@ -134,12 +134,23 @@ struct kinfo_proc *
 kvm_getprocs(kvm_t *kd, int op, int arg, int *cnt)
 {
 	size_t n;
+	int serrno;
 
 	free(kd->procs);
-	if ((kd->procs = mkfb_kinfo_procs(op, arg, &n)) == NULL) {
+	kd->procs = mkfb_kinfo_procs(op, arg, &n);
+	/* As FreeBSD's sysctl: a process asked for by ID must exist. */
+	if (kd->procs != NULL && n == 0 &&
+	    (op & ~KERN_PROC_INC_THREAD) == KERN_PROC_PID) {
+		free(kd->procs);
+		kd->procs = NULL;
+		errno = ESRCH;
+	}
+	if (kd->procs == NULL) {
+		serrno = errno;
 		(void)snprintf(kd->errbuf, sizeof(kd->errbuf),
-		    "kvm_getprocs: %s", strerror(errno));
+		    "kvm_getprocs: %s", strerror(serrno));
 		*cnt = 0;
+		errno = serrno;
 		return (NULL);
 	}
 	*cnt = (int)n;

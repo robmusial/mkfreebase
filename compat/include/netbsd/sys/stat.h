@@ -30,8 +30,9 @@
  * lacks, with FreeBSD's values, which NetBSD does not use.  The flags
  * both have (UF_NODUMP, UF_IMMUTABLE, UF_APPEND, UF_OPAQUE,
  * SF_ARCHIVED, SF_IMMUTABLE, SF_APPEND, SF_SNAPSHOT) have the same
- * values on both; NetBSD's chflags(2) refuses the others.  And
- * FreeBSD's chflagsat(2), which NetBSD lacks (compat/chflagsat.c).
+ * values on both.  NetBSD's file systems store the others without
+ * acting on them, so libmkfb's chflags(2) family refuses them, and
+ * has FreeBSD's chflagsat(2), which NetBSD lacks (compat/chflagsat.c).
  */
 #include_next <sys/stat.h>
 
@@ -66,9 +67,22 @@
 #define	SF_NOUNLINK	0x00100000
 #endif
 
+/*
+ * FreeBSD's chflags(2) family, which fails for a flag that the host
+ * does not have (compat/chflagsat.c).
+ */
 __BEGIN_DECLS
-int	chflagsat(int, const char *, unsigned long, int);
+int	mkfb_chflags(const char *, unsigned long);
+int	mkfb_lchflags(const char *, unsigned long);
+int	mkfb_fchflags(int, unsigned long);
+int	mkfb_chflagsat(int, const char *, unsigned long, int);
 __END_DECLS
+#ifndef MKFB_CHFLAGS_IMPL
+#define	chflags		mkfb_chflags
+#define	lchflags	mkfb_lchflags
+#define	fchflags	mkfb_fchflags
+#define	chflagsat	mkfb_chflagsat
+#endif
 
 /* AT_RESOLVE_BENEATH (compat/beneath_bsd.c). */
 #include <mkfb_beneath.h>

@@ -726,7 +726,9 @@ Set on 2026-12-19:
     walked a component at a time from the directory descriptor, and
     an absolute path, a `..` above the start or an absolute symbolic
     link fails with EACCES, as on FreeBSD. It is not atomic against
-    a concurrent rename, which FreeBSD's kernel is.
+    a concurrent rename, which FreeBSD's kernel is. A path that ends
+    with a slash names a directory: a symbolic link there is followed,
+    and anything but a directory fails with ENOTDIR.
   - **`SEEK_DATA` and `SEEK_HOLE` are emulated on NetBSD and
     OpenBSD** (`compat/seekhole.c`): a file is all data, with the one
     hole at its end, which is what FreeBSD reports on a file system
@@ -735,8 +737,12 @@ Set on 2026-12-19:
     (`compat/utmpx_openbsd.c`): OpenBSD has no utmpx; the active
     sessions, the log and the last logins are translated from
     `/var/run/utmp`, `/var/log/wtmp` and `/var/log/lastlog` as they
-    are read. pututxline(3) writes the records of time (date(1)); a
-    session is OpenBSD's login(3) to record.
+    are read. pututxline(3) writes the records of time (date(1)),
+    with the name `date` that OpenBSD's date(1) gives them, and takes
+    a record out again that could not be written whole, as
+    logwtmp(3) does; a session is OpenBSD's login(3) to record.
+    setutxdb(3) opens the file itself and setutxent(3) goes back to
+    the active sessions, as FreeBSD's do.
   - **The BIND 8 message parser is FreeBSD's on OpenBSD:**
     OpenBSD's `<arpa/nameser.h>` is BIND 4's; FreeBSD's is read after
     it, and libmkfb has FreeBSD's `ns_parse.c`, `ns_name.c` and
@@ -752,9 +758,42 @@ Set on 2026-12-19:
   - **FreeBSD's `strtol(3)` family is matched on NetBSD and
     OpenBSD,** as on Linux (`compat/strtol.c`): EINVAL when the
     string has no number.
-  - **setresuid(2) and setresgid(2) on NetBSD** are libmkfb's, on
-    setreuid(2) and setregid(2): a saved ID other than the new
-    effective one fails with EPERM (`compat/setresuid.c`).
+  - **setresuid(2) and setresgid(2) on NetBSD** are libmkfb's
+    (`compat/setresuid.c`). With all three IDs the same, which is how
+    OpenSSH, traceroute6 and bsdlabel give up a privilege, they call
+    setuid(2) or setgid(2), which set the real, effective and saved
+    ID. setreuid(2) sets the saved ID only when it changes the real
+    one, so a set-user-ID program that dropped to its real ID through
+    it kept the saved ID and could take the privilege back (found in
+    the audit of 2026-12-22, and seen on NetBSD 11.1). Any other
+    request goes to setreuid(2) when its rule gives what was asked
+    for, and fails with EPERM when it does not.
+  - **The chflags(2) family refuses a flag that FreeBSD enforces
+    and the host lacks** on NetBSD and OpenBSD (`compat/chflagsat.c`,
+    EOPNOTSUPP, as FreeBSD's on a file system without the flag).
+    Their file systems store any bit, so `chflags uunlink` succeeded
+    and ls(1) showed a flag that protected nothing. The flags that
+    FreeBSD's UFS only stores (`uarch`, `uhidden`, `uoffline`,
+    `urdonly`, `ureparse`, `usparse`, `usystem`) are passed on and
+    stored, as on FreeBSD; ls's `o_flag` test sets `uarch`.
+  - **The process table on NetBSD and OpenBSD, as FreeBSD gives it**
+    (`compat/kinfo_proc.c` and the native files): the effective group
+    is the first of `ki_groups`, before the supplementary ones; nice
+    values are taken from the kernel's, which are 20 higher
+    (`NZERO` is FreeBSD's 0 in the programs' `<limits.h>`); OpenBSD's
+    kernel threads are listed (`KERN_PROC_KTHREAD`), as FreeBSD lists
+    its kernel processes; OpenBSD's time in core, which its kernel no
+    longer counts and without which ps(1) shows no share of the
+    processor, is the age of the process, as on Linux and macOS; an
+    empty argument does not end a process's arguments; and
+    `hw.machine_arch` (`uname -p`) is the host's `MACHINE_ARCH`
+    (`aarch64` on NetBSD's evbarm).
+  - **kvm_getprocs(3) fails with ESRCH for a process that does not
+    exist,** on every host, as FreeBSD's does (`compat/kvm.c`):
+    pgrep -F reports it, and ps -p ignores it.
+  - **`DIOCGFWHEADS` has a number of its own on NetBSD:** FreeBSD's
+    131 is NetBSD's `DIOCMWEDGES`, which succeeds and looks for
+    wedges on a disk opened for writing.
   - **mkimg has a patch** (`patches/usr.bin/mkimg/uuid.c.patch`): its
     UUID generator was defined for FreeBSD and Linux and declared
     everywhere, so the link failed on the other BSDs; the portable

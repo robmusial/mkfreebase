@@ -36,7 +36,9 @@
  * alike).  Directories are opened with O_NOFOLLOW, and the last
  * component is used with O_NOFOLLOW or AT_SYMLINK_NOFOLLOW once it is
  * known not to be a symbolic link, so that a link put in place
- * during the lookup is not followed.
+ * during the lookup is not followed.  A path that ends with a slash
+ * names a directory: a symbolic link there is followed, and anything
+ * else than a directory fails with ENOTDIR.
  */
 #if defined(__NetBSD__) || defined(__OpenBSD__)
 
@@ -84,12 +86,13 @@ static int
 beneath(int dirfd, const char *path, int follow, int *pfd,
     char last[NAME_MAX + 1])
 {
+	static char dot[] = ".";
 	char buf[PATH_MAX], link[PATH_MAX], *comp, *rest;
 	int fds[BENEATH_MAXDEPTH + 1];
 	struct stat st;
 	ssize_t n;
 	size_t len;
-	int depth, fd, links;
+	int depth, fd, final, links, mustdir;
 
 	if (path[0] == '\0') {
 		errno = ENOENT;
@@ -113,14 +116,13 @@ beneath(int dirfd, const char *path, int follow, int *pfd,
 		comp = rest;
 		len = strcspn(comp, "/");
 		rest = comp + len;
+		mustdir = *rest == '/';
 		while (*rest == '/')
 			rest++;
-		if (len == 0) {
-			/* A trailing slash: the last component is ".". */
-			comp = ".";
-			len = 1;
-		} else
-			comp[len] = '\0';
+		/* The last component; with a slash after it, a directory. */
+		final = *rest == '\0';
+		mustdir = mustdir && final;
+		comp[len] = '\0';
 		if (len > NAME_MAX) {
 			errno = ENAMETOOLONG;
 			goto fail;
@@ -131,23 +133,23 @@ beneath(int dirfd, const char *path, int follow, int *pfd,
 				goto fail;
 			}
 			(void)close(fds[depth--]);
-			if (*rest == '\0') {
-				comp = ".";
+			if (final) {
+				comp = dot;
 				break;
 			}
 			continue;
 		}
 		if (strcmp(comp, ".") == 0) {
-			if (*rest == '\0')
+			if (final)
 				break;
 			continue;
 		}
 		if (fstatat(fds[depth], comp, &st, AT_SYMLINK_NOFOLLOW) == -1) {
-			if (*rest == '\0' && errno == ENOENT)
+			if (final && !mustdir && errno == ENOENT)
 				break;
 			goto fail;
 		}
-		if (S_ISLNK(st.st_mode) && (*rest != '\0' || follow)) {
+		if (S_ISLNK(st.st_mode) && (!final || mustdir || follow)) {
 			/* Go on with the link's text, then the rest. */
 			if (++links > BENEATH_MAXLINKS) {
 				errno = ELOOP;
@@ -162,7 +164,8 @@ beneath(int dirfd, const char *path, int follow, int *pfd,
 				errno = n == 0 ? ENOENT : EACCES;
 				goto fail;
 			}
-			if (*rest != '\0') {
+			if (!final || mustdir) {
+				/* The rest is empty after a last slash. */
 				if ((size_t)n + 1 + strlen(rest) >= sizeof(link)) {
 					errno = ENAMETOOLONG;
 					goto fail;
@@ -175,8 +178,13 @@ beneath(int dirfd, const char *path, int follow, int *pfd,
 			rest = buf;
 			continue;
 		}
-		if (*rest == '\0')
+		if (final) {
+			if (mustdir && !S_ISDIR(st.st_mode)) {
+				errno = ENOTDIR;
+				goto fail;
+			}
 			break;
+		}
 		if (depth == BENEATH_MAXDEPTH) {
 			errno = ENAMETOOLONG;
 			goto fail;

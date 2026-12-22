@@ -155,10 +155,23 @@ differences of the kinds seen on Linux:
 - cp's sparse-file cases: libmkfb's `SEEK_HOLE` reports a file
   without holes.
 
-Not yet examined one by one: pkill's, renice's, limits', lockf's and
-xargs's cases, which depend on the host's process handling, and
-tail's `broken_pipe` case on OpenBSD, where tail dies of SIGPIPE
-instead of reporting the write error.
+The cases that depend on the host's processes were examined in the
+audit that followed (`notes/facts.md`, "From the audit of the BSD
+host port"):
+
+- renice's three cases on NetBSD, pgrep's and pkill's `-U` and `-u`
+  cases on OpenBSD and lockf's `termchild` case on every host failed
+  for errors of the compatibility library, which are corrected;
+- pgrep's and pkill's `-x` cases on NetBSD, which names a process
+  after the file a symbolic link leads to;
+- xargs's `parallel1` case on NetBSD, which has no `/var/empty`;
+- limits' cases that run the host's `/usr/bin/time`, and pgrep's
+  `-S` case, which looks for FreeBSD's kernel processes;
+- tail's `longfile_r_enomem` case on NetBSD, whose dynamic linker
+  cannot start under the case's memory limit;
+- tail's `broken_pipe` case on OpenBSD, as on Linux and macOS: the
+  write to a closed pipe raises SIGPIPE
+  (`notes/coreutils-review.md`).
 
 macOS on aarch64 was built and tested again from commit 6b2790f:
 every group built (ssh without OpenSSL's headers builds nothing),
