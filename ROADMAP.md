@@ -5,7 +5,7 @@ Each step ends with a condition that says when it is done.
 `notes/decisions.md` records the decisions and the open questions,
 `notes/facts.md` the facts the steps confirm.
 
-## Current state (2026-12-22)
+## Current state (2026-12-23)
 
 - Done: Phases 0 to 6 (steps 1 to 22), and of Phase 9 the cross
   builds (step 28), Linux with musl and other distributions, and
@@ -52,6 +52,11 @@ Each step ends with a condition that says when it is done.
     with the Phase 9 changes, each built and tested from its tarball
     alone on Fedora on x86_64 and aarch64, macOS and Alpine
     (`notes/platforms.md`).
+  - revision 6 of all twelve groups (2026-12-23): `<group>-15.2_6`,
+    with FreeBSD, NetBSD and OpenBSD as hosts and the corrections
+    of the audit, each built and tested from its tarball alone on
+    Fedora on x86_64 and aarch64, macOS, Alpine, FreeBSD, NetBSD and
+    OpenBSD on amd64, and FreeBSD on arm64 (`notes/platforms.md`).
 - A FreeBSD virtual machine on 15.2-RELEASE records FreeBSD's
   behaviour for the project's test cases (`tests/README`).
 - PAM is a build option, as in FreeBSD: lock, cron, atrun, su, login

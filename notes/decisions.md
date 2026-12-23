@@ -684,7 +684,8 @@ Set on 2026-12-19:
   - **which(1) is a test tool:** the tests of tar, cpio, unzip and
     bsdcat find their program with it, and AlmaLinux's minimal
     image has none.
-- **BSD host choices** (2026-12-22, roadmap step 29):
+- **BSD host choices** (2026-12-22, roadmap step 29; confirmed
+  2026-12-23):
   - **The BSD test hosts are virtual machines,** as containers cannot
     run another kernel: FreeBSD 15.2, NetBSD 11.1 and OpenBSD 8.0 on
     amd64 under QEMU on the x86_64 workstation, and the same three on
