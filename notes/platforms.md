@@ -79,32 +79,49 @@ from the programs:
   0.2 seconds to write (1 failure in 12 runs alone), and the second
   of limits' two CPU time cases (`notes/procutils-review.md`).
 
-## Tarball tests of revision 5
+## Tarball tests of revision 6
 
-The twelve tarballs `mkfreebase-<group>-15.2_5.tar.xz` were built
-and tested alone on four hosts (2026-12-21): each unpacked outside
+The twelve tarballs `mkfreebase-<group>-15.2_6.tar.xz` were built
+and tested alone on eight hosts (2026-12-22): each unpacked outside
 the checkout and built and installed into one install root, then
-the tests of each run, on macOS with a plain `PATH`. Every directory
-built, and the recorded cases passed as in the tables above. The
-cases of FreeBSD's tests that passed:
+the tests of each run, on macOS with a plain `PATH`. On OpenBSD,
+whose tar does not read xz, they were unpacked with `xz -dc`. Every
+directory built, and the recorded cases passed as in the tables of
+the round (testtools is not a release, so its 8 cases are not
+counted here). The cases of FreeBSD's tests that passed:
 
 | Group | Fedora x86_64 | Fedora aarch64 | macOS aarch64 | Alpine 3.25 |
 |---|---|---|---|---|
+| Recorded cases | 260 of 260 | 260 of 260 | 262 of 262 | 259 of 260 |
 | coreutils | 1433 of 1513 | 1370 of 1513 | 1442 of 1513 | 1365 of 1513 |
 | findutils | 24 of 27 | 24 of 27 | 25 of 27 | 24 of 27 |
 | textutils | 412 of 420 | 413 of 420 | 415 of 420 | 414 of 420 |
 | archivers | 199 of 199 | 193 of 194 | 199 of 199 | 197 of 199 |
-| miscutils | 213 of 226 | 213 of 226 | 213 of 226 | 214 of 226 |
+| miscutils | 214 of 226 | 214 of 226 | 214 of 226 | 215 of 226 |
 | devtools | 18 of 87 | 18 of 87 | 19 of 87 | 18 of 87 |
-| sysutils | 401 of 511 | 401 of 493 | 420 of 480 | 420 of 511 |
+| sysutils | 401 of 511 | 401 of 493 | 419 of 480 | 420 of 511 |
 | commutils | 3 of 4 | 3 of 4 | 4 of 4 | 3 of 4 |
 | procutils | 47 of 55 | 48 of 55 | 50 of 55 | 14 of 55 |
 
-These are the results of the build from the repository, but for two
-differences on macOS: pax's six cases, skipped in the checkout
-because its path is too long for them, ran and passed, and the
-second of limits' two CPU time cases failed
-(`notes/procutils-review.md`).
+| Group | FreeBSD amd64 | NetBSD amd64 | OpenBSD amd64 | FreeBSD arm64 |
+|---|---|---|---|---|
+| Recorded cases | 262 of 262 | 260 of 262 | 258 of 260 | 261 of 262 |
+| coreutils | 1393 of 1513 | 1365 of 1513 | 1367 of 1513 | 1393 of 1513 |
+| findutils | 26 of 27 | 25 of 27 | 24 of 27 | 26 of 27 |
+| textutils | 417 of 420 | 414 of 420 | 416 of 420 | 417 of 420 |
+| archivers | 193 of 194 | 193 of 194 | 199 of 199 | 193 of 194 |
+| miscutils | 224 of 226 | 215 of 226 | 214 of 226 | 224 of 226 |
+| devtools | 20 of 87 | 19 of 87 | 19 of 87 | 20 of 87 |
+| sysutils | 426 of 493 | 426 of 493 | 425 of 511 | 426 of 493 |
+| commutils | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |
+| procutils | 53 of 55 | 48 of 55 | 51 of 55 | 53 of 55 |
+
+These are the results of the build from the repository, but for
+cases that depend on timing or on the path of the build: on macOS,
+pax's six cases, skipped in the checkout because its path is too
+long for them, ran and passed; on OpenBSD, ls's `t_flag` case
+passed this time. FreeBSD on arm64 stands for the three BSDs on
+arm64, whose builds from the repository are in the next section.
 
 ## BSD hosts (2026-12-22)
 
