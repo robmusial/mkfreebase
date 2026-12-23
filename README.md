@@ -127,7 +127,9 @@ fingerprint `7774 71B0 0DFA FC82 DEE7  BA65 4F37 E16C E9DA D4D1`:
         mkfreebase-coreutils-15.2_6.tar.xz
     sha512sum -c CHECKSUM.SHA512-mkfreebase-coreutils-15.2_6
 
-(On macOS: `shasum -a 512 -c`.)
+(On macOS: `shasum -a 512 -c`; on NetBSD: `cksum -a sha512 -c`; on
+OpenBSD: `sha512 -c`.) OpenBSD's tar does not read xz; with the xz
+package, unpack with `xz -dc <tarball> | tar xf -`.
 
 From git, FreeBSD's source tree is a git submodule, pinned to a
 release tag. After cloning this repository:
