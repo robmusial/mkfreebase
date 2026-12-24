@@ -6,7 +6,46 @@ every system: as versioned source packages that build with the host's
 C compiler and install without root, whatever the kernel or the
 system C library.
 
-## Why?
+# tldr
+
+LLM use throughout (Opus 5.5 and Mythos 5.2) if that's not your thing
+I understand, go ahead and ignore.
+
+Tracks FreeBSD's latest -RELEASE strictly. Bug for bug compatibility
+is the primary goal.
+
+Uses FreeBSD's own share/mk and bmake instead of Meson, etc.
+
+As close to the real thing as possible, 63 patch files with about 400 changed lines
+
+Passes FreeBSD's own test suite.
+
+Targets amd64 and arm64 {GNU, musl}/Linux, other BSDs, and macOS.
+
+Default is non-root local install but can be installed system wide.
+
+# Quick start
+
+You can either use the releases, or if you just want to build it (requires C/C++
+compiler)...
+
+```
+git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/robmusial/mkfreebase
+cd mkfreebase
+./build.sh tools
+for i in $(./build.sh list-groups); do ./build.sh build=$i install=$i; done
+```
+
+and then to put the builds in your path...
+
+```
+r=$HOME/.local/mkfb
+PATH=$r/bin:$r/sbin:$r/usr/bin:$r/usr/sbin:$PATH
+MANPATH=$r/usr/share/man:
+export PATH MANPATH
+```
+
+## But seriously, why?
 
 At first I just wanted something like plan9port or 9base so I could enjoy
 a FreeBSD-like environment even on systems I don't own or admin. That
@@ -31,6 +70,8 @@ it seemed like everyone thought this was pointless for the effort it
 required. Since this is essentially for an audience of one but happy
 to share, LLMs really make sense here. Plus, Mythos was able to check it
 for bugs, that's gotta be worth something.
+
+Also the LLM use was essentially a thought experiment come to life, more on that soon.
 
 ## Summary
 
