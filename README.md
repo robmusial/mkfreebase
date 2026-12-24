@@ -10,7 +10,7 @@ system C library.
 
 At first I just wanted something like plan9port or 9base so I could enjoy
 a FreeBSD-like environment even on systems I don't own or admin. That
-made some existing projects not right for me. I wanted portable
+made _some_ existing projects not right for me. I also wanted portable
 packages. Then I thought it'd be nice to have a common environment to
 script against on any system and some systems I have access to aren't
 copyleft friendly, and FreeBSD already did their GPLinBase project.
