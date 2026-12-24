@@ -16,18 +16,17 @@ is the primary goal.
 
 Uses FreeBSD's own share/mk and bmake instead of Meson, etc.
 
-As close to the real thing as possible, 63 patch files with about 400 changed lines
+As close to the real thing as possible, 63 patch files with about 400 changed lines. The rest of the work is separated out in compat/
+Uses FreeBSD's own test suite (see notes/platforms.md).
 
-Passes FreeBSD's own test suite.
-
-Targets amd64 and arm64 {GNU, musl}/Linux, other BSDs, and macOS.
+Targets amd64 {GNU,musl}/Linux, {Free,Net,Open}BSD and arm64 GNU/Linux and macOS
 
 Default is non-root local install but can be installed system wide.
 
 # Quick start
 
-You can either use the releases, or if you just want to build it (requires C/C++
-compiler)...
+You can either use the releases, or if you just want to build it (requires a C/C++
+compiler, patch, and ncurses headers see notes/build-design.md for a full list)...
 
 ```
 git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/robmusial/mkfreebase
